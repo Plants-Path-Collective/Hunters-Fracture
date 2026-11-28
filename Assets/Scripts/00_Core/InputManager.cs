@@ -182,6 +182,16 @@ namespace Core
             ChangeActionMap(_previousMap);
         }
 
+        /// <summary>
+        /// Returns the Interact action of the given map, or null if that map has none.
+        /// </summary>
+        public InputAction GetInteractAction(INPUTACTION_MAP map) => map switch
+        {
+            INPUTACTION_MAP.Social  => Actions.Social.Interact,
+            INPUTACTION_MAP.Dungeon => Actions.Dungeon.Interact,
+            _ => null
+        };
+
         // ── Internals ─────────────────────────────────────────────────────────
         private INPUTACTION_MAP _previousMap = INPUTACTION_MAP.Dungeon;
 

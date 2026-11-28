@@ -5,6 +5,7 @@ using UnityEngine.SceneManagement;
 using Core;
 using Core.Clock;
 using Player;
+using UnityEngine.InputSystem;
 
 namespace World
 {
@@ -27,9 +28,10 @@ namespace World
         [Header("Interaction")]
         [Tooltip("Tag of the player object that can use this door.")]
         [SerializeField] private string playerTag = "Player";
-
-        [Tooltip("Map whose Interact action opens the door. Social for the social area, Overworld for the dungeon.")]
+        [Tooltip("Map whose Interact action opens the door. Social for the social area, Dungeon for the dungeon.")]
         [SerializeField] private INPUTACTION_MAP interactMap = INPUTACTION_MAP.Social;
+        /// <summary>Action map whose Interact action opens this door.</summary>
+        public INPUTACTION_MAP InteractMap => interactMap;
 
         [Header("Rules")]
         [Tooltip("Optional. If assigned and closed, the door refuses to open. Leave empty for an always-open door.")]

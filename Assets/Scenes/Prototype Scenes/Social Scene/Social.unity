@@ -24048,6 +24048,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 4597056716920221821, guid: 1169ae6ac33d3cb40821289e7e0254fd, type: 3}
+      propertyPath: shakeStrength
+      value: 0.6
+      objectReference: {fileID: 0}
     - target: {fileID: 7867340234597930772, guid: 1169ae6ac33d3cb40821289e7e0254fd, type: 3}
       propertyPath: m_Name
       value: '[Dungeon Door]'

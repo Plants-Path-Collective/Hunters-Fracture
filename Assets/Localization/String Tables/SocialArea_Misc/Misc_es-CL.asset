@@ -19,21 +19,25 @@ MonoBehaviour:
     m_Items: []
   m_TableData:
   - m_Id: 70459281408
-    m_Localized: 'Entrar a las
-
-      Alcantarillas'
+    m_Localized: Descender a las Alcantarillas
     m_Metadata:
       m_Items: []
   - m_Id: 3875406041088
-    m_Localized: Alcantarillas cerradas
+    m_Localized: Ya es muy tarde para entrar
     m_Metadata:
       m_Items: []
   - m_Id: 3791608041472
-    m_Localized: "A\xFAn no abre"
+    m_Localized: Las Alcantarillas estan selladas
     m_Metadata:
       m_Items: []
   - m_Id: 6388931868999680
-    m_Localized: Salir de las Alcantarillas
+    m_Localized: Salir a la superficie
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7092765950431232
+    m_Localized: 'Descender al
+
+      siguiente piso'
     m_Metadata:
       m_Items: []
   references:

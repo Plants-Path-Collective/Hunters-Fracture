@@ -63,6 +63,7 @@ namespace World
 
             AllyParty party = PlayerEntity.Instance.Party;
             GameManager.Instance.SetCurrentParty(party);
+            GameManager.Instance.ResetFloor();
             Debug.Log($"[EmergencyExit] Saved party to GameManager ({party.Count} members).", this);
             return true;
         }

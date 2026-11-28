@@ -339,4 +339,20 @@ public class GameManager : MonoBehaviour
         party = newParty;
     }
     #endregion
+
+    #region DUNGEON
+    /// <summary>Floor of the current dungeon run (0-based). Lives here because the dungeon scene is
+    /// reloaded for each floor and this object survives the reload.</summary>
+    public int CurrentFloor { get; private set; }
+
+    /// <summary>Moves to the next floor. Returns false if the current one is the last.</summary>
+    public bool TryAdvanceFloor(int floorCount)
+    {
+        if (CurrentFloor + 1 >= floorCount) return false;
+        CurrentFloor++;
+        return true;
+    }
+
+    public void ResetFloor() => CurrentFloor = 0;
+    #endregion
 }
