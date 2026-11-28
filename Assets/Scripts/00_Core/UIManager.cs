@@ -8,6 +8,7 @@ using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.UI;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
+using PlantsPathCo.DialogueSystem;
 using Core.CombatSystem.Backpack;
 using Core.UI;
 using Core.UI.Beeper;
@@ -80,6 +81,8 @@ namespace Core
 
         private bool InCombat => gameManager != null && gameManager.isInCombat;
 
+        private bool inConversation;
+
         #region Lifecycle
 
         private void Awake()
@@ -101,6 +104,7 @@ namespace Core
             SubscribeToGameManager();
             SubscribeToInput();
             SubscribeToRunManager();
+            SubscribeToDialogueManager();
         }
 
         private void OnDestroy()
@@ -122,6 +126,12 @@ namespace Core
 
             if (RunManager.Instance != null)
                 RunManager.Instance.OnEndScreenRequested -= ShowEndOfDayScreen;
+
+            if (DialogueManager.Instance != null)
+            {
+                DialogueManager.Instance.onConversationStart.RemoveListener(HandleConversationStart);
+                DialogueManager.Instance.onConversationEnd.RemoveListener(HandleConversationEnd);
+            }
 
             Instance = null;
         }
@@ -193,6 +203,18 @@ namespace Core
             RunManager.Instance.OnEndScreenRequested += ShowEndOfDayScreen;
         }
 
+        private void SubscribeToDialogueManager()
+        {
+            if (DialogueManager.Instance == null)
+            {
+                Debug.LogError($"[{nameof(UIManager)}] {nameof(DialogueManager)} is not available.", this);
+                return;
+            }
+
+            DialogueManager.Instance.onConversationStart.AddListener(HandleConversationStart);
+            DialogueManager.Instance.onConversationEnd.AddListener(HandleConversationEnd);
+        }
+
         #endregion
 
         #region End of day
@@ -216,7 +238,7 @@ namespace Core
 
             if (isPaused)
             {
-                if (inputsHints != null) inputsHints.SetActive(false);
+                UpdateInputHints();
                 pauseMenu.SetActive(true);
                 ClosePauseMenuPanel();
                 ConfigurePauseMenuInputModule();
@@ -227,14 +249,17 @@ namespace Core
                 if (selectingConsumableTarget)
                     CancelConsumableTargetSelection();
 
-                if (!InCombat && inputsHints != null)
-                    inputsHints.SetActive(true);
+                UpdateInputHints();
                 pauseMenu.SetActive(false);
             }
         }
 
-        private void HandleCombatStateChanged(bool inCombat) => UpdatePauseBackpackButton();
-
+        private void HandleCombatStateChanged(bool inCombat)
+        {
+            UpdatePauseBackpackButton();
+            UpdateInputHints();
+        }
+        
         private void OnPauseMenuCancel(InputAction.CallbackContext context) => HandlePauseMenuCancel();
 
         private void HandlePauseMenuCancel()
@@ -799,6 +824,36 @@ namespace Core
             partyOverview = null;
         }
 
+        #endregion
+
+        #region INPUT HINTS
+        private void HandleConversationStart(ConversationSO conversation)
+        {
+            inConversation = true;
+            UpdateInputHints();
+        }
+
+        private void HandleConversationEnd(ConversationSO conversation)
+        {
+            inConversation = false;
+            UpdateInputHints();
+        }
+
+        /// <summary>
+        /// Centraliza la visibilidad de las pistas de input. Se ocultan durante pausa,
+        /// combate o conversación; en cualquier otro caso se muestran.
+        /// </summary>
+        private void UpdateInputHints()
+        {
+            if (inputsHints == null) return;
+
+            bool shouldShow = gameManager != null
+                        && !gameManager.paused
+                        && !InCombat
+                        && !inConversation;
+
+            inputsHints.SetActive(shouldShow);
+        }
         #endregion
     }
 }

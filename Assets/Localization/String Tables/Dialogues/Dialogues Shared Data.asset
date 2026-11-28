@@ -222,6 +222,46 @@ MonoBehaviour:
     m_Metadata:
       m_Items:
       - rid: 6806775745308524663
+  - m_Id: 23050607438024704
+    m_Key: dialogues_lostpackage_cuchocompletedconversation_line1
+    m_Metadata:
+      m_Items:
+      - rid: 6806775874822602830
+  - m_Id: 23050607463190528
+    m_Key: dialogues_lostpackage_cuchocompletedconversation_line2
+    m_Metadata:
+      m_Items:
+      - rid: 6806775874822602831
+  - m_Id: 23050607463190529
+    m_Key: dialogues_lostpackage_cuchocompletedconversation_line3
+    m_Metadata:
+      m_Items:
+      - rid: 6806775874822602832
+  - m_Id: 23050607463190530
+    m_Key: dialogues_lostpackage_cuchocompletedconversation_line4
+    m_Metadata:
+      m_Items:
+      - rid: 6806775874822602833
+  - m_Id: 23050607463190531
+    m_Key: dialogues_lostpackage_cuchocompletedconversation_line5
+    m_Metadata:
+      m_Items:
+      - rid: 6806775874822602834
+  - m_Id: 23050607463190532
+    m_Key: dialogues_lostpackage_cuchocompletedconversation_line6
+    m_Metadata:
+      m_Items:
+      - rid: 6806775874822602835
+  - m_Id: 23050607463190533
+    m_Key: dialogues_lostpackage_cuchocompletedconversation_line7
+    m_Metadata:
+      m_Items:
+      - rid: 6806775874822602836
+  - m_Id: 23050607463190534
+    m_Key: dialogues_lostpackage_cuchocompletedconversation_line8
+    m_Metadata:
+      m_Items:
+      - rid: 6806775874822602837
   m_Metadata:
     m_Items: []
   m_KeyGenerator:
@@ -400,6 +440,41 @@ MonoBehaviour:
       data:
         m_CommentText: 'Repartidor polite farewell. Quest remains AVAILABLE: next
           interaction restarts offerconversation from line1.'
+    - rid: 6806775874822602830
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: Don Cucho muttering about his grandson, hasn't noticed Renjiro
+          yet
+    - rid: 6806775874822602831
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: Don Cucho notices Renjiro; warm and grateful tone
+    - rid: 6806775874822602832
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: Renjiro speaks in broken Spanish (foreigner conjugation)
+    - rid: 6806775874822602833
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: Don Cucho laughs; grandson now wants to be a comic artist
+    - rid: 6806775874822602834
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: 'RENJIRO THINKING (internal monologue). Small character lore:
+          Renjiro also wanted to draw as a child'
+    - rid: 6806775874822602835
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: Don Cucho invites Renjiro to meet his grandson
+    - rid: 6806775874822602836
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: Renjiro accepts, modest golden retriever tone
+    - rid: 6806775874822602837
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: Don Cucho closes with humor, callback to Repartidor and the
+          completo
     - rid: 7128716119379279872
       type: {class: DistributedUIDGenerator, ns: UnityEngine.Localization.Tables, asm: Unity.Localization}
       data:

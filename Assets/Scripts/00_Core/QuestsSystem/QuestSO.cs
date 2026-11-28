@@ -100,8 +100,10 @@ namespace Core.QuestsSystem
         [Tooltip("Turn-in NPC, quest ReadyToTurnIn. Its answer uses TurnInQuestActionSO.")]
         public ConversationSO turnInConversation;
 
-        [Tooltip("Turn-in NPC, after the quest was completed.")]
-        public ConversationSO completedConversation;
+        [Tooltip("Giver NPC, after the quest was completed.")]
+        public ConversationSO completedConversation_GiverNPC;
+        [Tooltip("Turn In NPC, after the quest was completed.")]
+        public ConversationSO completedConversation_TurnInNPC;
 
         [Tooltip("Turn-in NPC, after the quest expired.")]
         public ConversationSO expiredConversation;

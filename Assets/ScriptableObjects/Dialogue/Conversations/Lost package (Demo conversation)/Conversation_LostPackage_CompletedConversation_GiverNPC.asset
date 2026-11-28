@@ -10,7 +10,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 5bb0c979353496b48af70932d2b0e940, type: 3}
-  m_Name: Conversation_LostPackage_CompletedConversation
+  m_Name: Conversation_LostPackage_CompletedConversation_GiverNPC
   m_EditorClassIdentifier: Assembly-CSharp::PlantsPathCo.DialogueSystem.ConversationSO
   lines:
   - speaker: {fileID: 11400000, guid: fbf1f5ddd2dc97ffa9dc2c9e99f95db7, type: 2}

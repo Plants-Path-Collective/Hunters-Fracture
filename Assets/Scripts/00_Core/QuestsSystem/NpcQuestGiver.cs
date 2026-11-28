@@ -69,11 +69,22 @@ namespace Core.QuestsSystem
                     return (state == QUEST_STATE.Active || state == QUEST_STATE.ReadyToTurnIn) && isGiver
                         ? quest.inProgressConversation : null;
                 case SLOT.Completed:
-                    return state == QUEST_STATE.Completed && isTurnIn ? quest.completedConversation : null;
+                    if (state != QUEST_STATE.Completed) return null;
+
+                    if (isTurnIn && HasLines(quest.completedConversation_TurnInNPC))
+                        return quest.completedConversation_TurnInNPC;
+
+                    if (isGiver && HasLines(quest.completedConversation_GiverNPC))
+                        return quest.completedConversation_GiverNPC;
+
+                    return null;
             }
 
             return null;
         }
+
+        private static bool HasLines(ConversationSO conversation) =>
+            conversation != null && conversation.lines != null && conversation.lines.Length > 0;
 
         private bool Bind()
         {
