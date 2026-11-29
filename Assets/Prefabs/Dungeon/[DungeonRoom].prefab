@@ -431,6 +431,8 @@ MonoBehaviour:
   inactivePriority: 0
   playerTag: Player
   roomContent: {fileID: 6243789443518116554}
+  hasNorthNeighbor: 0
+  northWall: {fileID: 4377642303407284497}
   neighbors: []
   enemyEntities: []
   isStartingRoom: 0
@@ -3118,7 +3120,7 @@ Light:
   m_Enabled: 1
   serializedVersion: 12
   m_Type: 0
-  m_Color: {r: 0.49803922, g: 0.8247495, b: 0.9137255, a: 1}
+  m_Color: {r: 0.49803922, g: 0.6436789, b: 0.9137255, a: 1}
   m_Intensity: 55
   m_Range: 24.29911
   m_SpotAngle: 154.67245

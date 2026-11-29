@@ -62,7 +62,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 3308595257521224558, guid: 1169ae6ac33d3cb40821289e7e0254fd, type: 3}
       propertyPath: m_StaticEditorFlags
-      value: 0
+      value: 2147483647
       objectReference: {fileID: 0}
     - target: {fileID: 3447888932210078875, guid: 1169ae6ac33d3cb40821289e7e0254fd, type: 3}
       propertyPath: m_SizeDelta.x
@@ -164,9 +164,21 @@ PrefabInstance:
       propertyPath: door
       value: 
       objectReference: {fileID: 8988755509510547323}
+    - target: {fileID: 7049607095969365789, guid: 1169ae6ac33d3cb40821289e7e0254fd, type: 3}
+      propertyPath: m_StaticEditorFlags
+      value: 2147483647
+      objectReference: {fileID: 0}
+    - target: {fileID: 7663757284384185401, guid: 1169ae6ac33d3cb40821289e7e0254fd, type: 3}
+      propertyPath: m_StaticEditorFlags
+      value: 2147483647
+      objectReference: {fileID: 0}
     - target: {fileID: 7867340234597930772, guid: 1169ae6ac33d3cb40821289e7e0254fd, type: 3}
       propertyPath: m_Name
-      value: '[Emergency Exit] Dungeon Door Variant'
+      value: '[Emergency Exit]'
+      objectReference: {fileID: 0}
+    - target: {fileID: 7867340234597930772, guid: 1169ae6ac33d3cb40821289e7e0254fd, type: 3}
+      propertyPath: m_StaticEditorFlags
+      value: 2147483647
       objectReference: {fileID: 0}
     - target: {fileID: 8269580329500301552, guid: 1169ae6ac33d3cb40821289e7e0254fd, type: 3}
       propertyPath: interactMap
@@ -182,11 +194,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8535010088472892018, guid: 1169ae6ac33d3cb40821289e7e0254fd, type: 3}
       propertyPath: m_StaticEditorFlags
-      value: 0
+      value: 2147483647
       objectReference: {fileID: 0}
     - target: {fileID: 9038315552285560741, guid: 1169ae6ac33d3cb40821289e7e0254fd, type: 3}
       propertyPath: m_StaticEditorFlags
-      value: 0
+      value: 2147483647
       objectReference: {fileID: 0}
     - target: {fileID: 9124034306730874472, guid: 1169ae6ac33d3cb40821289e7e0254fd, type: 3}
       propertyPath: m_text
