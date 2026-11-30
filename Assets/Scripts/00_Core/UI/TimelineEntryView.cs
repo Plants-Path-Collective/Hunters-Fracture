@@ -7,15 +7,18 @@ using DG.Tweening;
 namespace Core.UI
 {
     /// <summary>
-    /// One row of the turn-order list. Positioned by CombatTimelineView (no LayoutGroup), which
-    /// tweens it to the slot of its index. Owns its own tweens so a new reorder can cut them.
+    /// One dot of the turn-order timeline. Positioned and sized by CombatTimelineView (no
+    /// LayoutGroup), which tweens it to the slot of its index. Owns its own tweens so a new
+    /// reorder can cut them.
     /// </summary>
     [RequireComponent(typeof(CanvasGroup))]
     public class TimelineEntryView : MonoBehaviour
     {
-        [SerializeField] private Image portrait;
+        [Tooltip("The colored circle. Must stretch to fill the root.")]
         [SerializeField] private Image frame;
-        [Tooltip("Optional.")]
+        [Tooltip("Unit portrait. Must stretch to fill the root.")]
+        [SerializeField] private Image portrait;
+        [Tooltip("Optional. Text does not scale with the dot, so leave empty for the arc layout.")]
         [SerializeField] private TMP_Text nameLabel;
         [Tooltip("Optional: shown only on the unit that is acting right now.")]
         [SerializeField] private GameObject currentMarker;
@@ -23,16 +26,17 @@ namespace Core.UI
         [Header("--- Look ---")]
         [SerializeField] private Color allyColor = new(0.25f, 0.6f, 1f);
         [SerializeField] private Color enemyColor = new(1f, 0.35f, 0.3f);
-        [SerializeField] private float currentScale = 1.15f;
+        [Tooltip("Frame color of the unit acting now (the big dot).")]
+        [SerializeField] private Color currentColor = new(0.5f, 0.07f, 0.25f);
 
         private RectTransform rect;
         private CanvasGroup group;
+        private Color frameTarget;
 
         /// <summary>The unit this row currently shows. Null while the row is free in the pool.</summary>
         public Unit Unit { get; private set; }
         public bool InUse { get; private set; }
 
-        public float Y => rect.anchoredPosition.y;
         public float Alpha => group.alpha;
 
         private void Awake()
@@ -43,6 +47,8 @@ namespace Core.UI
 
         public void Bind(Unit unit, bool isCurrent)
         {
+            bool unitChanged = Unit != unit;
+
             Unit = unit;
             InUse = true;
             gameObject.SetActive(true);
@@ -53,30 +59,62 @@ namespace Core.UI
                 portrait.enabled = unit.Portrait != null;
             }
 
-            if (frame != null)
-                frame.color = unit.Team == UNIT_TEAM.Ally ? allyColor : enemyColor;
-
             if (nameLabel != null)
                 nameLabel.text = unit.Name;
 
             if (currentMarker != null)
                 currentMarker.SetActive(isCurrent);
 
-            transform.localScale = isCurrent ? Vector3.one * currentScale : Vector3.one;
+            // Size comes from the slot now, so scale stays at 1.
+            transform.localScale = Vector3.one;
+
+            frameTarget = isCurrent
+                ? currentColor
+                : unit.Team == UNIT_TEAM.Ally ? allyColor : enemyColor;
+
+            // A row that keeps its unit blends to the new color inside MoveTo (no pop).
+            // A row showing a different unit has nothing to blend from, so it snaps.
+            if (frame != null && unitChanged)
+                frame.color = frameTarget;
         }
 
-        public void SetY(float y) => rect.anchoredPosition = new Vector2(rect.anchoredPosition.x, y);
+        public bool NeedsMove(Vector2 pos, Vector2 size) =>
+            (rect.anchoredPosition - pos).sqrMagnitude > 0.25f ||
+            (rect.sizeDelta - size).sqrMagnitude > 0.25f ||
+            (frame != null && frame.color != frameTarget);
+
+        /// <summary>Instant: puts the row exactly on a slot, color included.</summary>
+        public void SetPose(Vector2 pos, Vector2 size)
+        {
+            rect.anchoredPosition = pos;
+            rect.sizeDelta = size;
+            if (frame != null) frame.color = frameTarget;
+        }
 
         public void SetAlpha(float alpha) => group.alpha = alpha;
 
-        // Plain DOTween.To, so the DOTween UI module is not required. Tweens are tagged with this
-        // row (SetTarget) so KillTweens() can cut exactly its own, and linked to its GameObject.
-        public Tween MoveTo(float y, float duration, float delay = 0f) =>
-            DOTween.To(() => rect.anchoredPosition.y, SetY, y, duration)
+        // One 0→1 tween drives position, size and color, so they always stay in sync. Plain
+        // DOTween.To, so the DOTween UI module is not required. Tagged with this row (SetTarget)
+        // so KillTweens() cuts exactly its own, and linked to its GameObject.
+        public Tween MoveTo(Vector2 pos, Vector2 size, float duration, float delay = 0f)
+        {
+            Vector2 fromPos = rect.anchoredPosition;
+            Vector2 fromSize = rect.sizeDelta;
+            Color fromColor = frame != null ? frame.color : default;
+            Color toColor = frameTarget;
+
+            return DOTween.To(() => 0f, t =>
+                {
+                    rect.anchoredPosition = Vector2.LerpUnclamped(fromPos, pos, t);
+                    rect.sizeDelta = Vector2.LerpUnclamped(fromSize, size, t);
+                    if (frame != null)
+                        frame.color = Color.LerpUnclamped(fromColor, toColor, t);
+                }, 1f, duration)
                 .SetDelay(delay)
                 .SetEase(Ease.OutCubic)
                 .SetTarget(this)
                 .SetLink(gameObject);
+        }
 
         public Tween FadeTo(float alpha, float duration, float delay = 0f) =>
             DOTween.To(() => group.alpha, a => group.alpha = a, alpha, duration)

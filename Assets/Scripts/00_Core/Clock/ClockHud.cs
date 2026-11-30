@@ -4,11 +4,6 @@ using UnityEngine.UI;
 
 namespace Core.Clock
 {
-    /// <summary>
-    /// Minimal HUD for the game clock: shows the current phase name and fills an image with the
-    /// progress inside that phase. It polls the clock instead of listening to events, so it stays
-    /// correct after phase jumps, scene loads and console tests.
-    /// </summary>
     public class ClockHud : MonoBehaviour
     {
         [Header("References")]
@@ -22,10 +17,20 @@ namespace Core.Clock
         [Tooltip("Hide the whole HUD while no GameClock exists (e.g. test scenes without the persistent objects).")]
         [SerializeField] private bool hideWithoutClock = true;
 
+        [Tooltip("Hide the HUD while a combat encounter is active.")]
+        [SerializeField] private bool hideDuringCombat = true;
+
         private DAY_PHASE shownPhase = DAY_PHASE.None;
 
         private void LateUpdate()
         {
+            GameManager game = GameManager.Instance;
+            if (hideDuringCombat && game != null && game.isInCombat)
+            {
+                SetVisible(false);
+                return;
+            }
+
             GameClock clock = GameClock.Instance;
 
             if (clock == null)

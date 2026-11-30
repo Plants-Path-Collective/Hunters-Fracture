@@ -1,5 +1,6 @@
 using System.Collections;
 using System.Collections.Generic;
+using System.Linq;
 using DG.Tweening;
 using TMPro;
 using UnityEngine;
@@ -53,6 +54,16 @@ namespace Core.UI
             public GameObject backpackButton;
             public GameObject fleeButton;
         }
+
+        [Header("--- Unit Bars ---")]
+        [SerializeField] private Transform allyBarsContainer;
+        [SerializeField] private UnitHudBar allyBarPrefab;
+        [SerializeField] private UnitHudBar enemyTargetBar;
+
+        private static readonly COMBAT_SLOT[] SlotDisplayOrder =
+            { COMBAT_SLOT.Left, COMBAT_SLOT.Mid, COMBAT_SLOT.Right };
+        private readonly List<UnitHudBar> allyBars = new();
+        private bool allyTurnActive;
 
         [Header("--- Hold Indicators ---")]
         [Tooltip("Shared Image (Type = Filled) used for every hold action. Hidden until a hold starts.")]
@@ -116,6 +127,9 @@ namespace Core.UI
                 combat.OnTurnStart += HandleTurnStart;
                 combat.OnTurnEnd += HandleTurnEnd;
                 combat.OnCombatEnd += HandleCombatEnd;
+                combat.OnCombatStart += HandleCombatStart;
+                combat.OnSlotChanged += HandleSlotChanged;
+                combat.OnUnitKilled += HandleUnitKilled;
             }
 
             if (inputHandler != null)
@@ -129,6 +143,7 @@ namespace Core.UI
             // Everything starts hidden; the first ally turn opens the panel.
             CloseCombatUI();
             HideCursor();
+            RefreshEnemyBar();
             HideInspectionPanel();
         }
 
@@ -142,6 +157,9 @@ namespace Core.UI
                 combat.OnTurnStart -= HandleTurnStart;
                 combat.OnTurnEnd -= HandleTurnEnd;
                 combat.OnCombatEnd -= HandleCombatEnd;
+                combat.OnCombatStart -= HandleCombatStart;
+                combat.OnSlotChanged -= HandleSlotChanged;
+                combat.OnUnitKilled -= HandleUnitKilled;
             }
 
             if (inputHandler != null)
@@ -177,16 +195,19 @@ namespace Core.UI
 
         private void HandleTurnStart(Unit actor)
         {
-            if (actor.Team == UNIT_TEAM.Ally)
+            allyTurnActive = actor.Team == UNIT_TEAM.Ally;
+
+            if (allyTurnActive)
             {
                 if (actor.Slot.HasValue) OpenCombatUI(actor.Slot.Value);
                 else OpenCombatUI(COMBAT_SLOT.Left);
-                ResetCursorToLivingEnemy();
+                ResetCursorToLivingEnemy();   
             }
             else
             {
                 CloseCombatUI();
                 HideCursor();
+                RefreshEnemyBar();
             }
         }
 
@@ -213,6 +234,9 @@ namespace Core.UI
             CloseCombatUI();
             HideCursor();
             HideInspectionPanel();
+
+            allyTurnActive = false; 
+            RefreshEnemyBar();
         }
 
         private void HandleCombatEnd(COMBAT_OUTCOME outcome)
@@ -220,6 +244,10 @@ namespace Core.UI
             CloseCombatUI();
             HideCursor();
             cursorTarget = null;
+
+            allyTurnActive = false; 
+            RefreshEnemyBar();
+
             HideInspectionPanel();
 
             if (outcome == COMBAT_OUTCOME.Defeat)
@@ -458,6 +486,7 @@ namespace Core.UI
         private void HandleTargetChanged(Unit target)
         {
             cursorTarget = target;
+            RefreshEnemyBar();
 
             if (target == null)
             {
@@ -493,24 +522,25 @@ namespace Core.UI
 
         private void ResetCursorToLivingEnemy()
         {
-            if (cursor == null) return;
-
             Unit target = cursorTarget != null && cursorTarget.IsAlive &&
-                          cursorTarget.Team == UNIT_TEAM.Enemy
+                        cursorTarget.Team == UNIT_TEAM.Enemy
                 ? cursorTarget
                 : FindFirstLivingEnemy();
 
-            if (target == null)
+            cursorTarget = target;
+
+            if (cursor != null)
             {
-                cursorTarget = null;
-                HideCursor();
-                return;
+                if (target == null) HideCursor();
+                else
+                {
+                    cursorTween?.Kill();
+                    cursor.transform.position = GetCursorPosition(target);
+                    cursor.SetActive(true);
+                }
             }
 
-            cursorTarget = target;
-            cursorTween?.Kill();
-            cursor.transform.position = GetCursorPosition(target);
-            cursor.SetActive(true);
+            RefreshEnemyBar();
         }
 
         private Unit FindFirstLivingEnemy()
@@ -664,6 +694,68 @@ namespace Core.UI
             cursorTween?.Kill();
             if (cursor != null) cursor.SetActive(false);
         }
+
+        private void HandleCombatStart(IReadOnlyList<Unit> roster)
+        {
+            foreach (UnitHudBar bar in allyBars)
+                if (bar != null) Destroy(bar.gameObject);
+            allyBars.Clear();
+
+            if (allyBarPrefab == null || allyBarsContainer == null)
+            {
+                Debug.LogError($"[{nameof(CombatUIManager)}] Assign the ally bar prefab and container.", this);
+                return;
+            }
+
+            foreach (COMBAT_SLOT slot in SlotDisplayOrder)
+                foreach (Unit unit in roster)
+                {
+                    if (unit.Team != UNIT_TEAM.Ally || unit.Slot != slot) continue;
+
+                    UnitHudBar bar = Instantiate(allyBarPrefab, allyBarsContainer, false);
+                    bar.Bind(unit);
+                    allyBars.Add(bar);
+                }
+        }
+
+        private void HandleUnitKilled(Unit unit)
+        {
+            if (unit == cursorTarget) RefreshEnemyBar();
+        }
+
+        /// <summary>The enemy bar exists only during an ally turn, while the cursor is on a living enemy.</summary>
+        private void RefreshEnemyBar()
+        {
+            if (enemyTargetBar == null) return;
+
+            bool show = allyTurnActive && cursorTarget != null &&
+                        cursorTarget.IsAlive && cursorTarget.Team == UNIT_TEAM.Enemy;
+
+            if (show) enemyTargetBar.Bind(cursorTarget);
+            else enemyTargetBar.Unbind();
+        }
+
+        private void HandleSlotChanged(Unit unit, COMBAT_SLOT from, COMBAT_SLOT to)
+        {
+            if (unit.Team == UNIT_TEAM.Ally) ReorderAllyBars();
+        }
+
+        /// <summary>Sorts the ally bars by the current slot of their Unit (Left, Mid, Right).
+        /// Ties keep their current order.</summary>
+        private void ReorderAllyBars()
+        {
+            var sorted = allyBars.OrderBy(b => SlotIndex(b.Unit)).ToList(); // stable: ties keep their order
+            allyBars.Clear();
+            allyBars.AddRange(sorted);
+
+            for (int i = 0; i < allyBars.Count; i++)
+                allyBars[i].transform.SetSiblingIndex(i);
+        }
+
+        private static int SlotIndex(Unit unit) =>
+            unit.Slot.HasValue
+                ? System.Array.IndexOf(SlotDisplayOrder, unit.Slot.Value)
+                : SlotDisplayOrder.Length;
 
         // ── Hold indicators ───────────────────────────────────────────────────
 

@@ -7,26 +7,28 @@ using DG.Tweening;
 namespace Core.UI
 {
     /// <summary>
-    /// Vertical turn-order list. Shows the unit acting now first, then the queue in order (one
-    /// full cycle). Listens to CombatController only; nothing there knows this class exists.
+    /// Arc turn-order timeline. Slot 0 is the unit acting now, the next slots are the queue in
+    /// order. Listens to CombatController only; nothing there knows this class exists.
     /// Rebuilds once per frame at most, after every event of that frame has fired, so the
     /// transient states inside EndTurn() (reinsert, pop, next turn) are never drawn.
     /// </summary>
     /// <remarks>
-    /// One rule drives every reorder: each row tweens to the slot of its index. Rows stay attached
-    /// to their Unit, so Advance/Delay/Swap/InsertAfter look like rows sliding. Two cases fade
-    /// instead of sliding: a unit that just finished its turn (fades at the top, reappears at the
-    /// back) and units entering or leaving the list (inserted turn, revive, death).
+    /// One rule drives every reorder: each row tweens to the pose (position + size) of the slot
+    /// of its index. Rows stay attached to their Unit, so Advance/Delay/Swap/InsertAfter look like
+    /// dots sliding. Two cases fade instead of sliding: a unit that just finished its turn (fades
+    /// at slot 0, reappears at the back) and units entering or leaving the list (inserted turn,
+    /// revive, death, or pushed past the last slot).
     /// </remarks>
     public class CombatTimelineView : MonoBehaviour
     {
         [SerializeField] private CombatController combat;
-        [Tooltip("Origin of the list: row 0 sits at its top edge. It must NOT have a LayoutGroup " +
+        [Tooltip("Parent of the slots and the rows. It must NOT have a LayoutGroup " +
                  "or ContentSizeFitter (they would fight the tweens).")]
         [SerializeField] private RectTransform container;
-        [Tooltip("Root must use point anchors (top-center) and a fixed size.")]
+        [Tooltip("Root must use center anchors and pivot (0.5, 0.5), same as the slots.")]
         [SerializeField] private TimelineEntryView entryPrefab;
-        [SerializeField, Min(0f)] private float spacing = 8f;
+        [Tooltip("Slot 0 = unit acting now (big). Each slot's position and size define the layout.")]
+        [SerializeField] private RectTransform[] slots;
 
         [Header("--- Animation ---")]
         [SerializeField, Min(0f)] private float fadeOutDuration = 0.15f;
@@ -36,39 +38,18 @@ namespace Core.UI
         private readonly List<TimelineEntryView> entries = new();
         private readonly List<Unit> order = new();
         private Unit previousTop;
-        private float step;
-        
-        /// <summary>Vertical distance between consecutive slots, measured on a real row.</summary>
-        private float Step
-        {
-            get
-            {
-                if (step <= 0f && entries.Count > 0)
-                {
-                    float height = ((RectTransform)entries[0].transform).rect.height;
-                    if (height < 1f)
-                        Debug.LogWarning($"[{nameof(CombatTimelineView)}] The entry prefab has no height: " +
-                                        "give its root a fixed size and point anchors (top-center).");
-
-                    step = height + spacing;
-                }
-
-                return step;
-            }
-        }
 
         private bool dirty;
         private bool combatActive;
 
-
-
         private void Awake()
         {
-            if (combat == null || container == null || entryPrefab == null)
+            if (combat == null || container == null || entryPrefab == null ||
+                slots == null || slots.Length == 0)
             {
-                Debug.LogError($"[{nameof(CombatTimelineView)}] Assign CombatController, container " +
-                               "and entry prefab in the Inspector.");
-                return;
+                Debug.LogError($"[{nameof(CombatTimelineView)}] Assign CombatController, container, " +
+                               "entry prefab and at least one slot in the Inspector.");
+                enabled = false;
             }
         }
 
@@ -140,8 +121,13 @@ namespace Core.UI
             if (current != null && current.IsAlive)
                 order.Add(current);
 
+            // Only as many units as there are slots. Anything past the last slot is treated
+            // like a unit that left the list (fades out) and fades back in when it returns.
             foreach (Unit unit in combat.UpcomingTurns)
+            {
+                if (order.Count >= slots.Length) break;
                 order.Add(unit);
+            }
         }
 
         private void Rebuild()
@@ -149,7 +135,7 @@ namespace Core.UI
             BuildOrder();
 
             // 1) Match each listed unit with the row that already shows it. Rows left over belong
-            //    to units that are no longer listed (dead).
+            //    to units that are no longer listed (dead, or past the last slot).
             List<TimelineEntryView> leftovers = entries.FindAll(e => e.InUse);
             bool firstBuild = leftovers.Count == 0;
 
@@ -180,13 +166,14 @@ namespace Core.UI
             // Slides wait for a fade-out in progress, so the order is: fade out → slide.
             float slideDelay = wrapped || leftovers.Count > 0 ? fadeOutDuration : 0f;
 
-            // 3) Every row goes to the slot of its index.
+            // 3) Every row goes to the pose (position + size) of the slot of its index.
             Unit current = combat.CurrentActor;
 
             for (int i = 0; i < rows.Length; i++)
             {
                 TimelineEntryView row = rows[i];
-                float target = -i * Step;
+                Vector2 targetPos = slots[i].anchoredPosition;
+                Vector2 targetSize = slots[i].sizeDelta;
 
                 row.KillTweens();
                 row.Bind(order[i], isCurrent: i == 0 && order[i] == current);
@@ -194,7 +181,7 @@ namespace Core.UI
                 if (isNew[i])
                 {
                     // Entering the list (combat start, inserted turn, revive).
-                    row.SetY(target);
+                    row.SetPose(targetPos, targetSize);
                     row.SetAlpha(firstBuild ? 1f : 0f);
                     if (!firstBuild)
                         row.FadeTo(1f, fadeInDuration, slideDelay);
@@ -204,19 +191,19 @@ namespace Core.UI
                     // Finished its turn: fades out where it is, then reappears at the back.
                     row.FadeTo(0f, fadeOutDuration).OnComplete(() =>
                     {
-                        row.SetY(target);
+                        row.SetPose(targetPos, targetSize);
                         row.FadeTo(1f, fadeInDuration);
                     });
                 }
                 else if (row.Alpha < 0.99f)
                 {
                     // A previous fade was cut short: don't slide a half-transparent row.
-                    row.SetY(target);
+                    row.SetPose(targetPos, targetSize);
                     row.FadeTo(1f, fadeInDuration);
                 }
-                else if (Mathf.Abs(row.Y - target) > 0.5f)
+                else if (row.NeedsMove(targetPos, targetSize))
                 {
-                    row.MoveTo(target, slideDuration, slideDelay);
+                    row.MoveTo(targetPos, targetSize, slideDuration, slideDelay);
                 }
             }
 
