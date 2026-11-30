@@ -12,11 +12,10 @@ namespace Core.Audio
             if (Instance != null && Instance != this)
             {
                 Debug.LogWarning($"[{nameof(AudioManager)}] Multiple AudioManager instances detected. Destroying this duplicate.");
-                Destroy(gameObject);
+                Destroy(this);
                 return;
             }
             Instance = this;
-            DontDestroyOnLoad(gameObject);
         }
 
         public void PlayOneShot(EventReference sound, Vector3 worldPos)

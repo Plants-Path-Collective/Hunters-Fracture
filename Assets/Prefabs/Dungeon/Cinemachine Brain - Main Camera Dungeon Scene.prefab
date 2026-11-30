@@ -13,6 +13,7 @@ GameObject:
   - component: {fileID: 1341585531382803057}
   - component: {fileID: 4028056550419404738}
   - component: {fileID: 3366040247548614592}
+  - component: {fileID: 6396425074610745601}
   m_Layer: 0
   m_Name: Cinemachine Brain - Main Camera Dungeon Scene
   m_TagString: MainCamera
@@ -170,3 +171,17 @@ MonoBehaviour:
       m_PostInfinity: 2
       m_RotationOrder: 4
   CustomBlends: {fileID: 0}
+--- !u!114 &6396425074610745601
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1377872336087304090}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 86c6556701af9e04380698b89f691b6e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: FMODUnity::FMODUnity.StudioListener
+  nonRigidbodyVelocity: 0
+  attenuationObject: {fileID: 0}
