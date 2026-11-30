@@ -4,7 +4,6 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.Interactions;
-using Core.Clock;
 using Core.CombatSystem.ItemSystem;
 using Core.CombatSystem.Units;
 using PlantsPathCo.DialogueSystem;
@@ -37,7 +36,7 @@ namespace Core.UI
         private INPUTACTION_MAP? mapBefore;
         private bool opening;
         private bool isOpen;
-        private bool clockPaused;
+        private bool frozen;
         private bool holding;
         private float holdStart;
         private float holdDuration;
@@ -97,11 +96,7 @@ namespace Core.UI
         {
             UnsubscribeInput();
 
-            if (clockPaused)
-            {
-                GameClock.ReleasePause(CLOCK_PAUSE_REASON.Menu);
-                clockPaused = false;
-            }
+            Unfreeze();
         }
 
         private void OnDestroy()
@@ -182,11 +177,7 @@ namespace Core.UI
             if (input.CurrentMap != INPUTACTION_MAP.Rewards) mapBefore = input.CurrentMap;
             input.ChangeActionMap(INPUTACTION_MAP.Rewards);
 
-            if (!clockPaused)
-            {
-                GameClock.RequestPause(CLOCK_PAUSE_REASON.Menu);
-                clockPaused = true;
-            }
+            Freeze();
 
             SubscribeInput();
         }
@@ -232,11 +223,7 @@ namespace Core.UI
                 InputManager.Instance.ChangeActionMap(mapBefore ?? INPUTACTION_MAP.Dungeon);
             mapBefore = null;
 
-            if (clockPaused)
-            {
-                GameClock.ReleasePause(CLOCK_PAUSE_REASON.Menu);
-                clockPaused = false;
-            }
+            Unfreeze();
 
             Action<List<ItemSO>> callback = onClosed;
             onClosed = null;
@@ -418,6 +405,23 @@ namespace Core.UI
             return duration > 0f
                 ? duration
                 : UnityEngine.InputSystem.InputSystem.settings.defaultHoldTime;
+        }
+
+        private void Freeze()
+        {
+            if (frozen || GameManager.Instance == null) return;
+
+            GameManager.Instance.RequestFreeze(this);
+            frozen = true;
+        }
+
+        private void Unfreeze()
+        {
+            if (!frozen) return;
+
+            if (GameManager.Instance != null)
+                GameManager.Instance.ReleaseFreeze(this);
+            frozen = false;
         }
     }
 }

@@ -94,10 +94,11 @@ public class GameManager : MonoBehaviour
     {
         UnsubscribeFromPauseInput();
 
-        if (paused)
+        if (paused || freezeOwners.Count > 0)
         {
-            Time.timeScale = 1f;
+            freezeOwners.Clear();
             paused = false;
+            Time.timeScale = 1f;
         }
 
         if (Instance == this)
@@ -150,7 +151,7 @@ public class GameManager : MonoBehaviour
         }
 
         paused = value;
-        Time.timeScale = value ? 0f : 1f;
+        ApplyTimeScale();
         clockPause.Set(value);
 
         if (value)
@@ -170,6 +171,31 @@ public class GameManager : MonoBehaviour
         isInCombat = value;
         OnCombatStateChanged?.Invoke(value);
     }
+    #endregion
+
+    #region Gameplay freeze
+    // ── Gameplay freeze ───────────────────────────────────────────────────────
+    // Stops gameplay (Time.timeScale = 0) without opening the pause menu and without touching the
+    // game clock. Counted by owner, so two systems can freeze at once and the game only resumes
+    // when the last one releases.
+    private readonly HashSet<object> freezeOwners = new();
+
+    public bool IsFrozen => freezeOwners.Count > 0;
+
+    public void RequestFreeze(object owner)
+    {
+        if (owner != null && freezeOwners.Add(owner))
+            ApplyTimeScale();
+    }
+
+    public void ReleaseFreeze(object owner)
+    {
+        if (owner != null && freezeOwners.Remove(owner))
+            ApplyTimeScale();
+    }
+
+    // Single place that decides timeScale, so the pause menu and a freeze never fight each other.
+    private void ApplyTimeScale() => Time.timeScale = paused || freezeOwners.Count > 0 ? 0f : 1f;
     #endregion
 
     #region Consumables
@@ -273,6 +299,7 @@ public class GameManager : MonoBehaviour
     /// <summary>Tears down persistent objects and loads the main menu scene.</summary>
     public void LoadMainMenu()
     {
+        freezeOwners.Clear();
         Time.timeScale = 1f;
         paused = false;
         DestroyPersistentGameObjects();

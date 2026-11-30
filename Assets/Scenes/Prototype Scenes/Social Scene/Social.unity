@@ -28786,7 +28786,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4597056716920221821, guid: 1169ae6ac33d3cb40821289e7e0254fd, type: 3}
       propertyPath: shakeStrength
-      value: 0.6
+      value: 0.3
+      objectReference: {fileID: 0}
+    - target: {fileID: 5520766169383894180, guid: 1169ae6ac33d3cb40821289e7e0254fd, type: 3}
+      propertyPath: allowedPhases
+      value: 3
       objectReference: {fileID: 0}
     - target: {fileID: 7867340234597930772, guid: 1169ae6ac33d3cb40821289e7e0254fd, type: 3}
       propertyPath: m_Name
@@ -29739,6 +29743,22 @@ PrefabInstance:
       propertyPath: globalVisuals
       value: 
       objectReference: {fileID: 493458462}
+    - target: {fileID: 3062092321243711654, guid: 802a42c4fc8a8cc4dbb16e4ccb893d1b, type: 3}
+      propertyPath: party.members.Array.size
+      value: 3
+      objectReference: {fileID: 0}
+    - target: {fileID: 3062092321243711654, guid: 802a42c4fc8a8cc4dbb16e4ccb893d1b, type: 3}
+      propertyPath: party.members.Array.data[2].currentHP
+      value: -1
+      objectReference: {fileID: 0}
+    - target: {fileID: 3062092321243711654, guid: 802a42c4fc8a8cc4dbb16e4ccb893d1b, type: 3}
+      propertyPath: party.members.Array.data[2].currentSP
+      value: -1
+      objectReference: {fileID: 0}
+    - target: {fileID: 3062092321243711654, guid: 802a42c4fc8a8cc4dbb16e4ccb893d1b, type: 3}
+      propertyPath: party.members.Array.data[2].definition
+      value: 
+      objectReference: {fileID: 11400000, guid: f55b8a5438a6c3e0cb7a033396927db5, type: 2}
     - target: {fileID: 3084895873532172320, guid: 802a42c4fc8a8cc4dbb16e4ccb893d1b, type: 3}
       propertyPath: m_AnchorMax.y
       value: 1
@@ -30755,6 +30775,10 @@ PrefabInstance:
       propertyPath: m_AnchoredPosition.y
       value: -20
       objectReference: {fileID: 0}
+    - target: {fileID: 8211486318935518486, guid: 802a42c4fc8a8cc4dbb16e4ccb893d1b, type: 3}
+      propertyPath: settings
+      value: 
+      objectReference: {fileID: 11400000, guid: 59a6117f03c435b4baa9bb5f12260530, type: 2}
     - target: {fileID: 8414449675870170390, guid: 802a42c4fc8a8cc4dbb16e4ccb893d1b, type: 3}
       propertyPath: m_AnchorMax.y
       value: 1

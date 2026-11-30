@@ -1479,15 +1479,15 @@ MonoBehaviour:
       m_Calls: []
   m_text: '[Description of the highlited skill]'
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: 11044d1da5ce38b4aa3b3e0d3b1261b6, type: 2}
-  m_sharedMaterial: {fileID: 492775690180304785, guid: 11044d1da5ce38b4aa3b3e0d3b1261b6, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 6201627637c64ea188f02a2be748bc33, type: 2}
+  m_sharedMaterial: {fileID: 403138048328417675, guid: 6201627637c64ea188f02a2be748bc33, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
-    rgba: 4278190080
-  m_fontColor: {r: 0, g: 0, b: 0, a: 1}
+    rgba: 4278846482
+  m_fontColor: {r: 0.07058824, g: 0.015686275, b: 0.039215688, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -3684,7 +3684,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 6713482119472658128, guid: c8b8dd8ba4b4c2e4fa0cbfd83d4839e7, type: 3}
       propertyPath: m_AnchoredPosition.x
-      value: 0
+      value: 30
       objectReference: {fileID: 0}
     - target: {fileID: 8442993480312261060, guid: c8b8dd8ba4b4c2e4fa0cbfd83d4839e7, type: 3}
       propertyPath: m_Name
@@ -3692,7 +3692,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8442993480312261060, guid: c8b8dd8ba4b4c2e4fa0cbfd83d4839e7, type: 3}
       propertyPath: m_IsActive
-      value: 0
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 8513555305007464742, guid: c8b8dd8ba4b4c2e4fa0cbfd83d4839e7, type: 3}
       propertyPath: m_LocalRotation.w
@@ -4573,7 +4573,7 @@ RectTransform:
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 700, y: 300}
+  m_SizeDelta: {x: 700, y: 230}
   m_Pivot: {x: 0, y: 1}
 --- !u!114 &259990083
 MonoBehaviour:
@@ -5075,7 +5075,7 @@ GameObject:
   - component: {fileID: 315854014}
   - component: {fileID: 315854015}
   m_Layer: 5
-  m_Name: '[VerticalLayout]'
+  m_Name: '[Skill List]'
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -9191,14 +9191,14 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 1, g: 1, b: 1, a: 0.392}
+  m_Color: {r: 0.6886792, g: 0.6886792, b: 0.6886792, a: 1}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 10907, guid: 0000000000000000f000000000000000, type: 0}
+  m_Sprite: {fileID: 21300000, guid: 0cfdddd4153a728428476a18095c93cc, type: 3}
   m_Type: 1
   m_PreserveAspect: 0
   m_FillCenter: 1
@@ -16498,7 +16498,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8442993480312261060, guid: c8b8dd8ba4b4c2e4fa0cbfd83d4839e7, type: 3}
       propertyPath: m_IsActive
-      value: 0
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 8513555305007464742, guid: c8b8dd8ba4b4c2e4fa0cbfd83d4839e7, type: 3}
       propertyPath: m_LocalRotation.w
@@ -32677,8 +32677,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 1, y: 1}
-  m_AnchoredPosition: {x: 679.3792, y: -186.84514}
-  m_SizeDelta: {x: -1412.944, y: -869.75}
+  m_AnchoredPosition: {x: 435, y: -80}
+  m_SizeDelta: {x: -1410, y: -870}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1885331001
 MonoBehaviour:
@@ -32693,14 +32693,14 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 1, g: 1, b: 1, a: 0.392}
+  m_Color: {r: 0.6886792, g: 0.6886792, b: 0.6886792, a: 1}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 10907, guid: 0000000000000000f000000000000000, type: 0}
+  m_Sprite: {fileID: 21300000, guid: 0cfdddd4153a728428476a18095c93cc, type: 3}
   m_Type: 1
   m_PreserveAspect: 0
   m_FillCenter: 1
@@ -38384,7 +38384,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8442993480312261060, guid: c8b8dd8ba4b4c2e4fa0cbfd83d4839e7, type: 3}
       propertyPath: m_IsActive
-      value: 0
+      value: 1
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
