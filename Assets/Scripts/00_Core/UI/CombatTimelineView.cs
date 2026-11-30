@@ -207,6 +207,10 @@ namespace Core.UI
                 }
             }
 
+            // Lower slot = drawn on top, regardless of which row was created first.
+            for (int i = rows.Length - 1; i >= 0; i--)
+                rows[i].transform.SetAsLastSibling();
+
             // 4) Units that left the list fade where they stand, then return to the pool.
             foreach (TimelineEntryView gone in leftovers)
             {

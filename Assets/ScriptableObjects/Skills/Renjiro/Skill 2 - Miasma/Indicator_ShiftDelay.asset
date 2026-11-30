@@ -14,4 +14,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Core.CombatSystem.Units.IndicatorSO
   indicatorName: Turn Delayed
   icon: {fileID: 21300000, guid: 9d65f80b49a83867bbe3489355e47f0d, type: 3}
-  expiresOnOwnTurn: 1
+  tint: {r: 1, g: 1, b: 1, a: 1}
+  expiresOnOwnTurn: 0
+  lastsThroughOwnTurn: 0

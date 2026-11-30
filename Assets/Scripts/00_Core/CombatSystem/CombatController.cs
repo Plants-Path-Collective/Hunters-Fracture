@@ -299,7 +299,7 @@ namespace Core.CombatSystem
             // it's already gone from the timeline via Kill()'s Remove call — reinserting it
             // here would put a dead unit back into the queue.
             if (finishedActor.IsAlive && !UpcomingTurns.Contains(finishedActor))
-                timeline.Reinsert(finishedActor);
+                timeline.Reinsert(finishedActor, endOfTurn: true);
 
             CurrentActor = null;
 
@@ -659,7 +659,8 @@ namespace Core.CombatSystem
         // ── Timeline delegation (nothing outside touches TimelineController directly) ───────
 
         public void Advance(Unit unit, int n) => timeline.Advance(unit, n);
-        public void Delay(Unit unit, int n) => timeline.Delay(unit, n);
+        public void Delay(Unit unit, int n) =>
+            timeline.Delay(unit, n, actorPending: CurrentActor != null && CurrentActor.IsAlive);
         public void MoveToFront(Unit unit) => timeline.MoveToFront(unit);
         public void MoveToBack(Unit unit) => timeline.MoveToBack(unit);
         public void Swap(Unit a, Unit b) => timeline.Swap(a, b);

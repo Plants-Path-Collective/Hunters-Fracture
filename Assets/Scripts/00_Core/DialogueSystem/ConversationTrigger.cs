@@ -6,7 +6,6 @@ using Core.Shop;
 [RequireComponent(typeof(Collider))]
 public class ConversationTrigger : MonoBehaviour, IPlayerInteractable
 {
-    public ShopController shopController;
     public ShopCatalogSO shopCatalog;
     [ReadOnly] public bool playing;
     
@@ -61,7 +60,7 @@ public class ConversationTrigger : MonoBehaviour, IPlayerInteractable
 
         if (gameObject.CompareTag("ShopKeeper"))
         {
-            shopController.Open(shopCatalog);
+            ShopController.Instance.Open(shopCatalog);
             return;
         }
 

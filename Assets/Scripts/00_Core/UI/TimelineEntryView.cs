@@ -29,6 +29,12 @@ namespace Core.UI
         [Tooltip("Frame color of the unit acting now (the big dot).")]
         [SerializeField] private Color currentColor = new(0.5f, 0.07f, 0.25f);
 
+        [Header("--- Long jumps ---")]
+        [Tooltip("Moves longer than this (in canvas units) curve sideways. Use about 1.5x the distance between slots.")]
+        [SerializeField] private float jumpDistance = 150f;
+        [Tooltip("Sideways bulge as a fraction of the move length.")]
+        [SerializeField, Range(0f, 0.5f)] private float jumpArc = 0.2f;
+
         private RectTransform rect;
         private CanvasGroup group;
         private Color frameTarget;
@@ -103,9 +109,15 @@ namespace Core.UI
             Color fromColor = frame != null ? frame.color : default;
             Color toColor = frameTarget;
 
+            Vector2 delta = pos - fromPos;
+            Vector2 bulge = delta.magnitude > jumpDistance
+                ? new Vector2(-delta.y, delta.x) * jumpArc
+                : Vector2.zero;
+
             return DOTween.To(() => 0f, t =>
                 {
-                    rect.anchoredPosition = Vector2.LerpUnclamped(fromPos, pos, t);
+                    rect.anchoredPosition = Vector2.LerpUnclamped(fromPos, pos, t)
+                                            + bulge * Mathf.Sin(Mathf.Clamp01(t) * Mathf.PI);
                     rect.sizeDelta = Vector2.LerpUnclamped(fromSize, size, t);
                     if (frame != null)
                         frame.color = Color.LerpUnclamped(fromColor, toColor, t);

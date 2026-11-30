@@ -12,6 +12,7 @@ namespace Core.Shop
     [RequireComponent(typeof(UIDocument))]
     public class ShopController : MonoBehaviour
     {
+        public static ShopController Instance;
         [SerializeField] private VisualTreeAsset itemTemplate;
 
         private static readonly CultureInfo Clp = new("es-CL");
@@ -33,6 +34,14 @@ namespace Core.Shop
         public event Action<IShopProduct> ItemPurchased;
 
         // ── Lifecycle ─────────────────────────────────────────────────────────
+
+        private void Awake()
+        {
+            if (Instance != null)
+                Destroy(this);
+            else 
+                Instance = this;
+        }
 
         private void OnEnable()
         {

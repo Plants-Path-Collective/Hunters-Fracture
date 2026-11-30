@@ -15,6 +15,10 @@ namespace Core.CombatSystem
     {
         private List<Unit> queue = new();
 
+        // Units that Delay pushed "past" the acting unit. The actor is out of the queue while it acts
+        // and is reinserted when its turn closes, so it must go in front of these.
+        private readonly List<Unit> behindActor = new();
+
         /// <summary>Read-only view for UI/CombatLog. Never mutate through this.</summary>
         public IReadOnlyList<Unit> Queue => queue;
 
@@ -32,6 +36,7 @@ namespace Core.CombatSystem
         /// </summary>
         public void Initialize(IEnumerable<Unit> units, UNIT_TEAM advantageTeam)
         {
+            behindActor.Clear();
             List<Unit> sorted = units.OrderByDescending(u => u.Speed).ToList();
 
             queue = sorted.Where(u => u.Team == advantageTeam)
@@ -50,14 +55,25 @@ namespace Core.CombatSystem
 
             Unit unit = queue[0];
             queue.RemoveAt(0);
+            behindActor.Clear();
             RaiseChanged(unit, TIMELINE_OPERATION.Pop, 0);
             return unit;
         }
 
-        /// <summary>Appends to the end. Called unconditionally when a unit's turn closes.</summary>
-        public void Reinsert(Unit unit)
+        /// <summary>Appends to the end. With endOfTurn, the actor goes in front of any unit that was
+        /// delayed past it during its turn.</summary>
+        public void Reinsert(Unit unit, bool endOfTurn = false)
         {
-            queue.Add(unit);
+            int at = queue.Count;
+
+            if (endOfTurn)
+            {
+                int firstBehind = queue.FindIndex(u => behindActor.Contains(u));
+                if (firstBehind >= 0) at = firstBehind;
+                behindActor.Clear();
+            }
+
+            queue.Insert(at, unit);
             RaiseChanged(unit, TIMELINE_OPERATION.Reinsert, 0);
         }
 
@@ -75,15 +91,22 @@ namespace Core.CombatSystem
             RaiseChanged(unit, TIMELINE_OPERATION.Advance, n);
         }
 
-        public void Delay(Unit unit, int n)
+        public void Delay(Unit unit, int n, bool actorPending = false)
         {
             int index = queue.IndexOf(unit);
             if (index < 0) return;
 
-            int target = Mathf.Min(queue.Count - 1, index + n);
-            if (target == index) return; // already at the back — no-op per spec
+            int last = queue.Count - 1;
+            int target = Mathf.Min(last, index + n);
 
-            Reposition(index, target, unit);
+            // Counting past the last queued unit lands on the pending actor's slot.
+            bool pastActor = actorPending && index + n > last;
+            bool newlyBehind = pastActor && !behindActor.Contains(unit);
+
+            if (target == index && !newlyBehind) return; // nothing changes
+
+            if (target != index) Reposition(index, target, unit);
+            if (newlyBehind) behindActor.Add(unit);
             RaiseChanged(unit, TIMELINE_OPERATION.Delay, n);
         }
 
@@ -159,6 +182,7 @@ namespace Core.CombatSystem
         /// <summary>Empties the queue entirely — successful flee.</summary>
         public void Clear()
         {
+            behindActor.Clear();
             queue.Clear();
             RaiseChanged(null, TIMELINE_OPERATION.Clear, 0);
         }
@@ -167,6 +191,7 @@ namespace Core.CombatSystem
 
         private void Reposition(int fromIndex, int toIndex, Unit unit)
         {
+            behindActor.Remove(unit); 
             queue.RemoveAt(fromIndex);
             queue.Insert(toIndex, unit);
         }
