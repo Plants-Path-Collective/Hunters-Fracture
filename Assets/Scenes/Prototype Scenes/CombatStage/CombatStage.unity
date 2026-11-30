@@ -3679,6 +3679,10 @@ PrefabInstance:
       propertyPath: m_RaycastTarget
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 6713482119472658128, guid: c8b8dd8ba4b4c2e4fa0cbfd83d4839e7, type: 3}
+      propertyPath: m_AnchoredPosition.x
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 8442993480312261060, guid: c8b8dd8ba4b4c2e4fa0cbfd83d4839e7, type: 3}
       propertyPath: m_Name
       value: '[Action Selector - World] Left'
