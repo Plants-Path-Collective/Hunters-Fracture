@@ -5,6 +5,8 @@ using Core.CombatSystem.ItemSystem;
 using Core.UI;
 using DG.Tweening;
 using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.UI;
 
 namespace Dungeon
 {
@@ -23,15 +25,41 @@ namespace Dungeon
 
         [Header("Placeholders, replace with 3D Models later")]
         [SerializeField] private Transform lidPivot;
+
+        [Header("Hold Prompt")]
+        [SerializeField] private GameObject promptRoot;
+        [SerializeField] private Image promptFill;
+
         private bool claimed;
+        private InputAction interactAction;
         
         // ── Internal State ──────────────────────────────────────────────────
         private bool playerCanInteract = false;
+
+        private void Awake()
+        {
+            if (promptFill == null)
+            {
+                Debug.LogError("[Chest] 'promptFill' is not assigned.", this);
+                return;
+            }
+
+            // Configured here so it doesn't depend on Inspector setup.
+            // These properties live on the Image, so InputEvent swapping the sprite doesn't reset them.
+            promptFill.type = Image.Type.Filled;
+            promptFill.fillMethod = Image.FillMethod.Vertical;
+            promptFill.fillOrigin = (int)Image.OriginVertical.Bottom;
+            promptFill.fillAmount = 0f;
+
+            if (promptRoot != null)
+                promptRoot.transform.rotation = Quaternion.identity;
+        }
 
         private void Start()
         {
             RandomizeRewards();
             claimed = false;
+            SetPromptVisible(false);
         }
 
         private void RandomizeRewards()
@@ -67,8 +95,25 @@ namespace Dungeon
 
         private void Update()
         {
-            if (playerCanInteract && 
-                InputManager.Instance.Actions.Dungeon.Interact.WasPressedThisFrame())
+            if (!playerCanInteract || claimed) return;
+
+            // InputManager may not exist yet when this wakes up, so resolve it lazily.
+            if (interactAction == null)
+            {
+                if (InputManager.Instance == null) return;
+                interactAction = InputManager.Instance.Actions.Dungeon.Interact;
+            }
+
+            // Drive the radial fill while the hold is in progress.
+            if (promptFill != null)
+            {
+                promptFill.fillAmount = interactAction.inProgress
+                    ? interactAction.GetTimeoutCompletionPercentage()
+                    : 0f;
+            }
+
+            // Performed fires when the Hold completes (WasPressedThisFrame would fire on press).
+            if (interactAction.WasPerformedThisFrame())
                 OpenChest();
         }
 
@@ -80,27 +125,39 @@ namespace Dungeon
             Vector3 targetRot = new Vector3(135, 0, 0);
             lidPivot.transform.DORotate(targetRot, 0.75f);
 
-            ItemAssignationController.TryOpen(rewards);
-            
             claimed = true;
+            SetPromptVisible(false);
+
+            ItemAssignationController.TryOpen(rewards);
 
             Debug.Log("[Chest] Giving reward.");
         }
 
-        private void OnTriggerStay(Collider other)
+        private void SetPromptVisible(bool visible)
         {
-            if (other.CompareTag("Player"))
+            if (promptRoot != null)
             {
-                playerCanInteract = true;
+                promptRoot.SetActive(visible);
+                if (visible) promptRoot.transform.rotation = Quaternion.identity;
             }
+
+            if (promptFill != null) promptFill.fillAmount = 0f;
+        }
+
+        private void OnTriggerEnter(Collider other)
+        {
+            if (!other.CompareTag("Player")) return;
+
+            playerCanInteract = true;
+            SetPromptVisible(!claimed);
         }
 
         private void OnTriggerExit(Collider other)
         {
-            if (other.CompareTag("Player"))
-            {
-                playerCanInteract = false;
-            }
+            if (!other.CompareTag("Player")) return;
+
+            playerCanInteract = false;
+            SetPromptVisible(false);
         }
     }
 }
