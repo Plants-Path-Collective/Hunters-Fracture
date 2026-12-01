@@ -76,10 +76,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 2957221792272384
-    m_Localized: "Activa: Elowen vuelve a su forma humana.\n\nPasiva: Elowen tiene
-      una barra de Furia (m\xE1x. 100) que se llena cuando Elowen o sus aliados reciben
-      da\xF1o. Al llenarse, se transforma en su forma licantr\xF3pica y reemplaza
-      su conjunto de t\xE9cnicas.\n\nEn forma licantr\xF3pica:\n- Las t\xE9cnicas
+    m_Localized: "Activa: Elowen vuelve a su forma humana.\n\nPasiva:\n- Las t\xE9cnicas
       consumen Furia en vez de energ\xEDa.\n- Su da\xF1o pasa de m\xE1gico a f\xEDsico.\n-
       Su vida actual se iguala a su energ\xEDa m\xE1xima.\n- Su defensa f\xEDsica
       aumenta un 30%.\n- Al final de cada turno consume 20 de Furia.\n- Si la Furia
@@ -87,6 +84,12 @@ MonoBehaviour:
       que ten\xEDa antes de transformarse.\n- Si su vida llega a 0, vuelve a su forma
       humana con la vida que ten\xEDa antes de transformarse, reducida un 15%, y
       con la energ\xEDa que ten\xEDa antes de transformarse."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13437341325807616
+    m_Localized: "Pasiva: Elowen tiene una barra de Furia (m\xE1x. 100) que se llena
+      cuando Elowen o sus aliados reciben da\xF1o. Al llenarse, se transforma en
+      su forma licantr\xF3pica y reemplaza su conjunto de t\xE9cnicas. "
     m_Metadata:
       m_Items: []
   references:

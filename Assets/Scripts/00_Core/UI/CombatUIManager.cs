@@ -10,6 +10,7 @@ using UnityEngine.UI;
 using Core.CombatSystem.Backpack;
 using Core.CombatSystem;
 using Core.CombatSystem.Units;
+using Core.CombatSystem.SkillSystem;
 
 namespace Core.UI
 {
@@ -31,7 +32,7 @@ namespace Core.UI
         [SerializeField] private CombatPanelUI leftPanel;
         [SerializeField] private CombatPanelUI midPanel;
         [SerializeField] private CombatPanelUI rightPanel;
-        //[SerializeField] private GameObject skillsPanel;
+        [SerializeField] private GameObject skillsPanel;
         [SerializeField] private GameObject backpackPanel;
         [SerializeField] private CanvasGroup gameoverScreen;
         [SerializeField, Min(0f)] private float gameOverFadeDuration = 0.5f;
@@ -51,6 +52,7 @@ namespace Core.UI
             public GameObject attackButton;
             public GameObject defendButton;
             public GameObject skillsButton;
+            public UltimateButtonView ultimateButton;
             public GameObject backpackButton;
             public GameObject fleeButton;
         }
@@ -91,6 +93,8 @@ namespace Core.UI
         private InputAction gameOverCancelAction;
         private bool gameOverChoiceMade;
         private int backpackIndex;
+
+        private UltimateButtonView activeUltimate;
 
         private void Awake()
         {
@@ -138,6 +142,8 @@ namespace Core.UI
                 inputHandler.OnHoldStarted += HandleHoldStarted;
                 inputHandler.OnHoldCanceled += HandleHoldCanceled;
                 inputHandler.OnInspectUnit += ToggleInspectionPanel;
+                inputHandler.OnUltimateTapped += HandleUltimateTapped;
+                inputHandler.OnSkillsMenuOpened += HandleSkillsMenuOpened;
             }
 
             // Everything starts hidden; the first ally turn opens the panel.
@@ -168,6 +174,8 @@ namespace Core.UI
                 inputHandler.OnHoldStarted -= HandleHoldStarted;
                 inputHandler.OnHoldCanceled -= HandleHoldCanceled;
                 inputHandler.OnInspectUnit -= ToggleInspectionPanel;
+                inputHandler.OnUltimateTapped -= HandleUltimateTapped;
+                inputHandler.OnSkillsMenuOpened -= HandleSkillsMenuOpened;
             }
         }
 
@@ -188,6 +196,7 @@ namespace Core.UI
         public void CloseCombatUI()
         {
             HideAllHolds();
+            activeUltimate = null;
             ClosePanel(leftPanel);
             ClosePanel(midPanel);
             ClosePanel(rightPanel);
@@ -201,6 +210,7 @@ namespace Core.UI
             {
                 if (actor.Slot.HasValue) OpenCombatUI(actor.Slot.Value);
                 else OpenCombatUI(COMBAT_SLOT.Left);
+                BindUltimateButton(actor, GetPanelForSlot(actor.Slot ?? COMBAT_SLOT.Left));
                 ResetCursorToLivingEnemy();   
             }
             else
@@ -343,6 +353,9 @@ namespace Core.UI
         // ── Backpack panel ─────────────────────────────────────────────────────
         public void OpenBackpackPanel()
         {
+            if (activeUltimate != null)
+                activeUltimate.SetSelected(false); 
+
             RenderBackpackSlots();
             if (backpackPanel != null) backpackPanel.SetActive(true);
             SelectBackpackSlotIndex(0);
@@ -761,6 +774,11 @@ namespace Core.UI
 
         private void HandleHoldStarted(InputAction action, float duration)
         {
+            // An ultimate that cannot be cast (not enough SP) shows no charge fill.
+            if (activeUltimate != null && !activeUltimate.IsUsable &&
+                action == InputManager.Instance.Combat.CastUltimate)
+                return;
+
             Image fill = FillFor(action);
             if (fill == null) return;
 
@@ -774,7 +792,6 @@ namespace Core.UI
                 .OnComplete(() => HideHold(fill));
         }
 
-        // Fires on early release (cancels the fill) and also after a completed hold (already hidden).
         private void HandleHoldCanceled(InputAction action)
         {
             Image fill = FillFor(action);
@@ -783,10 +800,13 @@ namespace Core.UI
 
         private Image FillFor(InputAction action)
         {
-            // Only Flee and Ultimate use the shared hold indicator; other actions should not show hold feedback.
             var input = InputManager.Instance.Combat;
-            if (action == input.Flee || action == input.CastUltimate)
-                return holdFill;
+
+            if (action == input.Flee) return holdFill;
+
+            // The ultimate charges on its own button; the shared fill stays as a fallback.
+            if (action == input.CastUltimate)
+                return activeUltimate != null ? activeUltimate.HoldFill : holdFill;
 
             return null;
         }
@@ -811,6 +831,42 @@ namespace Core.UI
 
             // Also covers the shared fill left active in the scene at design time.
             if (holdFill != null) holdFill.gameObject.SetActive(false);
+        }
+
+        private void BindUltimateButton(Unit actor, CombatPanelUI panel)
+        {
+            Debug.Log($"[Ultimate] Bind called for {actor.Name}");
+            activeUltimate = null;
+
+            UltimateButtonView button = panel?.ultimateButton;
+            if (button == null)
+            {
+                Debug.LogWarning("[Ultimate] This slot's panel has no Ultimate Button assigned.");
+                return;
+            }
+
+            ActionSO ultimate = actor.Ultimate;
+            Debug.Log($"[Ultimate] {actor.Name} ultimate = {(ultimate != null ? ultimate.actionName : "NULL")}");
+
+            button.gameObject.SetActive(ultimate != null); // no ultimate, no button
+            if (ultimate == null) return;
+
+            int cost = actor.GetEffectiveSpCost(ultimate);
+            button.Bind(ultimate.actionName, cost.ToString(), ultimate.localizedDescription, actor.SP >= cost);
+            activeUltimate = button;
+        }
+
+        private void HandleUltimateTapped()
+        {
+            Debug.Log($"[Ultimate] Tap received. activeUltimate = {(activeUltimate != null ? "set" : "NULL")}");
+            if (activeUltimate != null)
+                activeUltimate.ToggleDescription();
+        }
+        
+        private void HandleSkillsMenuOpened(Unit actor, IReadOnlyList<ActionSO> skills, int index)
+        {
+            if (activeUltimate != null)
+                activeUltimate.SetSelected(false); 
         }
     }
 }

@@ -73,7 +73,12 @@ namespace Core.CombatSystem
         public event Action<int> OnSkillsMenuIndexChanged;
         public event Action OnSkillsMenuClosed;
 
+        /// <summary>The ultimate key was pressed and released before the hold finished (a tap).
+        /// Hook for UI that toggles the ultimate description.</summary>
+        public event Action OnUltimateTapped;
+
         private bool skillsOpen;
+        private bool ultimateHoldFinished;
         private bool backpackOpen;
         private int skillIndex;
         private int lastMenuDirection;
@@ -200,6 +205,7 @@ namespace Core.CombatSystem
         private void Lock()
         {
             CloseSkillsMenu();
+            CloseBackpack();
 
             if (state == InputState.Ready)
                 OnTargetChanged?.Invoke(null);
@@ -279,6 +285,15 @@ namespace Core.CombatSystem
 
             skillsOpen = false;
             OnSkillsMenuClosed?.Invoke();
+        }
+
+        private void CloseBackpack()
+        {
+            if (!backpackOpen) return;
+
+            backpackOpen = false;
+            if (CombatUIManager.Instance != null)
+                CombatUIManager.Instance.CloseBackpackPanel();
         }
 
         private void OnMenuNavigate(InputAction.CallbackContext context)
@@ -387,8 +402,7 @@ namespace Core.CombatSystem
 
             if (backpackOpen)
             {
-                backpackOpen = false;
-                CombatUIManager.Instance.CloseBackpackPanel();
+                CloseBackpack();
                 return;
             }
 
@@ -430,6 +444,8 @@ namespace Core.CombatSystem
 
         private void OnCastUltimate(InputAction.CallbackContext context)
         {
+            ultimateHoldFinished = true;
+
             if (state == InputState.Locked) return;
 
             ActionSO ultimate = combat.CurrentActor.Ultimate;
@@ -525,6 +541,10 @@ namespace Core.CombatSystem
 
         private void OnHoldActionStarted(InputAction.CallbackContext context)
         {
+            // Tap
+            if (context.action == InputManager.Instance.Combat.CastUltimate)
+                    ultimateHoldFinished = false;
+
             if (state == InputState.Locked) return;
             OnHoldStarted?.Invoke(context.action, GetHoldDuration(context));
         }
@@ -545,6 +565,15 @@ namespace Core.CombatSystem
         private void OnHoldActionCanceled(InputAction.CallbackContext context)
         {
             OnHoldCanceled?.Invoke(context.action);
+
+            // Released before the hold finished: a tap.
+            if (context.action == InputManager.Instance.Combat.CastUltimate &&
+                !ultimateHoldFinished && state != InputState.Locked)
+            {
+                CloseSkillsMenu(); 
+                CloseBackpack();
+                OnUltimateTapped?.Invoke();
+            }
         }
 
         #endregion

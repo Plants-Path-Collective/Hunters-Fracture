@@ -52,7 +52,7 @@ MonoBehaviour:
   skills:
   - {fileID: 11400000, guid: 62b73dc57247bd449bc1309132beb076, type: 2}
   - {fileID: 11400000, guid: 5801291dbb53d02bd9feb052d20244ae, type: 2}
-  ultimate: {fileID: 0}
+  ultimate: {fileID: 11400000, guid: 0c2286cf2d23e204ea2b8cac72cceb03, type: 2}
   passives:
   - {fileID: 11400000, guid: 763264520eae434778b1034c2e22ac7f, type: 2}
   basicAttackSfx:

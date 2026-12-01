@@ -14,6 +14,7 @@ namespace Core.CombatSystem.SkillSystem
         public Sprite icon;
         [TextArea(2, 4)] public string description;
         public LocalizedString localizedDescription;
+        
 
         [Header("--- Rules ---")]
         [Min(0)] public int spCost;

@@ -303,7 +303,7 @@ public class GameManager : MonoBehaviour
         Time.timeScale = 1f;
         paused = false;
         DestroyPersistentGameObjects();
-        SceneManager.LoadSceneAsync("Main Menu - CombatDemo", LoadSceneMode.Single);
+        SceneManager.LoadSceneAsync("MainMenu", LoadSceneMode.Single);
     }
 
     /// <summary>Quits the application.</summary>

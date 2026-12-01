@@ -85,37 +85,20 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 2957221792272384
-    m_Localized: 'Active: Elowen returns to their human form.
-
-
-      Passive: Elowen
-      has a Fury meter (max 100) that fills when they or their allies take damage.
-      When full, they transform into their lycanthropic form and replace their skill
-      set.
-
-
-      In lycanthropic form:
-
-      - Skills consume Fury instead of
-      Energy.
-
-      - Their damage type changes from magic to physical.
-
-      -
-      Their current Health becomes equal to their max Energy.
-
-      - Their physical
-      defense increases by 30%.
-
-      - At the end of each turn, they consume 20
-      Fury.
-
-      - If Fury reaches 0, they return to their human form with no penalty,
-      with the Health and Energy they had before transforming.
-
-      - If their
-      Health reaches 0, they return to their human form with the Health they had
-      before transforming, reduced by 15%, and with the Energy they had before transforming.'
+    m_Localized: "Active: Elowen returns to their human form.\n\nPassive: \n- Skills
+      consume Fury instead of Energy.\n- Their damage type changes from magic to
+      physical.\n- Their current Health becomes equal to their max Energy.\n- Their
+      physical defense increases by 30%.\n- At the end of each turn, they consume
+      20 Fury.\n- If Fury reaches 0, they return to their human form with no penalty,
+      with the Health and Energy they had before transforming.\n- If their Health
+      reaches 0, they return to their human form with the Health they had before
+      transforming, reduced by 15%, and with the Energy they had before transforming."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13437341325807616
+    m_Localized: 'Passive: Elowen has a Fury meter (max 100) that fills when they
+      or their allies take damage. When full, they transform into their lycanthropic
+      form and replace their skill set.'
     m_Metadata:
       m_Items: []
   references:

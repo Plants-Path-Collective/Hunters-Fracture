@@ -108,7 +108,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 25, y: -25}
+  m_AnchoredPosition: {x: 1104, y: -351}
   m_SizeDelta: {x: 550, y: 600}
   m_Pivot: {x: 0, y: 1}
 --- !u!222 &4633710775722037853
@@ -132,14 +132,14 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 0.27727836, g: 0.48556936, b: 0.8773585, a: 0.392}
+  m_Color: {r: 0.6886792, g: 0.6886792, b: 0.6886792, a: 0.5019608}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 10907, guid: 0000000000000000f000000000000000, type: 0}
+  m_Sprite: {fileID: 21300000, guid: 0cfdddd4153a728428476a18095c93cc, type: 3}
   m_Type: 1
   m_PreserveAspect: 0
   m_FillCenter: 1
@@ -183,6 +183,30 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 6707922311888256001}
     m_Modifications:
+    - target: {fileID: 2196769432352793578, guid: ca6d05be68d9e92e080622c39cec57ef, type: 3}
+      propertyPath: m_sharedMaterial
+      value: 
+      objectReference: {fileID: 403138048328417675, guid: 6201627637c64ea188f02a2be748bc33, type: 2}
+    - target: {fileID: 3625848702965363092, guid: ca6d05be68d9e92e080622c39cec57ef, type: 3}
+      propertyPath: m_Color.b
+      value: 0.47779554
+      objectReference: {fileID: 0}
+    - target: {fileID: 3625848702965363092, guid: ca6d05be68d9e92e080622c39cec57ef, type: 3}
+      propertyPath: m_Color.g
+      value: 0.285335
+      objectReference: {fileID: 0}
+    - target: {fileID: 3625848702965363092, guid: ca6d05be68d9e92e080622c39cec57ef, type: 3}
+      propertyPath: m_Color.r
+      value: 0.745
+      objectReference: {fileID: 0}
+    - target: {fileID: 4015461998738919666, guid: ca6d05be68d9e92e080622c39cec57ef, type: 3}
+      propertyPath: m_sharedMaterial
+      value: 
+      objectReference: {fileID: -4022557984189109322, guid: 454598ad8e1fbcf0290c422e9d903cae, type: 2}
+    - target: {fileID: 7009072479144383486, guid: ca6d05be68d9e92e080622c39cec57ef, type: 3}
+      propertyPath: m_sharedMaterial
+      value: 
+      objectReference: {fileID: -4022557984189109322, guid: 454598ad8e1fbcf0290c422e9d903cae, type: 2}
     - target: {fileID: 7129604670340397062, guid: ca6d05be68d9e92e080622c39cec57ef, type: 3}
       propertyPath: m_Name
       value: '[Backpack Slot]'
@@ -200,15 +224,7 @@ PrefabInstance:
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 8569096691576191158, guid: ca6d05be68d9e92e080622c39cec57ef, type: 3}
-      propertyPath: m_AnchorMax.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 8569096691576191158, guid: ca6d05be68d9e92e080622c39cec57ef, type: 3}
       propertyPath: m_AnchorMin.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 8569096691576191158, guid: ca6d05be68d9e92e080622c39cec57ef, type: 3}
-      propertyPath: m_AnchorMin.y
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 8569096691576191158, guid: ca6d05be68d9e92e080622c39cec57ef, type: 3}
