@@ -42,11 +42,11 @@ namespace Core.UI.Beeper
         [SerializeField] private GameObject missionPanel;
         [SerializeField] private GameObject calendarPanel;
         [SerializeField] private GameObject mapsPanel;
+        [SerializeField] private GameObject backpackPanel;
         [SerializeField] private GameObject wikiPanel;
         [SerializeField] private GameObject unitPanel;
         [SerializeField] private GameObject partyPanel;
-        [Tooltip("Panel that contains the GridLayoutGroup where backpack slots are spawned.")]
-        [SerializeField] private GameObject backpackPanel;
+        [SerializeField] private GameObject achievementsPanel;
 
         [Header("Backpack")]
         [SerializeField] private GameObject backpackSlotPrefab;
@@ -230,6 +230,7 @@ namespace Core.UI.Beeper
             OpenPanel(unitPanel, nameof(unitPanel));
         }
         public void OpenParty() => OpenPanel(partyPanel, nameof(partyPanel));
+        public void OpenAchievements() => OpenPanel(achievementsPanel, nameof(achievementsPanel));
 
         /// <summary>Opens a panel from the side menu, replacing the current one.</summary>
         private void OpenPanel(GameObject panel, string panelName)
