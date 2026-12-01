@@ -27,6 +27,12 @@ MonoBehaviour:
     m_SerializedLabels:
     - Locale-en
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 2eb4030682d55ab438e9b3b1c0e5d343
+    m_Address: UI_Dialogue_en
+    m_ReadOnly: 1
+    m_SerializedLabels:
+    - Locale-en
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 315f450becfdfd577af358f1e42e8c52
     m_Address: UI_Inputs_en
     m_ReadOnly: 1
@@ -100,7 +106,7 @@ MonoBehaviour:
     - Locale-en
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: aae1428fce5fc271b96092adbc21202c
-    m_Address: Demos_Combat1_en
+    m_Address: Demos_en
     m_ReadOnly: 1
     m_SerializedLabels:
     - Locale-en

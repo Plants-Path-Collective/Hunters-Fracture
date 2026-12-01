@@ -32,10 +32,10 @@ RectTransform:
   m_Children: []
   m_Father: {fileID: 6141816551067637086}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 0.24074516}
-  m_AnchorMax: {x: 1, y: 0.40634134}
-  m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: -20, y: 0}
+  m_AnchorMin: {x: 0, y: 0.28480697}
+  m_AnchorMax: {x: 1, y: 0.46753827}
+  m_AnchoredPosition: {x: 0, y: -0.37924194}
+  m_SizeDelta: {x: -20, y: -3.8652978}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &8461410662042136064
 CanvasRenderer:
@@ -79,10 +79,10 @@ MonoBehaviour:
   m_enableVertexGradient: 1
   m_colorMode: 2
   m_fontColorGradient:
-    topLeft: {r: 0.71809363, g: 0.9339623, b: 0.8576185, a: 1}
-    topRight: {r: 0.71809363, g: 0.9339623, b: 0.8576185, a: 1}
-    bottomLeft: {r: 0.31167677, g: 0.52936625, b: 0.6415094, a: 1}
-    bottomRight: {r: 0.31167677, g: 0.52936625, b: 0.6415094, a: 1}
+    topLeft: {r: 0.9098039, g: 0.8745098, b: 0.8117647, a: 1}
+    topRight: {r: 0.9098039, g: 0.8745098, b: 0.8117647, a: 1}
+    bottomLeft: {r: 0.766, g: 0.39142597, b: 0.41983867, a: 1}
+    bottomRight: {r: 0.766, g: 0.39142597, b: 0.41983867, a: 1}
   m_fontColorGradientPreset: {fileID: 0}
   m_spriteAsset: {fileID: 0}
   m_tintAllSprites: 0
@@ -201,11 +201,10 @@ RectTransform:
   m_GameObject: {fileID: 2185830693858676676}
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
+  m_LocalScale: {x: 1.2, y: 1.2, z: 1.2}
+  m_ConstrainProportionsScale: 1
   m_Children:
   - {fileID: 8162371041643465875}
-  - {fileID: 6652141500998443900}
   - {fileID: 6811669103096712692}
   - {fileID: 4338915004209105822}
   - {fileID: 759712141804220705}
@@ -214,7 +213,7 @@ RectTransform:
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 0, y: 0}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 185, y: 205}
+  m_SizeDelta: {x: 205, y: 225}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &8785902373100225278
 MonoBehaviour:
@@ -235,7 +234,7 @@ MonoBehaviour:
   spRoot: {fileID: 1707894597932158470}
   spFill: {fileID: 2673835639381832997}
   spText: {fileID: 4782910967435050133}
-  statusesContainer: {fileID: 6652141500998443900}
+  statusesContainer: {fileID: 0}
   statusPrefab: {fileID: 1187317263310986042, guid: 8c14c2a703e31597da138dcc81d39a7f, type: 3}
   fillDuration: 0.25
   deadPortraitTint: {r: 0.33962262, g: 0.33962262, b: 0.33962262, a: 1}
@@ -389,68 +388,6 @@ MonoBehaviour:
   m_FillOrigin: 0
   m_UseSpriteMesh: 0
   m_PixelsPerUnitMultiplier: 1
---- !u!1 &5656361650510214103
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 6652141500998443900}
-  - component: {fileID: 8041342258201871106}
-  m_Layer: 5
-  m_Name: '[Statuses]'
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!224 &6652141500998443900
-RectTransform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 5656361650510214103}
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 6141816551067637086}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 0}
-  m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: -0.000061035156, y: 0}
-  m_SizeDelta: {x: 25, y: -105}
-  m_Pivot: {x: 0, y: 1}
---- !u!114 &8041342258201871106
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 5656361650510214103}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 59f8146938fff824cb5fd77236b75775, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.VerticalLayoutGroup
-  m_Padding:
-    m_Left: 0
-    m_Right: 0
-    m_Top: 0
-    m_Bottom: 0
-  m_ChildAlignment: 0
-  m_Spacing: 0
-  m_ChildForceExpandWidth: 0
-  m_ChildForceExpandHeight: 0
-  m_ChildControlWidth: 0
-  m_ChildControlHeight: 0
-  m_ChildScaleWidth: 0
-  m_ChildScaleHeight: 0
-  m_ReverseArrangement: 0
 --- !u!1 &5861127497168278819
 GameObject:
   m_ObjectHideFlags: 0

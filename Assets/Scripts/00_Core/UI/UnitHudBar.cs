@@ -102,7 +102,9 @@ namespace Core.UI
         {
             if (initialized) return;
             initialized = true;
-            statuses = new StatusIconPresenter(statusesContainer, statusPrefab, activeStatuses);
+
+            if (statusesContainer != null)
+                statuses = new StatusIconPresenter(statusesContainer, statusPrefab, activeStatuses);
         }
 
         private void Detach()
@@ -144,7 +146,11 @@ namespace Core.UI
             }
         }
 
-        private void HandleStatuses(Unit changed) => statuses?.Refresh(Unit);
+        private void HandleStatuses(Unit changed)
+        {
+            if (statusesContainer != null)
+                statuses?.Refresh(Unit);
+        }            
 
         private void SetFill(Image fill, float target, ref Tween tween, bool animate)
         {

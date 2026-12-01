@@ -12,5 +12,6 @@ namespace PlantsPathCo.DialogueSystem
 
         [Tooltip("Retrato/ilustración del personaje a mostrar junto al nombre.")]
         public Sprite portrait;
+        public Sprite playerPortrait;
     }
 }

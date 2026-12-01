@@ -3,6 +3,7 @@ using System.Collections;
 using Core;
 using TMPro;
 using UnityEngine;
+using UnityEngine.UI;
 using UnityEngine.Events;
 using UnityEngine.InputSystem;
 using UnityEngine.Localization;
@@ -25,6 +26,7 @@ namespace PlantsPathCo.DialogueSystem
 
         [Tooltip("Body text to show the dialogue lines/subtitles.")]
         public TextMeshProUGUI dialogueText;
+        public GameObject conversationPanel;
 
         [Tooltip("Panel that contains the different answers to continue a conversation.")]
         public GameObject answerPanel;
@@ -37,7 +39,8 @@ namespace PlantsPathCo.DialogueSystem
         public GameObject[] answerButtons;
 
         [Tooltip("A frame for the illustration of the character who is speaking.")]
-        public UnityEngine.UI.Image portraitImage;
+        public Image playerPortrait;
+        public Image npcPortrait;
 
         [Tooltip("Text to show the name of the talker.")]
         public TextMeshProUGUI speakerNameText;
@@ -364,8 +367,11 @@ namespace PlantsPathCo.DialogueSystem
 
         private void ApplySpeaker(SpeakerSO speaker, string resolvedName)
         {
-            if (dialoguePanel.portraitImage != null)
-                dialoguePanel.portraitImage.sprite = speaker.portrait;
+            if (dialoguePanel.playerPortrait != null)
+                dialoguePanel.playerPortrait.sprite = speaker.portrait;
+
+            if (dialoguePanel.npcPortrait != null)
+                dialoguePanel.npcPortrait.sprite = speaker.playerPortrait;
 
             if (dialoguePanel.speakerNameText != null && resolvedName != null)
                 dialoguePanel.speakerNameText.text = resolvedName;
@@ -375,6 +381,7 @@ namespace PlantsPathCo.DialogueSystem
         {
             if (dialoguePanel.panelRoot != null && !dialoguePanel.panelRoot.activeSelf)
                 dialoguePanel.panelRoot.SetActive(true);
+                dialoguePanel.conversationPanel.SetActive(true);
         }
 
         private IEnumerator ShowAnswers(DialogueLine line)
@@ -383,6 +390,7 @@ namespace PlantsPathCo.DialogueSystem
 
             if (dialoguePanel.answerLabels == null)
             {
+                dialoguePanel.conversationPanel.SetActive(false);
                 dialoguePanel.answerPanel.SetActive(true);
                 yield break;
             }

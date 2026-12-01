@@ -15,6 +15,12 @@ MonoBehaviour:
   m_GroupName: Localization-String-Tables-Spanish (Chile) (es-CL)
   m_GUID: d54102ff98379a4449f513561a0fee95
   m_SerializeEntries:
+  - m_GUID: 40977293f486f164e8c3354ea568980d
+    m_Address: UI_Dialogue_es-CL
+    m_ReadOnly: 1
+    m_SerializedLabels:
+    - Locale-es-CL
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 4aca6b76756bc4ab1ae8c8cfbbcd4af2
     m_Address: Units_Renjiro_es-CL
     m_ReadOnly: 1
@@ -76,7 +82,7 @@ MonoBehaviour:
     - Locale-es-CL
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 9bfe014f855ae0e22a985ff8ac2bd06c
-    m_Address: Demos_Combat1_es-CL
+    m_Address: Demos_es-CL
     m_ReadOnly: 1
     m_SerializedLabels:
     - Locale-es-CL
