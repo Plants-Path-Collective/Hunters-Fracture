@@ -87,7 +87,8 @@ namespace Core
             Actions = new InputSystem_Actions();
             Actions.Disable();
             Actions.Dungeon.ToggleBeeper.performed += OnToggleBeeper;
-            Actions.Social.ToggleBeeper.performed += OnToggleBeeper;
+            Actions.Social.ToggleBeeper.performed  += OnToggleBeeper;
+            Actions.UI.ToggleBeeper.performed      += OnToggleBeeper;
         }
 
         private void OnDestroy()
@@ -95,7 +96,8 @@ namespace Core
             if (Actions != null)
             {
                 Actions.Dungeon.ToggleBeeper.performed -= OnToggleBeeper;
-                Actions.Social.ToggleBeeper.performed -= OnToggleBeeper;
+                Actions.Social.ToggleBeeper.performed  -= OnToggleBeeper;
+                Actions.UI.ToggleBeeper.performed      -= OnToggleBeeper;
             }
 
             if (Instance == this)

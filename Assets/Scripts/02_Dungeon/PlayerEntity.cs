@@ -98,10 +98,5 @@ namespace Dungeon
             base.OnHitConnected(target);
             CombatTransition.Begin(party, enemy.EnemyParty, UNIT_TEAM.Ally, gameObject, enemy.gameObject);
         }
-
-        protected override void OnAttackMissed()
-        {
-            UIManager.Instance?.ShowDungeonLogTransient("Missed the attack.");
-        }
     }
 }

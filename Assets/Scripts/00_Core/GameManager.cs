@@ -26,6 +26,7 @@ public class GameManager : MonoBehaviour
     // ── Events ────────────────────────────────────────────────────────────────
     /// <summary>Raised after the pause state changes. The argument is the new paused state.</summary>
     public event Action<bool> OnPauseChanged;
+    public event Action<PAUSE_REASON, bool> OnPauseReasonChanged;
 
     /// <summary>Raised after <see cref="SetInCombat"/>. The argument is the new combat state.</summary>
     public event Action<bool> OnCombatStateChanged;
@@ -40,8 +41,8 @@ public class GameManager : MonoBehaviour
     [Tooltip("True while a combat encounter is currently active.")]
     public bool isInCombat = false;
 
-    [Tooltip("True while the game is paused (timeScale is 0).")]
-    public bool paused = false;
+    [Tooltip("True while any pause reason is active (derived; don't write to it).")]
+    [ReadOnly] public bool paused = false;
 
     [Header("Scene References")]
     [Tooltip("Cinemachine camera currently being used by the game.")]
@@ -59,8 +60,9 @@ public class GameManager : MonoBehaviour
     /// <summary>Cached <see cref="InputManager"/> resolved in <see cref="Start"/>.</summary>
     private InputManager inputManager;
 
-    /// <summary>Pause handle pushed into the game clock while paused.</summary>
-    private readonly ClockPauseHandle clockPause = new(CLOCK_PAUSE_REASON.Menu);
+    private PAUSE_REASON pauseReasons;
+    private readonly ClockPauseHandle menuClockPause   = new(CLOCK_PAUSE_REASON.Menu);
+    private readonly ClockPauseHandle beeperClockPause = new(CLOCK_PAUSE_REASON.Beeper);
     #endregion
 
     #region Unity lifecycle
@@ -97,9 +99,11 @@ public class GameManager : MonoBehaviour
         if (paused || freezeOwners.Count > 0)
         {
             freezeOwners.Clear();
+            pauseReasons = PAUSE_REASON.None;
             paused = false;
             Time.timeScale = 1f;
         }
+
 
         if (Instance == this)
             Instance = null;
@@ -123,44 +127,59 @@ public class GameManager : MonoBehaviour
     }
     #endregion
 
-    #region Pause
-    // ── Pause ─────────────────────────────────────────────────────────────────
+    #region PAUSE
+
     private void OnOpenPauseMenu(InputAction.CallbackContext context) => TogglePauseMenu();
 
-    /// <summary>Opens the pause menu if the game is running, or resumes it if paused.</summary>
-    public void TogglePauseMenu() => SetPaused(!paused);
+    public bool IsPausedBy(PAUSE_REASON reason) => (pauseReasons & reason) != 0;
 
-    private void SetPaused(bool value)
+    /// <summary>Opens the pause menu if the game is running, or resumes it if paused by the menu.</summary>
+    public void TogglePauseMenu()
     {
-        if (paused == value)
-            return;
+        bool menuOpen = IsPausedBy(PAUSE_REASON.Menu);
+        if (!menuOpen && IsPausedBy(PAUSE_REASON.Beeper)) return;   // no pause menu on top of the beeper
+        SetPaused(PAUSE_REASON.Menu, !menuOpen);
+    }
+
+    /// <summary>Adds or removes a pause reason. Returns false if the change was refused.</summary>
+    public bool SetPaused(PAUSE_REASON reason, bool value)
+    {
+        if (IsPausedBy(reason) == value) return true;
 
         if (inputManager == null)
         {
-            Debug.LogError($"[{nameof(GameManager)}] Cannot toggle pause because " +
-                           $"{nameof(InputManager)} is not available.", this);
-            return;
+            Debug.LogError($"[{nameof(GameManager)}] Cannot change pause because " +
+                        $"{nameof(InputManager)} is not available.", this);
+            return false;
         }
 
         // Pausing without a menu to resume from would soft-lock the game.
-        if (value && (UIManager.Instance == null || !UIManager.Instance.CanShowPauseMenu))
+        if (value && reason == PAUSE_REASON.Menu &&
+            (UIManager.Instance == null || !UIManager.Instance.CanShowPauseMenu))
         {
             Debug.LogError($"[{nameof(GameManager)}] Cannot pause: no pause menu is available in " +
-                           $"{nameof(UIManager)}.", this);
-            return;
+                        $"{nameof(UIManager)}.", this);
+            return false;
         }
 
-        paused = value;
+        bool wasPaused = paused;
+        if (value) pauseReasons |= reason; else pauseReasons &= ~reason;
+        paused = pauseReasons != PAUSE_REASON.None;
+
+        (reason == PAUSE_REASON.Beeper ? beeperClockPause : menuClockPause).Set(value);
         ApplyTimeScale();
-        clockPause.Set(value);
 
-        if (value)
-            inputManager.PushUIMap();
-        else
-            inputManager.PopUIMap();
+        // Input map and the global event only change on the first reason in / last reason out.
+        if (paused != wasPaused)
+        {
+            if (paused) inputManager.PushUIMap(); else inputManager.PopUIMap();
+        }
 
-        OnPauseChanged?.Invoke(value);
+        OnPauseReasonChanged?.Invoke(reason, value);
+        if (paused != wasPaused) OnPauseChanged?.Invoke(paused);
+        return true;
     }
+
     #endregion
 
     #region Combat state
@@ -301,6 +320,7 @@ public class GameManager : MonoBehaviour
     {
         freezeOwners.Clear();
         Time.timeScale = 1f;
+        pauseReasons = PAUSE_REASON.None;
         paused = false;
         DestroyPersistentGameObjects();
         SceneManager.LoadSceneAsync("MainMenu", LoadSceneMode.Single);

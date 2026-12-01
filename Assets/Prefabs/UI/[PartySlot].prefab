@@ -451,17 +451,14 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 031e9020187316af0bb2ee7418ee9f04, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::UI.PartySlot
-  nameText: {fileID: 566459969322803526}
+  nameLabel: {fileID: 0}
   portraitImage: {fileID: 5741987736735816499}
   combatSlot: 0
-  combatSlotText: {fileID: 5587448454776468888}
   HPBar: {fileID: 8871643129899879467}
-  HPText: {fileID: 172550727924294579}
   SPBar: {fileID: 8224052469370645176}
-  SPText: {fileID: 4952256455382782113}
-  effectsContainer: {fileID: 3592418602325845997}
-  statusEffectIconPrefab: {fileID: 3189783454145540684, guid: 80415dc76c346fae2ae6092b823c3248, type: 3}
   selectionHighlight: {fileID: 4916816084268961853}
+  pickedMarker: {fileID: 0}
+  emptyMarker: {fileID: 0}
 --- !u!114 &1397133252901266487
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -469,7 +466,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 4287277949088476056}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 4e29b1a8efbd4b44bb3f3716e73f07ff, type: 3}
   m_Name: 
@@ -1052,7 +1049,7 @@ MonoBehaviour:
   m_text: '[100 / 100]'
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 11044d1da5ce38b4aa3b3e0d3b1261b6, type: 2}
-  m_sharedMaterial: {fileID: -9198151940197514948, guid: 11044d1da5ce38b4aa3b3e0d3b1261b6, type: 2}
+  m_sharedMaterial: {fileID: 492775690180304785, guid: 11044d1da5ce38b4aa3b3e0d3b1261b6, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -1326,7 +1323,7 @@ MonoBehaviour:
   m_text: '[100 / 100]'
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 11044d1da5ce38b4aa3b3e0d3b1261b6, type: 2}
-  m_sharedMaterial: {fileID: -9198151940197514948, guid: 11044d1da5ce38b4aa3b3e0d3b1261b6, type: 2}
+  m_sharedMaterial: {fileID: 492775690180304785, guid: 11044d1da5ce38b4aa3b3e0d3b1261b6, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []

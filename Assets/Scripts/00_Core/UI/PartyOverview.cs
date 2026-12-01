@@ -1,51 +1,57 @@
 using System;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.UI;
 using Core.CombatSystem;
 using Core.CombatSystem.Units;
-using Dungeon;
 
 namespace Core.UI
 {
     /// <summary>
-    /// Manages the party overview UI, displaying information about the player's party members.
+    /// Shows the three combat slots (left, mid, right; any of them can be empty) and the bench.
+    /// The player picks a unit and then picks a destination: another unit (swap), an empty
+    /// combat slot (move) or a bench unit (swap with the bench).
+    /// Also supports a one-shot "pick a target" mode used when consuming an item.
     /// </summary>
     public class PartyOverview : MonoBehaviour
     {
-        private AllyParty currentParty;
-        [SerializeField] private PlayerEntity playerEntity;
+        [Header("--- Slots ---")]
         [SerializeField] private GameObject partySlotPrefab;
-        [SerializeField] private Transform partySlotsContainer;
-        [SerializeField] private InspectionPanel inspectionPanel;
+        [Tooltip("Parent of the combat slots. Must come before the bench in the hierarchy.")]
+        [SerializeField] private Transform activeSlotsContainer;
+        [Tooltip("Parent of the bench slots.")]
+        [SerializeField] private Transform benchSlotsContainer;
 
-        private readonly List<PartySlot> partySlots = new();
-        private readonly List<PartySlot> hiddenPartySlots = new();
+        [Header("--- Feedback ---")]
+        [Tooltip("Optional object shown while a unit is picked and waiting for a destination.")]
+        [SerializeField] private GameObject swapHint;
+
+        private AllyParty currentParty;
+        private readonly List<PartySlot> activeSlots = new();
+        private readonly List<PartySlot> benchSlots = new();
         private Action<PartyMemberData> consumableTargetSelected;
+        private int pickedIndex = -1;
+
+        /// <summary>True while a unit is picked and waiting for a destination.</summary>
+        public bool IsPicking => pickedIndex >= 0;
 
         private void OnEnable()
         {
-            if (inspectionPanel != null)
-                inspectionPanel.Hidden += RestorePartySlots;
-
-            if (playerEntity == null)
-                playerEntity = FindFirstObjectByType<PlayerEntity>();
-
-            if (playerEntity == null)
+            GameManager gameManager = GameManager.Instance;
+            if (gameManager == null || gameManager.party == null)
             {
-                Debug.LogError($"[{nameof(PartyOverview)}] No {nameof(PlayerEntity)} found.", this);
+                Debug.LogError($"[{nameof(PartyOverview)}] {nameof(GameManager)} has no party.", this);
                 return;
             }
 
-            Initialize(playerEntity.Party);
+            Initialize(gameManager.party);
         }
 
         private void OnDisable()
         {
-            if (inspectionPanel != null)
-                inspectionPanel.Hidden -= RestorePartySlots;
-
-            RestorePartySlots();
+            UnsubscribeFromParty();
+            ClearPick();
         }
 
         public void Initialize(AllyParty party)
@@ -56,17 +62,20 @@ namespace Core.UI
                 return;
             }
 
+            UnsubscribeFromParty();
             currentParty = party;
-            InitializePartyPanel();
+            currentParty.OnChanged += HandlePartyChanged;
+
+            pickedIndex = -1;
+            Rebuild();
         }
 
-        public void Refresh()
-        {
-            InitializePartyPanel();
-        }
+        public void Refresh() => Rebuild();
 
+        /// <summary>Next confirmed unit (active or bench) is reported to the callback instead of picked.</summary>
         public void BeginConsumableTargetSelection(Action<PartyMemberData> onSelected)
         {
+            ClearPick();
             consumableTargetSelected = onSelected;
         }
 
@@ -75,9 +84,35 @@ namespace Core.UI
             consumableTargetSelected = null;
         }
 
-        private void InitializePartyPanel()
+        /// <summary>
+        /// Cancels the current pick, if any, and returns focus to the picked unit.
+        /// Returns true when something was cancelled.
+        /// </summary>
+        public bool TryCancelPick()
         {
-            if (currentParty == null) return;
+            if (!IsPicking)
+                return false;
+
+            int from = pickedIndex;
+            ClearPick();
+            FocusSlot(from);
+            return true;
+        }
+
+        private void UnsubscribeFromParty()
+        {
+            if (currentParty != null)
+                currentParty.OnChanged -= HandlePartyChanged;
+        }
+
+        private void HandlePartyChanged() => Rebuild();
+
+        #region Build
+
+        private void Rebuild()
+        {
+            if (currentParty == null)
+                return;
 
             if (partySlotPrefab == null)
             {
@@ -85,118 +120,218 @@ namespace Core.UI
                 return;
             }
 
-            if (currentParty.Members.Count > AllyParty.MaxMembers)
-                Debug.LogWarning($"[{nameof(PartyOverview)}] Party has {currentParty.Members.Count} members; " +
-                                 $"only the first {AllyParty.MaxMembers} can be displayed.", this);
+            int benchCount = Mathf.Max(0, currentParty.Members.Count - AllyParty.MaxMembers);
 
-            int displayCount = Mathf.Min(currentParty.Members.Count, AllyParty.MaxMembers);
-            Transform container = partySlotsContainer != null ? partySlotsContainer : transform;
+            EnsureSlots(activeSlots, activeSlotsContainer, AllyParty.MaxMembers, nameof(activeSlotsContainer));
+            EnsureSlots(benchSlots, benchSlotsContainer, benchCount, nameof(benchSlotsContainer));
 
-            while (partySlots.Count < displayCount)
+            // The three combat slots are always visible, empty or not.
+            for (int i = 0; i < activeSlots.Count; i++)
             {
-                GameObject slotObject = Instantiate(partySlotPrefab, container, false);
-                PartySlot slotComponent = slotObject.GetComponent<PartySlot>();
-
-                if (slotComponent == null)
-                {
-                    Debug.LogError($"[{nameof(PartyOverview)}] Party slot prefab is missing a {nameof(PartySlot)} component.", this);
-                    Destroy(slotObject);
-                    break;
-                }
-
-                slotComponent.Clicked += ShowInspection;
-                partySlots.Add(slotComponent);
-            }
-
-            for (int i = 0; i < partySlots.Count; i++)
-            {
-                PartySlot slot = partySlots[i];
-                bool hasMember = i < displayCount && currentParty.Members[i] != null;
-                slot.gameObject.SetActive(hasMember);
-
-                if (!hasMember) continue;
+                PartySlot slot = activeSlots[i];
+                slot.PartyIndex = i;
 
                 if (!CombatSlots.TryFromIndex(i, out COMBAT_SLOT combatSlot))
                 {
-                    Debug.LogError($"[{nameof(PartyOverview)}] Party member index {i} has no combat slot.", this);
+                    Debug.LogError($"[{nameof(PartyOverview)}] Party index {i} has no combat slot.", this);
                     slot.gameObject.SetActive(false);
                     continue;
                 }
 
-                slot.PopulateSlot(currentParty.Members[i], combatSlot);
+                slot.gameObject.SetActive(true);
+                PartyMemberData member = currentParty.GetMember(i);
+                if (member != null)
+                    slot.PopulateSlot(member, combatSlot);
+                else
+                    slot.PopulateEmptySlot(combatSlot);
             }
 
-            ConfigurePartySlotNavigation(displayCount);
+            for (int j = 0; j < benchSlots.Count; j++)
+            {
+                PartySlot slot = benchSlots[j];
+                int partyIndex = AllyParty.MaxMembers + j;
+                slot.PartyIndex = partyIndex;
+
+                PartyMemberData member = j < benchCount ? currentParty.GetMember(partyIndex) : null;
+                slot.gameObject.SetActive(member != null);
+                if (member != null)
+                    slot.PopulateBenchSlot(member);
+            }
+
+            UpdatePickVisuals();
         }
 
-        private void ShowInspection(PartyMemberData member, COMBAT_SLOT slot)
+        private void EnsureSlots(List<PartySlot> slots, Transform container, int count, string containerName)
+        {
+            if (slots.Count >= count)
+                return;
+
+            if (container == null)
+            {
+                Debug.LogError($"[{nameof(PartyOverview)}] {containerName} is not assigned.", this);
+                return;
+            }
+
+            while (slots.Count < count)
+            {
+                GameObject slotObject = Instantiate(partySlotPrefab, container, false);
+                PartySlot slot = slotObject.GetComponent<PartySlot>();
+                if (slot == null)
+                {
+                    Debug.LogError($"[{nameof(PartyOverview)}] Party slot prefab is missing a " +
+                                   $"{nameof(PartySlot)} component.", this);
+                    Destroy(slotObject);
+                    return;
+                }
+
+                slot.SlotClicked += HandleSlotClicked;
+                slots.Add(slot);
+            }
+        }
+
+        #endregion
+
+        #region Pick & move
+
+        private void HandleSlotClicked(PartySlot slot)
         {
             if (consumableTargetSelected != null)
             {
+                if (slot.IsEmpty)
+                    return;
+
                 Action<PartyMemberData> onSelected = consumableTargetSelected;
                 consumableTargetSelected = null;
-                onSelected.Invoke(member);
+                onSelected.Invoke(slot.Member);
                 return;
             }
 
-            if (inspectionPanel == null)
+            int index = slot.PartyIndex;
+
+            if (!IsPicking)
             {
-                Debug.LogError($"[{nameof(PartyOverview)}] Inspection panel is not assigned.", this);
+                if (slot.IsEmpty)
+                    return;
+
+                pickedIndex = index;
+                UpdatePickVisuals();
                 return;
             }
 
-            inspectionPanel.Show(member, slot);
-            if (inspectionPanel.isActiveAndEnabled)
-                HideOtherPartySlots(slot);
+            if (pickedIndex == index)
+            {
+                ClearPick();
+                return;
+            }
+
+            int from = pickedIndex;
+            pickedIndex = -1;
+
+            // Combat slots accept empty destinations; the bench only swaps.
+            bool moved = index < AllyParty.MaxMembers
+                ? currentParty.TryPlaceInSlot(from, index)
+                : currentParty.TrySwap(from, index);
+
+            if (moved)
+                return; // OnChanged triggers the rebuild; focus stays on the clicked slot.
+
+            Debug.LogWarning($"[{nameof(PartyOverview)}] Could not move party index {from} to {index}.", this);
+            UpdatePickVisuals();
         }
 
-        private void ConfigurePartySlotNavigation(int displayCount)
+        private void ClearPick()
         {
-            List<Button> activeButtons = new();
-            for (int i = 0; i < displayCount; i++)
+            pickedIndex = -1;
+            UpdatePickVisuals();
+        }
+
+        private void FocusSlot(int partyIndex)
+        {
+            EventSystem eventSystem = EventSystem.current;
+            if (eventSystem == null)
+                return;
+
+            PartySlot target = partyIndex < AllyParty.MaxMembers
+                ? (partyIndex < activeSlots.Count ? activeSlots[partyIndex] : null)
+                : (partyIndex - AllyParty.MaxMembers < benchSlots.Count
+                    ? benchSlots[partyIndex - AllyParty.MaxMembers] : null);
+
+            if (target != null && target.gameObject.activeInHierarchy)
+                eventSystem.SetSelectedGameObject(target.gameObject);
+        }
+
+        private void UpdatePickVisuals()
+        {
+            for (int i = 0; i < activeSlots.Count; i++)
             {
-                if (!partySlots[i].gameObject.activeSelf)
+                PartySlot slot = activeSlots[i];
+                slot.SetPicked(i == pickedIndex);
+
+                // Empty slots are only reachable as a destination, i.e. while a unit is picked.
+                slot.SetInteractable(!slot.IsEmpty || IsPicking);
+            }
+
+            for (int j = 0; j < benchSlots.Count; j++)
+                benchSlots[j].SetPicked(AllyParty.MaxMembers + j == pickedIndex);
+
+            if (swapHint != null)
+                swapHint.SetActive(IsPicking);
+
+            ConfigureNavigation();
+        }
+
+        #endregion
+
+        #region Navigation
+
+        private void ConfigureNavigation()
+        {
+            List<Button> activeButtons = CollectButtons(activeSlots);
+            List<Button> benchButtons = CollectButtons(benchSlots);
+
+            LinkRow(activeButtons, benchButtons, true);
+            LinkRow(benchButtons, activeButtons, false);
+        }
+
+        private static List<Button> CollectButtons(List<PartySlot> slots)
+        {
+            List<Button> buttons = new();
+            foreach (PartySlot slot in slots)
+            {
+                if (slot == null || !slot.gameObject.activeSelf)
                     continue;
 
-                Button button = partySlots[i].GetComponent<Button>();
-                if (button != null)
-                    activeButtons.Add(button);
+                Button button = slot.GetComponent<Button>();
+                if (button != null && button.interactable)
+                    buttons.Add(button);
             }
 
-            for (int i = 0; i < activeButtons.Count; i++)
-            {
-                Button button = activeButtons[i];
+            return buttons;
+        }
 
-                Navigation navigation = button.navigation;
+        private static void LinkRow(List<Button> row, List<Button> otherRow, bool rowIsActive)
+        {
+            for (int i = 0; i < row.Count; i++)
+            {
+                Button other = otherRow.Count > 0
+                    ? otherRow[Mathf.Min(i, otherRow.Count - 1)]
+                    : null;
+
+                Navigation navigation = row[i].navigation;
                 navigation.mode = Navigation.Mode.Explicit;
-                navigation.selectOnLeft = activeButtons[(i + activeButtons.Count - 1) % activeButtons.Count];
-                navigation.selectOnRight = activeButtons[(i + 1) % activeButtons.Count];
-                button.navigation = navigation;
+
+                // Slots inside the same group are stacked vertically.
+                navigation.selectOnUp   = row.Count > 1 ? row[(i + row.Count - 1) % row.Count] : null;
+                navigation.selectOnDown = row.Count > 1 ? row[(i + 1) % row.Count] : null;
+
+                // Left/Right crosses over to the other group (active ↔ bench).
+                navigation.selectOnLeft  = rowIsActive ? null : other;  // bench is on the right
+                navigation.selectOnRight = rowIsActive ? other : null;  // active is on the left
+
+                row[i].navigation = navigation;
             }
         }
 
-        private void HideOtherPartySlots(COMBAT_SLOT selectedCombatSlot)
-        {
-            RestorePartySlots();
-
-            foreach (PartySlot slot in partySlots)
-            {
-                if (slot.combatSlot == selectedCombatSlot || !slot.gameObject.activeSelf) continue;
-
-                hiddenPartySlots.Add(slot);
-                slot.gameObject.SetActive(false);
-            }
-        }
-
-        private void RestorePartySlots()
-        {
-            foreach (PartySlot slot in hiddenPartySlots)
-            {
-                if (slot != null)
-                    slot.gameObject.SetActive(true);
-            }
-
-            hiddenPartySlots.Clear();
-        }
+        #endregion
     }
 }

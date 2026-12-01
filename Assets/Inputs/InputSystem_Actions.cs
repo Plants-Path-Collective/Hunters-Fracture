@@ -126,6 +126,15 @@ namespace InputSystem
                     ""processors"": """",
                     ""interactions"": """",
                     ""initialStateCheck"": false
+                },
+                {
+                    ""name"": ""ToggleBeeper"",
+                    ""type"": ""Button"",
+                    ""id"": ""58a3f701-990e-48ce-8e03-3a2789807cac"",
+                    ""expectedControlType"": """",
+                    ""processors"": """",
+                    ""interactions"": """",
+                    ""initialStateCheck"": false
                 }
             ],
             ""bindings"": [
@@ -401,6 +410,50 @@ namespace InputSystem
                     ""processors"": """",
                     ""groups"": """",
                     ""action"": ""Cancel / Back"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": false
+                },
+                {
+                    ""name"": """",
+                    ""id"": ""f7f3f8f9-c4bd-496f-bf13-1ce75b10148d"",
+                    ""path"": ""<Keyboard>/tab"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": "";Keyboard&Mouse"",
+                    ""action"": ""ToggleBeeper"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": false
+                },
+                {
+                    ""name"": """",
+                    ""id"": ""2f725287-7e7d-42d0-b87e-75a850e3161b"",
+                    ""path"": ""<DualSenseGamepadHID>/touchpadButton"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": "";Gamepad"",
+                    ""action"": ""ToggleBeeper"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": false
+                },
+                {
+                    ""name"": """",
+                    ""id"": ""b6f0196d-ed24-446d-971e-820b5f4eb099"",
+                    ""path"": ""<Gamepad>/select"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": "";Gamepad"",
+                    ""action"": ""ToggleBeeper"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": false
+                },
+                {
+                    ""name"": """",
+                    ""id"": ""fbf5b2a2-096e-464d-8bed-c991b8c7ddb1"",
+                    ""path"": ""<SwitchProControllerHID>/select"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": "";Gamepad"",
+                    ""action"": ""ToggleBeeper"",
                     ""isComposite"": false,
                     ""isPartOfComposite"": false
                 }
@@ -964,7 +1017,7 @@ namespace InputSystem
                 {
                     ""name"": """",
                     ""id"": ""13f03e6c-bd15-4d22-88e1-7c9d109a57d6"",
-                    ""path"": ""<XInputController>/select"",
+                    ""path"": ""<DualShockGamepad>/start"",
                     ""interactions"": """",
                     ""processors"": """",
                     ""groups"": "";Gamepad"",
@@ -978,7 +1031,18 @@ namespace InputSystem
                     ""path"": ""<Keyboard>/escape"",
                     ""interactions"": """",
                     ""processors"": """",
-                    ""groups"": """",
+                    ""groups"": "";Keyboard&Mouse"",
+                    ""action"": ""Open Pause Menu"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": false
+                },
+                {
+                    ""name"": """",
+                    ""id"": ""f5baa287-8e3c-4c8a-997c-3f79f992e773"",
+                    ""path"": ""<XInputController>/start"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": "";Gamepad"",
                     ""action"": ""Open Pause Menu"",
                     ""isComposite"": false,
                     ""isPartOfComposite"": false
@@ -1019,7 +1083,29 @@ namespace InputSystem
                 {
                     ""name"": """",
                     ""id"": ""d9ec99cf-b2ee-4e9d-a072-c47263187da7"",
+                    ""path"": ""<Gamepad>/select"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": "";Gamepad"",
+                    ""action"": ""Toggle Beeper"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": false
+                },
+                {
+                    ""name"": """",
+                    ""id"": ""f92b0b84-a0f7-468e-942c-75deacdfc473"",
                     ""path"": ""<XInputController>/select"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": "";Gamepad"",
+                    ""action"": ""Toggle Beeper"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": false
+                },
+                {
+                    ""name"": """",
+                    ""id"": ""01bdacde-320d-497f-8f98-3008f6090b47"",
+                    ""path"": ""<DualShock4GampadiOS>/select"",
                     ""interactions"": """",
                     ""processors"": """",
                     ""groups"": "";Gamepad"",
@@ -1225,6 +1311,17 @@ namespace InputSystem
                 },
                 {
                     ""name"": """",
+                    ""id"": ""4d1b9911-1de7-4177-a828-e700ef150d10"",
+                    ""path"": ""<XInputController>/start"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": "";Gamepad"",
+                    ""action"": ""Open Pause Menu"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": false
+                },
+                {
+                    ""name"": """",
                     ""id"": ""251a7c10-4952-4b1c-8512-961dd11d82b3"",
                     ""path"": ""<Keyboard>/tab"",
                     ""interactions"": """",
@@ -1259,7 +1356,7 @@ namespace InputSystem
                 {
                     ""name"": """",
                     ""id"": ""4c465544-0d20-452c-a9ce-f05efac8a8e3"",
-                    ""path"": ""<XInputController>/select"",
+                    ""path"": ""<Gamepad>/select"",
                     ""interactions"": """",
                     ""processors"": """",
                     ""groups"": "";Gamepad"",
@@ -2095,7 +2192,7 @@ namespace InputSystem
                 {
                     ""name"": """",
                     ""id"": ""9b06a92d-52d1-4ee9-98d9-f390bff6d1c3"",
-                    ""path"": ""<DualShockGamepad>/touchpadButton"",
+                    ""path"": ""<DualShockGamepad>/start"",
                     ""interactions"": """",
                     ""processors"": """",
                     ""groups"": "";Gamepad"",
@@ -2106,7 +2203,7 @@ namespace InputSystem
                 {
                     ""name"": """",
                     ""id"": ""8251808e-c21d-4f80-8e46-ad74822a3dbb"",
-                    ""path"": ""<SwitchProControllerHID>/select"",
+                    ""path"": ""<SwitchProControllerHID>/start"",
                     ""interactions"": """",
                     ""processors"": """",
                     ""groups"": "";Gamepad"",
@@ -2117,7 +2214,18 @@ namespace InputSystem
                 {
                     ""name"": """",
                     ""id"": ""1df36d85-0c74-4a97-8d6e-b0a472e8f624"",
-                    ""path"": ""<XInputController>/select"",
+                    ""path"": ""<Gamepad>/start"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": "";Gamepad"",
+                    ""action"": ""Open Pause Menu"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": false
+                },
+                {
+                    ""name"": """",
+                    ""id"": ""6a0a5282-5bb7-4553-8725-2066e54474dc"",
+                    ""path"": ""<XInputController>/start"",
                     ""interactions"": """",
                     ""processors"": """",
                     ""groups"": "";Gamepad"",
@@ -2396,6 +2504,7 @@ namespace InputSystem
             m_UI_Navigate = m_UI.FindAction("Navigate", throwIfNotFound: true);
             m_UI_Confirm = m_UI.FindAction("Confirm", throwIfNotFound: true);
             m_UI_CancelBack = m_UI.FindAction("Cancel / Back", throwIfNotFound: true);
+            m_UI_ToggleBeeper = m_UI.FindAction("ToggleBeeper", throwIfNotFound: true);
             // Rewards
             m_Rewards = asset.FindActionMap("Rewards", throwIfNotFound: true);
             m_Rewards_Navigate = m_Rewards.FindAction("Navigate", throwIfNotFound: true);
@@ -2614,6 +2723,7 @@ namespace InputSystem
         private readonly InputAction m_UI_Navigate;
         private readonly InputAction m_UI_Confirm;
         private readonly InputAction m_UI_CancelBack;
+        private readonly InputAction m_UI_ToggleBeeper;
         /// <summary>
         /// Provides access to input actions defined in input action map "UI".
         /// </summary>
@@ -2637,6 +2747,10 @@ namespace InputSystem
             /// Provides access to the underlying input action "UI/CancelBack".
             /// </summary>
             public InputAction @CancelBack => m_Wrapper.m_UI_CancelBack;
+            /// <summary>
+            /// Provides access to the underlying input action "UI/ToggleBeeper".
+            /// </summary>
+            public InputAction @ToggleBeeper => m_Wrapper.m_UI_ToggleBeeper;
             /// <summary>
             /// Provides access to the underlying input action map instance.
             /// </summary>
@@ -2672,6 +2786,9 @@ namespace InputSystem
                 @CancelBack.started += instance.OnCancelBack;
                 @CancelBack.performed += instance.OnCancelBack;
                 @CancelBack.canceled += instance.OnCancelBack;
+                @ToggleBeeper.started += instance.OnToggleBeeper;
+                @ToggleBeeper.performed += instance.OnToggleBeeper;
+                @ToggleBeeper.canceled += instance.OnToggleBeeper;
             }
 
             /// <summary>
@@ -2692,6 +2809,9 @@ namespace InputSystem
                 @CancelBack.started -= instance.OnCancelBack;
                 @CancelBack.performed -= instance.OnCancelBack;
                 @CancelBack.canceled -= instance.OnCancelBack;
+                @ToggleBeeper.started -= instance.OnToggleBeeper;
+                @ToggleBeeper.performed -= instance.OnToggleBeeper;
+                @ToggleBeeper.canceled -= instance.OnToggleBeeper;
             }
 
             /// <summary>
@@ -3625,6 +3745,13 @@ namespace InputSystem
             /// <seealso cref="UnityEngine.InputSystem.InputAction.performed" />
             /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
             void OnCancelBack(InputAction.CallbackContext context);
+            /// <summary>
+            /// Method invoked when associated input action "ToggleBeeper" is either <see cref="UnityEngine.InputSystem.InputAction.started" />, <see cref="UnityEngine.InputSystem.InputAction.performed" /> or <see cref="UnityEngine.InputSystem.InputAction.canceled" />.
+            /// </summary>
+            /// <seealso cref="UnityEngine.InputSystem.InputAction.started" />
+            /// <seealso cref="UnityEngine.InputSystem.InputAction.performed" />
+            /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
+            void OnToggleBeeper(InputAction.CallbackContext context);
         }
         /// <summary>
         /// Interface to implement callback methods for all input action callbacks associated with input actions defined by "Rewards" which allows adding and removing callbacks.

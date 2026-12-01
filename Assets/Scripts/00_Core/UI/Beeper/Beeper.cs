@@ -1,9 +1,20 @@
-using UnityEngine;
+using System.Collections.Generic;
 using DG.Tweening;
-using Core.Clock;
+using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.UI;
+using Core.CombatSystem.Backpack;
+using Core.CombatSystem.Units;
+using Core.CombatSystem;
 
 namespace Core.UI.Beeper
 {
+    /// <summary>
+    /// Pause-menu-like overlay (view only). Owns its panels, a back-stack to navigate between them,
+    /// the backpack list and the "use consumable on a party member" flow.
+    /// Pausing and input-map switching are handled by <see cref="GameManager"/> / UIManager;
+    /// this class raises <see cref="CloseRequested"/> when the player backs out of the last panel.
+    /// </summary>
     public class Beeper : MonoBehaviour
     {
         [SerializeField] private GameObject beeperVisuals;
@@ -13,144 +24,700 @@ namespace Core.UI.Beeper
         [SerializeField, Min(0f)] private float outroDuration = 0.35f;
         [SerializeField] private float hiddenPositionY = -1080f;
 
+        [Header("Selection")]
+        [Tooltip("Side-menu control focused when the beeper opens (the Options button).")]
+        [SerializeField] private Selectable defaultSelection;
+
+        [Header("Navigation")]
+        [Tooltip("Button below the mini slots (opens the party panel).")]
+        [SerializeField] private Selectable searchAlliesButton;
+        [Tooltip("Control the Left arrow goes to from the allies box (e.g. the Backpack icon in the side menu).")]
+        [SerializeField] private Selectable alliesLeftTarget;
+
         [Header("--- Panels ---")]
+        [Tooltip("Content area. Hidden while no panel is open; the side menu lives outside of it.")]
         [SerializeField] private GameObject mainPanel;
         [Space(10)]
         [SerializeField] private GameObject optionsPanel;
         [SerializeField] private GameObject missionPanel;
-        [SerializeField] private GameObject agendaPanel;
+        [SerializeField] private GameObject calendarPanel;
         [SerializeField] private GameObject mapsPanel;
         [SerializeField] private GameObject wikiPanel;
+        [SerializeField] private GameObject unitPanel;
+        [SerializeField] private GameObject partyPanel;
+        [Tooltip("Panel that contains the GridLayoutGroup where backpack slots are spawned.")]
+        [SerializeField] private GameObject backpackPanel;
+
+        [Header("Backpack")]
+        [SerializeField] private GameObject backpackSlotPrefab;
+
+        [Header("Unit")]
+        [Tooltip("On the unit details panel (unitPanel).")]
+        [SerializeField] private UnitDetailView unitDetailView;
+        [Tooltip("Container of the 'Allies nearby' list. Must be OUTSIDE mainPanel so it stays visible.")]
+        [SerializeField] private Transform unitSlotsContainer;
+        [SerializeField] private MiniPartySlot miniPartySlotPrefab;
+
+        private AllyParty subscribedParty;
+
+        private readonly List<MiniPartySlot> unitSlotViews = new();
+        private int unitIndex;
+
+        /// <summary>True while the beeper is on screen (or animating in).</summary>
+        public bool IsVisible => isVisible;
 
         // Private References
         private RectTransform visualsRect;
         private Tween positionTween;
         private bool isVisible;
-        private readonly ClockPauseHandle clockPause = new(CLOCK_PAUSE_REASON.Beeper);
+
+        // Panel navigation
+        private GameObject[] allPanels;
+        private readonly Stack<GameObject> panelStack = new();
+        private GameObject menuSelection;
+
+        // Backpack
+        private readonly List<BackpackSlotUI> backpackSlotViews = new();
+        private int backpackIndex;
+        private bool selectingConsumableTarget;
+        private ConsumableSO consumableBeingUsed;
+        private PartyOverview partyOverview;
+
+        /// <summary>Raised when Back() runs out of panels. UIManager closes the beeper and releases the pause.</summary>
+        public event System.Action CloseRequested;
+
+        #region Lifecycle
 
         private void Awake()
         {
+            allPanels = new[]
+            {
+                optionsPanel, missionPanel, calendarPanel, mapsPanel,
+                wikiPanel, unitPanel, partyPanel, backpackPanel
+            };
+
             if (beeperVisuals == null)
             {
-                Debug.LogError($"[{nameof(Beeper)}] Beeper visuals are not assigned.", this);
+                Debug.LogError($"[Beeper] Beeper visuals are not assigned.", this);
                 return;
             }
 
             visualsRect = beeperVisuals.GetComponent<RectTransform>();
             if (visualsRect == null)
-                Debug.LogError($"[{nameof(Beeper)}] Beeper visuals must have a " +
+                Debug.LogError($"[Beeper] Beeper visuals must have a " +
                                $"{nameof(RectTransform)}.", beeperVisuals);
         }
 
-        public void Toggle()
+        private void OnDisable()
         {
-            if (!ValidateVisuals())
-                return;
-
-            isVisible = !isVisible;
-            clockPause.Set(isVisible);
-            positionTween?.Kill();
-
+            // Safety net: if the object gets disabled while open, don't leave the game frozen.
             if (isVisible)
             {
-                beeperVisuals.SetActive(true);
-                SetVisualsY(hiddenPositionY);
-                positionTween = DOTween.To(
-                        () => visualsRect.anchoredPosition.y,
-                        SetVisualsY,
-                        0f,
-                        introDuration)
-                    .SetEase(Ease.OutCubic)
-                    .SetTarget(this)
-                    .SetLink(gameObject)
-                    .OnComplete(() =>
-                    {
-                        Time.timeScale = 0f;
-                    });
-
-                return;
+                Hide();
+                CloseRequested?.Invoke();
             }
-
-            Time.timeScale = 1f;
-            positionTween = DOTween.To(
-                    () => visualsRect.anchoredPosition.y,
-                    SetVisualsY,
-                    hiddenPositionY,
-                    outroDuration)
-                .SetEase(Ease.InCubic)
-                .SetTarget(this)
-                .SetLink(gameObject)
-                .OnComplete(() =>
-                { 
-                    positionTween = null;
-                    if (!isVisible)
-                        beeperVisuals.SetActive(false);
-                });
         }
 
-        public void Hide()
+        #endregion
+
+        #region Show / hide
+
+        public void Show()
         {
-            if (!ValidateVisuals())
-                return;
+            if (!ValidateVisuals() || isVisible) return;
+
+            isVisible = true;
+            ResetContent();
 
             positionTween?.Kill();
+            beeperVisuals.SetActive(true);
+            SubscribeToParty();
+            SetVisualsY(hiddenPositionY);
+            SelectMenuControl();
+
+            positionTween = DOTween.To(() => visualsRect.anchoredPosition.y, SetVisualsY, 0f, introDuration)
+                .SetEase(Ease.OutCubic).SetUpdate(true).SetTarget(this).SetLink(gameObject)
+                .OnComplete(() => positionTween = null);
+        }
+
+        /// <summary>Instant hide with no pause/input side effects (used on startup and teardown).</summary>
+        public void Hide()
+        {
+            if (!ValidateVisuals()) return;
+
+            positionTween?.Kill();
+            UnsubscribeFromParty();
             positionTween = null;
             isVisible = false;
-            clockPause.Set(false);
+
+            ResetContent();
             SetVisualsY(hiddenPositionY);
             beeperVisuals.SetActive(false);
         }
 
+        /// <summary>
+        /// Goes one step back: cancels target selection, closes the innermost panel,
+        /// and finally closes the beeper itself. Hook this to the UI cancel/back action.
+        /// </summary>
+        /// <returns>True if the input was consumed.</returns>
+        public bool Back()
+        {
+            if (!isVisible)
+                return false;
+
+            if (selectingConsumableTarget)
+                EndConsumableTargetSelection();
+
+            if (panelStack.Count > 0 && panelStack.Peek() == partyPanel)
+            {
+                PartyOverview overview = partyPanel.GetComponentInChildren<PartyOverview>(true);
+                if (overview != null && overview.TryCancelPick())
+                    return true;
+            }
+
+            if (panelStack.Count == 0)
+            {
+                CloseRequested?.Invoke();
+                return true;
+            }
+
+            panelStack.Pop().SetActive(false);
+
+            if (panelStack.Count > 0)
+                ShowPanel(panelStack.Peek());
+            else
+                CloseContent();
+
+            return true;
+        }
+
+        /// <summary>Animated close. Pause and input are released by UIManager, not here.</summary>
+        public void Close()
+        {
+            if (!isVisible || !ValidateVisuals()) return;
+
+            isVisible = false;
+            ResetContent();
+
+            positionTween?.Kill();
+            positionTween = DOTween.To(() => visualsRect.anchoredPosition.y, SetVisualsY, hiddenPositionY, outroDuration)
+                .SetEase(Ease.InCubic).SetUpdate(true).SetTarget(this).SetLink(gameObject)
+                .OnComplete(() =>
+                {
+                    positionTween = null;
+                    if (!isVisible) beeperVisuals.SetActive(false);
+                });
+        }
+
+        #endregion
+
+        #region Panels
+
+        // Side-menu buttons: replace whatever is open.
         public void OpenOptions() => OpenPanel(optionsPanel, nameof(optionsPanel));
-
         public void OpenMissions() => OpenPanel(missionPanel, nameof(missionPanel));
-
-        public void OpenAgenda() => OpenPanel(agendaPanel, nameof(agendaPanel));
-
+        public void OpenCalendar() => OpenPanel(calendarPanel, nameof(calendarPanel));
         public void OpenMaps() => OpenPanel(mapsPanel, nameof(mapsPanel));
-
+        public void OpenBackpack()
+        {
+            backpackIndex = 0;
+            OpenPanel(backpackPanel, nameof(backpackPanel));
+        }
         public void OpenWiki() => OpenPanel(wikiPanel, nameof(wikiPanel));
+        public void OpenUnit()
+        {
+            unitIndex = 0;
+            OpenPanel(unitPanel, nameof(unitPanel));
+        }
+        public void OpenParty() => OpenPanel(partyPanel, nameof(partyPanel));
 
+        /// <summary>Opens a panel from the side menu, replacing the current one.</summary>
         private void OpenPanel(GameObject panel, string panelName)
+        {
+            if (!ValidatePanel(panel, panelName))
+                return;
+
+            if (selectingConsumableTarget)
+                EndConsumableTargetSelection();
+
+            RememberMenuSelection();
+            panelStack.Clear();
+            panelStack.Push(panel);
+            ShowPanel(panel);
+        }
+
+        /// <summary>Opens a panel on top of the current one; <see cref="Back"/> returns to it.</summary>
+        private void PushPanel(GameObject panel, string panelName)
+        {
+            if (!ValidatePanel(panel, panelName))
+                return;
+
+            if (panelStack.Count > 0 && panelStack.Peek() == panel)
+            {
+                ShowPanel(panel);
+                return;
+            }
+
+            RememberMenuSelection();
+            panelStack.Push(panel);
+            ShowPanel(panel);
+        }
+
+        private void ShowPanel(GameObject panel)
+        {
+            mainPanel.SetActive(true);
+            foreach (GameObject candidate in allPanels)
+            {
+                if (candidate != null && candidate != panel)
+                    candidate.SetActive(false);
+            }
+
+            panel.SetActive(true);
+
+            if (panel == backpackPanel)
+            {
+                RenderBackpackSlots();
+                if (backpackSlotViews.Count == 0)
+                    SelectMenuControl();
+                return;
+            }
+
+            if (panel == unitPanel)
+                return;   // read-only details: focus stays on the mini slot that opened it
+
+            SelectFirstControl(panel);
+        }
+
+        private void CloseContent()
+        {
+            foreach (GameObject candidate in allPanels)
+            {
+                if (candidate != null)
+                    candidate.SetActive(false);
+            }
+
+            if (mainPanel != null)
+                mainPanel.SetActive(false);
+
+            RestoreMenuSelection();
+        }
+
+        /// <summary>Clears every transient state without touching selection.</summary>
+        private void ResetContent()
+        {
+            if (selectingConsumableTarget)
+                EndConsumableTargetSelection();
+
+            panelStack.Clear();
+            menuSelection = null;
+            backpackIndex = 0;
+
+            if (allPanels != null)
+            {
+                foreach (GameObject candidate in allPanels)
+                {
+                    if (candidate != null)
+                        candidate.SetActive(false);
+                }
+            }
+
+            if (mainPanel != null)
+                mainPanel.SetActive(false);
+        }
+
+        private bool ValidatePanel(GameObject panel, string panelName)
         {
             if (mainPanel == null)
             {
-                Debug.LogError($"[{nameof(Beeper)}] {nameof(mainPanel)} is not assigned.", this);
-                return;
+                Debug.LogError($"[Beeper] {nameof(mainPanel)} is not assigned.", this);
+                return false;
             }
 
             if (panel == null)
             {
-                Debug.LogError($"[{nameof(Beeper)}] {panelName} is not assigned.", this);
+                Debug.LogError($"[Beeper] {panelName} is not assigned.", this);
+                return false;
+            }
+
+            return true;
+        }
+
+        private void RememberMenuSelection()
+        {
+            if (panelStack.Count > 0 || EventSystem.current == null)
+                return;
+
+            menuSelection = EventSystem.current.currentSelectedGameObject;
+        }
+
+        private void RestoreMenuSelection()
+        {
+            EventSystem eventSystem = EventSystem.current;
+            if (eventSystem != null && menuSelection != null && menuSelection.activeInHierarchy)
+            {
+                eventSystem.SetSelectedGameObject(menuSelection);
                 return;
             }
 
-            mainPanel.SetActive(true);
-            SetPanelActive(optionsPanel, panel);
-            SetPanelActive(missionPanel, panel);
-            SetPanelActive(agendaPanel, panel);
-            SetPanelActive(mapsPanel, panel);
-            SetPanelActive(wikiPanel, panel);
-            panel.SetActive(true);
+            SelectMenuControl();
         }
 
-        private static void SetPanelActive(GameObject candidate, GameObject selectedPanel)
+        /// <summary>Focuses the first side-menu control (anything outside the content area).</summary>
+        private void SelectMenuControl()
         {
-            if (candidate != null && candidate != selectedPanel)
-                candidate.SetActive(false);
+            EventSystem eventSystem = EventSystem.current;
+            if (eventSystem == null || beeperVisuals == null)
+                return;
+
+            if (defaultSelection != null && defaultSelection.isActiveAndEnabled &&
+                defaultSelection.IsInteractable())
+            {
+                eventSystem.SetSelectedGameObject(defaultSelection.gameObject);
+                return;
+            }
+
+            foreach (Selectable control in beeperVisuals.GetComponentsInChildren<Selectable>())
+            {
+                if (control == null || !control.isActiveAndEnabled || !control.IsInteractable())
+                    continue;
+
+                if (mainPanel != null && control.transform.IsChildOf(mainPanel.transform))
+                    continue;
+
+                eventSystem.SetSelectedGameObject(control.gameObject);
+                return;
+            }
+
+            Debug.LogWarning($"[Beeper] The side menu has no active, interactable " +
+                             $"{nameof(Selectable)} to focus.", this);
         }
+
+        private void SelectFirstControl(GameObject selectionRoot)
+        {
+            EventSystem eventSystem = EventSystem.current;
+            if (eventSystem == null || selectionRoot == null)
+                return;
+
+            foreach (Selectable control in selectionRoot.GetComponentsInChildren<Selectable>())
+            {
+                if (control == null || !control.isActiveAndEnabled || !control.IsInteractable())
+                    continue;
+
+                eventSystem.SetSelectedGameObject(control.gameObject);
+                return;
+            }
+
+            Debug.LogWarning($"[Beeper] Panel '{selectionRoot.name}' has no active, " +
+                             $"interactable {nameof(Selectable)} to focus.", this);
+        }
+
+        #endregion
+
+        #region Backpack
+
+        private void RenderBackpackSlots()
+        {
+            if (backpackPanel == null || backpackSlotPrefab == null)
+            {
+                Debug.LogError($"[Beeper] Backpack panel or slot prefab is not assigned.", this);
+                return;
+            }
+
+            VerticalLayoutGroup slotsLayout = backpackPanel.GetComponentInChildren<VerticalLayoutGroup>(true);
+            if (slotsLayout == null)
+            {
+                Debug.LogError($"[Beeper] Backpack panel has no {nameof(GridLayoutGroup)} " +
+                               "to contain item slots.", backpackPanel);
+                return;
+            }
+
+            if (PartyBackpack.Instance == null)
+            {
+                Debug.LogError($"[Beeper] No {nameof(PartyBackpack)} instance is available.", this);
+                return;
+            }
+
+            Transform slotsContainer = slotsLayout.transform;
+            foreach (BackpackSlotUI view in backpackSlotViews)
+            {
+                if (view != null)
+                    view.Selected -= HandleBackpackSlotSelected;
+            }
+
+            for (int i = slotsContainer.childCount - 1; i >= 0; i--)
+            {
+                // Detach first: Destroy is deferred and the old slots would still count in the layout.
+                Transform child = slotsContainer.GetChild(i);
+                child.SetParent(null, false);
+                Destroy(child.gameObject);
+            }
+
+            backpackSlotViews.Clear();
+
+            foreach (BackpackSlot slot in PartyBackpack.Instance.backpackSlots)
+            {
+                if (slot.consumableSO == null)
+                {
+                    Debug.LogWarning($"[Beeper] Skipping a backpack slot with no consumable.", this);
+                    continue;
+                }
+
+                GameObject slotObject = Instantiate(backpackSlotPrefab, slotsContainer, false);
+                BackpackSlotUI slotUI = slotObject.GetComponent<BackpackSlotUI>();
+                if (slotUI == null ||
+                    slotUI.consumableIcon == null ||
+                    slotUI.consumableNameText == null ||
+                    slotUI.quantityText == null ||
+                    slotUI.effectText == null)
+                {
+                    Debug.LogError($"[Beeper] Backpack slot prefab must have a " +
+                                   $"{nameof(BackpackSlotUI)} with all UI fields assigned.", this);
+                    Destroy(slotObject);
+                    return;
+                }
+
+                slotUI.consumableIcon.sprite = slot.consumableSO.consumableIcon;
+                slotUI.quantityText.text = $"x {slot.quantity}";
+                slotUI.SetConsumable(slot.consumableSO);
+                slotUI.SetSelected(false);
+                slotUI.Selected += HandleBackpackSlotSelected;
+
+                Button button = slotObject.GetComponent<Button>();
+                if (button == null)
+                    button = slotObject.AddComponent<Button>();
+                button.onClick.AddListener(() => HandleBackpackSlotConfirmed(slotUI));
+
+                backpackSlotViews.Add(slotUI);
+            }
+
+            ConfigureBackpackSlotNavigation();
+
+            if (backpackSlotViews.Count > 0)
+            {
+                backpackIndex = Mathf.Clamp(backpackIndex, 0, backpackSlotViews.Count - 1);
+                SelectBackpackSlot(backpackSlotViews[backpackIndex]);
+            }
+        }
+
+        private void HandleBackpackSlotSelected(BackpackSlotUI slotUI)
+        {
+            int index = backpackSlotViews.IndexOf(slotUI);
+            if (index >= 0)
+                backpackIndex = index;
+
+            foreach (BackpackSlotUI other in backpackSlotViews)
+            {
+                if (other != null && other != slotUI)
+                    other.SetSelected(false);
+            }
+        }
+
+        private void SelectBackpackSlot(BackpackSlotUI slotUI)
+        {
+            if (slotUI == null) return;
+            HandleBackpackSlotSelected(slotUI);
+
+            EventSystem eventSystem = EventSystem.current;
+            if (eventSystem != null && slotUI.gameObject.activeInHierarchy &&
+                eventSystem.currentSelectedGameObject != slotUI.gameObject)
+                eventSystem.SetSelectedGameObject(slotUI.gameObject);
+        }
+
+        private void HandleBackpackSlotConfirmed(BackpackSlotUI slotUI)
+        {
+            SelectBackpackSlot(slotUI);
+            BeginConsumableTargetSelection(slotUI.consumable);
+        }
+
+        private void ConfigureBackpackSlotNavigation()
+        {
+            int count = backpackSlotViews.Count;
+            for (int i = 0; i < count; i++)
+            {
+                Button button = backpackSlotViews[i].GetComponent<Button>();
+                if (button == null) continue;
+
+                Navigation navigation = button.navigation;
+                navigation.mode = Navigation.Mode.Explicit;
+                navigation.selectOnUp = backpackSlotViews[(i + count - 1) % count].GetComponent<Button>();
+                navigation.selectOnDown = backpackSlotViews[(i + 1) % count].GetComponent<Button>();
+                button.navigation = navigation;
+            }
+        }
+
+        #endregion
+
+        #region Consumable target selection
+
+        private void BeginConsumableTargetSelection(ConsumableSO consumable)
+        {
+            if (consumable == null)
+            {
+                Debug.LogWarning($"[Beeper] Cannot use a null consumable.", this);
+                return;
+            }
+
+            GameManager gameManager = GameManager.Instance;
+            if (gameManager != null && gameManager.isInCombat)
+            {
+                Debug.LogWarning($"[Beeper] Use the combat backpack to consume items during combat.", this);
+                return;
+            }
+
+            if (!ValidatePanel(partyPanel, nameof(partyPanel)))
+                return;
+
+            PartyOverview overview = partyPanel.GetComponentInChildren<PartyOverview>(true);
+            if (overview == null)
+            {
+                Debug.LogError($"[Beeper] Party panel has no {nameof(PartyOverview)} component.", partyPanel);
+                return;
+            }
+
+            partyOverview = overview;
+            consumableBeingUsed = consumable;
+            selectingConsumableTarget = true;
+
+            // Party goes on top of the backpack, so Back() returns to the backpack.
+            PushPanel(partyPanel, nameof(partyPanel));
+            partyOverview.BeginConsumableTargetSelection(UseConsumableOnPartyMember);
+            SelectFirstControl(partyPanel);
+        }
+
+        private void UseConsumableOnPartyMember(Core.CombatSystem.Units.PartyMemberData member)
+        {
+            GameManager gameManager = GameManager.Instance;
+            bool used = gameManager != null && gameManager.TryUseConsumable(consumableBeingUsed, member);
+
+            if (used && partyOverview != null)
+                partyOverview.Refresh();
+
+            // Back() ends the selection and re-renders the backpack with the new quantities.
+            Back();
+        }
+
+        private void EndConsumableTargetSelection()
+        {
+            if (partyOverview != null)
+                partyOverview.CancelConsumableTargetSelection();
+
+            selectingConsumableTarget = false;
+            consumableBeingUsed = null;
+            partyOverview = null;
+        }
+
+        #endregion
+
+        #region Unit
+
+        private void SubscribeToParty()
+        {
+            UnsubscribeFromParty();
+
+            subscribedParty = GameManager.Instance != null ? GameManager.Instance.party : null;
+            if (subscribedParty == null)
+            {
+                Debug.LogError($"[Beeper] {nameof(GameManager)} has no party.", this);
+                return;
+            }
+
+            subscribedParty.OnChanged += RenderUnitSlots;   // the party panel can reorder units while we're open
+            RenderUnitSlots();
+        }
+
+        private void UnsubscribeFromParty()
+        {
+            if (subscribedParty != null)
+                subscribedParty.OnChanged -= RenderUnitSlots;
+            subscribedParty = null;
+        }
+
+        private void RenderUnitSlots()
+        {
+            if (unitSlotsContainer == null || miniPartySlotPrefab == null)
+            {
+                Debug.LogError($"[Beeper] Unit slots container or mini slot prefab is not assigned.", this);
+                return;
+            }
+
+            // Detach first: Destroy is deferred and the old slots would still count in the layout.
+            for (int i = unitSlotsContainer.childCount - 1; i >= 0; i--)
+            {
+                Transform child = unitSlotsContainer.GetChild(i);
+                child.SetParent(null, false);
+                Destroy(child.gameObject);
+            }
+
+            if (subscribedParty == null) return;
+
+            int activeCount = Mathf.Min(subscribedParty.Members.Count, AllyParty.MaxMembers);
+            for (int i = 0; i < activeCount; i++)
+            {
+                PartyMemberData member = subscribedParty.GetMember(i);   // null = empty combat slot
+                if (member == null) continue;
+
+                COMBAT_SLOT? combatSlot = null;
+                if (CombatSlots.TryFromIndex(i, out COMBAT_SLOT resolved))
+                    combatSlot = resolved;
+
+                MiniPartySlot miniSlot = Instantiate(miniPartySlotPrefab, unitSlotsContainer, false);
+                miniSlot.Bind(member, combatSlot, HandleUnitSlotPressed);
+            }
+
+            ConfigureUnitSlotNavigation();
+        }
+
+        private void HandleUnitSlotPressed(MiniPartySlot slot)
+        {
+            if (unitDetailView == null || !unitDetailView.Bind(slot.Member, slot.Slot))
+                return;
+
+            OpenPanel(unitPanel, nameof(unitPanel));
+        }
+
+        private void ConfigureUnitSlotNavigation()
+        {
+            // Column order = hierarchy order: left slot, mid slot, right slot, then Search.
+            List<Selectable> column = new();
+            foreach (Transform child in unitSlotsContainer)
+                if (child.TryGetComponent(out Selectable slot) && slot.IsInteractable())
+                    column.Add(slot);
+
+            if (searchAlliesButton != null && searchAlliesButton.IsInteractable())
+                column.Add(searchAlliesButton);
+
+            if (column.Count == 0) return;
+
+            for (int i = 0; i < column.Count; i++)
+            {
+                Navigation navigation = column[i].navigation;
+                navigation.mode = Navigation.Mode.Explicit;
+
+                // Wraps like the backpack: Up from the first slot reaches Search, Down from Search goes back.
+                navigation.selectOnUp    = column.Count > 1 ? column[(i + column.Count - 1) % column.Count] : null;
+                navigation.selectOnDown  = column.Count > 1 ? column[(i + 1) % column.Count] : null;
+                navigation.selectOnLeft  = alliesLeftTarget;
+                navigation.selectOnRight = null;
+
+                column[i].navigation = navigation;
+            }
+        }
+
+        #endregion
+
+        #region Helpers
 
         private bool ValidateVisuals()
         {
             if (beeperVisuals == null)
             {
-                Debug.LogError($"[{nameof(Beeper)}] Beeper visuals are not assigned.", this);
+                Debug.LogError($"[Beeper] Beeper visuals are not assigned.", this);
                 return false;
             }
 
             if (visualsRect == null)
             {
-                Debug.LogError($"[{nameof(Beeper)}] Beeper visuals must have a " +
+                Debug.LogError($"[Beeper] Beeper visuals must have a " +
                                $"{nameof(RectTransform)}.", beeperVisuals);
                 return false;
             }
@@ -165,9 +732,6 @@ namespace Core.UI.Beeper
             visualsRect.anchoredPosition = position;
         }
 
-        private void OnDisable()
-        {
-            clockPause.Set(false);
-        }
+        #endregion
     }
 }

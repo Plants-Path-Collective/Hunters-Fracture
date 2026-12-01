@@ -254,6 +254,9 @@ namespace Core
         Night     = 4
     }
 
+    [System.Flags]
+    public enum PAUSE_REASON { None = 0, Menu = 1, Beeper = 2 }
+
     /// <summary>Reasons that can pause the game clock.</summary>
     public enum CLOCK_PAUSE_REASON
     {

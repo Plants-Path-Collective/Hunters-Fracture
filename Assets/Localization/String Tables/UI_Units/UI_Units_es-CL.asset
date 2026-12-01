@@ -27,19 +27,19 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 6142661366075392
-    m_Localized: HP
+    m_Localized: Vida (HP)
     m_Metadata:
       m_Items: []
   - m_Id: 6142932980813824
-    m_Localized: SP
+    m_Localized: "Energ\xEDa (SP)"
     m_Metadata:
       m_Items: []
   - m_Id: 6143012068610048
-    m_Localized: Velocidad (SPD)
+    m_Localized: Velocidad
     m_Metadata:
       m_Items: []
   - m_Id: 6143137285361664
-    m_Localized: Fuerza (STR)
+    m_Localized: Fuerza
     m_Metadata:
       m_Items: []
   - m_Id: 6143248094679040
@@ -47,11 +47,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 6143433420001280
-    m_Localized: "Defensa F\xEDsica (PDef)"
+    m_Localized: "Defensa F\xEDsica"
     m_Metadata:
       m_Items: []
   - m_Id: 6143592161824768
-    m_Localized: "Defensa M\xE1gica (MDef)"
+    m_Localized: "Defensa M\xE1gica"
     m_Metadata:
       m_Items: []
   - m_Id: 6145271091384320
@@ -72,6 +72,14 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 6146965334347776
     m_Localized: Derecha
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20401770890219520
+    m_Localized: "Posici\xF3n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20402032778366976
+    m_Localized: Tipo
     m_Metadata:
       m_Items: []
   references:

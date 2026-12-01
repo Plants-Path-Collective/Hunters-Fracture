@@ -20,7 +20,6 @@ namespace Core
         }
 
         public GameObject inputHints;
-        public GameObject logText;
         public GameObject globalVisuals;
 
         [Header("--- Dungeon Floors ---")]
@@ -35,7 +34,6 @@ namespace Core
         protected override void OnSceneReady()
         {
             UIManager.Instance.inputsHints = inputHints;
-            UIManager.Instance.dungeonLogText = logText.GetComponent<TextMeshProUGUI>();
             GameManager.Instance.globalVisuals = globalVisuals;
 
             PlayerEntity.Instance.SetCurrentParty(GameManager.Instance.party);
