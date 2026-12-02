@@ -287,8 +287,8 @@ public class GameManager : MonoBehaviour
 
     #region Language
     // ── Language ──────────────────────────────────────────────────────────────
-    public void SetLanguageEnglish()  => SetLocale(0);
-    public void SetLanguageSpanish()  => SetLocale(1);
+    public void SetLanguageSpanish()  => SetLocale(0);
+    public void SetLanguageEnglish()  => SetLocale(1);
     public void SetLanguageJapanese() => SetLocale(2);
     public void SetLanguageChinese()  => SetLocale(3);
 

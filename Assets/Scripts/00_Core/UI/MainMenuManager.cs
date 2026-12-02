@@ -164,7 +164,7 @@ namespace Core.UI
 
         // ----- Localization -----
         // Language order matches the Locale list configured in the Localization Settings
-        // (Project Settings > Localization > Available Locales): 0 = EN, 1 = ES, 2 = JP, 3 = ZH.
+        // (Project Settings > Localization > Available Locales): 1 = EN, 0 = ES, 2 = JP, 3 = ZH.
 
         /// <summary>
         /// Switches the active language to English.
@@ -172,7 +172,7 @@ namespace Core.UI
         /// </summary>
         public void SetLanguageEnglish()
         {
-            SetLocale(0);
+            SetLocale(1);
         }
 
         /// <summary>
@@ -181,7 +181,7 @@ namespace Core.UI
         /// </summary>
         public void SetLanguageSpanish()
         {
-            SetLocale(1);
+            SetLocale(0);
         }
 
         /// <summary>

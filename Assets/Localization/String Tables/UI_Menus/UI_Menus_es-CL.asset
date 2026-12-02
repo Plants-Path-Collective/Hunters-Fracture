@@ -71,7 +71,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 34459048832356352
-    m_Localized: "Configuraci\xF3n del\nSistema"
+    m_Localized: "Configuraci\xF3n del Sistema"
     m_Metadata:
       m_Items: []
   - m_Id: 44895392104665088
@@ -83,7 +83,12 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 48579631681589248
-    m_Localized: 'No tienes acceso '
+    m_Localized: "[ ACCESO DENEGADO ]\n\nSu nivel de autorizaci\xF3n es insuficiente
+      para ejecutar esta operaci\xF3n.\n\nEl acceso a esta funci\xF3n se encuentra
+      restringido por disposici\xF3n de la Hunter Association. Toda solicitud de
+      habilitaci\xF3n deber\xE1 ser presentada ante el Departamento de Administraci\xF3n
+      y sometida a evaluaci\xF3n.\n\nEl uso de funciones no autorizadas constituye
+      una infracci\xF3n del protocolo vigente."
     m_Metadata:
       m_Items: []
   references:
