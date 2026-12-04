@@ -1,14 +1,23 @@
-using System;
+using System.Collections.Generic;
 using Core.CombatSystem.Units;
 using Core.CombatSystem.ItemSystem;
 using UnityEngine;
 using UnityEngine.UI;
 using TMPro;
-using System.Collections.Generic;
 using UnityEngine.Localization;
 
 namespace Core.UI.Beeper
 {
+    /// <summary>
+    /// Stat sheet of one unit, with each stat shown next to its modifier (e.g. "30 (+5)").
+    /// Two sources:
+    /// <list type="bullet">
+    /// <item><see cref="Bind(PartyMemberData, COMBAT_SLOT?)"/> — outside combat (Beeper). The modifier
+    /// is what the unit's items add on top of its base stats.</item>
+    /// <item><see cref="Bind(Unit, IReadOnlyDictionary{int, int})"/> — during combat. The modifier is
+    /// everything active right now (items, statuses, form, guard) on top of the base stats.</item>
+    /// </list>
+    /// </summary>
     public class UnitDetailView : MonoBehaviour
     {
         // References
@@ -24,6 +33,8 @@ namespace Core.UI.Beeper
         [Header("--- Combat Info ---")]
         public TextMeshProUGUI combatSlotText;
         public TextMeshProUGUI unitTypeText;
+        [Tooltip("Optional. Only filled when binding a combat Unit (Ally / Enemy).")]
+        public TextMeshProUGUI teamText;
 
         [Header("--- Current resources (optional) ---")]
         public TextMeshProUGUI currentHPText;
@@ -42,12 +53,23 @@ namespace Core.UI.Beeper
         public GameObject itemPrefab;
         public Transform inventoryContainer;
 
+        [Header("--- Modifier display ---")]
+        [Tooltip("Combat only. On: shows the current value then the modifier, e.g. '25 (-5)'. " +
+                 "Off: shows the base value then the modifier, e.g. '30 (-5)' (Beeper style).")]
+        [SerializeField] private bool combatShowsCurrentValue = true;
+        [Tooltip("Tints '+x' and '-x' (Beeper and combat).")]
+        [SerializeField] private bool colorizeModifiers = true;
+        [SerializeField] private Color bonusColor = new(0.45f, 0.85f, 0.45f);
+        [SerializeField] private Color penaltyColor = new(0.9f, 0.4f, 0.4f);
+
         private readonly List<GameObject> spawnedItemViews = new();
         private LocalizedString localizedTag1;
         private LocalizedString localizedTag2;
         private LocalizedString localizedTag3;
         private LocalizedString localizedCombatSlot;
         private LocalizedString localizedUnitType;
+
+        #region Bind: party member (Beeper)
 
         public bool Bind(PartyMemberData member, COMBAT_SLOT? slot)
         {
@@ -63,12 +85,11 @@ namespace Core.UI.Beeper
 
             UnsubscribeLocalizedStrings();
             if (nameText != null) nameText.text = member.definition.unitName;
-            if (portraitImage != null)
-            {
-                portraitImage.sprite = member.definition.partyPortrait;
-                portraitImage.enabled = member.definition.partyPortrait != null;
-            }
-            SetLocalizedCombatInfo(member.definition, slot);
+            SetPortrait(member.definition.partyPortrait);
+
+            string slotKey = slot.HasValue ? GetCombatSlotLocalizationKey(slot.Value) : "ui_units_bench";
+            string slotFallback = slot?.ToString() ?? "Bench";
+            SetLocalizedCombatInfo(member.definition, slotKey, slotFallback, member.definition.type);
 
             UnitStatValues baseStats = UnitStatValues.From(member.definition);
             SetStat(HPText, baseStats.HP, adjustedStats.HP, true);
@@ -84,6 +105,65 @@ namespace Core.UI.Beeper
 
             PopulateInventory(member.inventorySnapshot);
             return true;
+        }
+
+        #endregion
+
+        #region Bind: combat unit
+
+        /// <summary>
+        /// Shows a combat unit with its CURRENT stats. Modifiers are measured against the base stats of
+        /// its definition, so statuses, forms and active items all show up. A defending unit's
+        /// guard bonus shows up in the defense lines.
+        /// </summary>
+        /// <param name="unit">Unit to show.</param>
+        /// <param name="items">Optional item quantities (item id → count) to list. Null hides the list.</param>
+        public bool Bind(Unit unit, IReadOnlyDictionary<int, int> items = null)
+        {
+            if (unit == null || unit.Definition == null)
+            {
+                Debug.LogError($"[{nameof(UnitDetailView)}] Cannot inspect a null unit or definition.", this);
+                return false;
+            }
+
+            UnitDefinitionSO definition = unit.Definition;
+
+            UnsubscribeLocalizedStrings();
+            if (nameText != null) nameText.text = unit.Name;
+            SetPortrait(unit.Portrait != null ? unit.Portrait : definition.partyPortrait);
+            if (teamText != null) teamText.text = unit.Team.ToString();
+
+            // Units without a slot (debug-only path) simply show no slot label.
+            string slotKey = unit.Slot.HasValue ? GetCombatSlotLocalizationKey(unit.Slot.Value) : null;
+            SetLocalizedCombatInfo(definition, slotKey, unit.Slot?.ToString() ?? string.Empty, unit.UnitType);
+
+            bool total = combatShowsCurrentValue;
+            UnitStatValues baseStats = UnitStatValues.From(definition);
+            SetStat(HPText, baseStats.HP, unit.MaxHP, true, showCurrentValue: total);
+            SetStat(SPText, baseStats.SP, unit.MaxSP, true, showCurrentValue: total);
+            SetStat(SpeedText, baseStats.Speed, unit.Speed, showCurrentValue: total);
+            SetStat(StrengthText, baseStats.Strength, unit.Strength, showCurrentValue: total);
+            SetStat(MagicPowerText, baseStats.MagicPower, unit.MagicPower, showCurrentValue: total);
+            SetStat(PDefText, baseStats.PhysicalDefense, unit.EffectivePhysicalDefense,
+                percentage: true, showCurrentValue: total);
+            SetStat(MDefText, baseStats.MagicalDefense, unit.EffectiveMagicalDefense,
+                percentage: true, showCurrentValue: total);
+
+            SetResource(currentHPText, unit.HP, unit.MaxHP);
+            SetResource(currentSPText, unit.SP, unit.MaxSP);
+
+            PopulateInventory(items);
+            return true;
+        }
+
+        #endregion
+
+        private void SetPortrait(Sprite portrait)
+        {
+            if (portraitImage == null) return;
+
+            portraitImage.sprite = portrait;
+            portraitImage.enabled = portrait != null;
         }
 
         private static void SetResource(TextMeshProUGUI label, int current, float adjustedMax)
@@ -104,7 +184,8 @@ namespace Core.UI.Beeper
             UnsubscribeLocalizedStrings();
         }
 
-        private void SetLocalizedCombatInfo(UnitDefinitionSO definition, COMBAT_SLOT? slot)
+        private void SetLocalizedCombatInfo(
+            UnitDefinitionSO definition, string slotKey, string slotFallback, UNITY_TYPE type)
         {
             if (definition.localizedTag1 != null)
                 localizedTag1 = definition.localizedTag1;
@@ -127,18 +208,17 @@ namespace Core.UI.Beeper
                 tag3Text.text = definition.tag3;
             }
 
-            string slotKey = slot.HasValue ? GetCombatSlotLocalizationKey(slot.Value) : "ui_units_bench";
             if (combatSlotText != null && slotKey != null)
                 localizedCombatSlot = new LocalizedString("UI_Units", slotKey);
             else if (combatSlotText != null)
-                combatSlotText.text = slot?.ToString() ?? "Bench";
+                combatSlotText.text = slotFallback;
 
-            string unitTypeKey = GetUnitTypeLocalizationKey(definition.type);
+            string unitTypeKey = GetUnitTypeLocalizationKey(type);
             if (unitTypeText != null && unitTypeKey != null)
                 localizedUnitType = new LocalizedString("UI_Units", unitTypeKey);
             else if (unitTypeText != null)
             {
-                unitTypeText.text = definition.type.ToString();
+                unitTypeText.text = type.ToString();
             }
 
             SubscribeLocalizedStrings();
@@ -220,7 +300,7 @@ namespace Core.UI.Beeper
             };
         }
 
-        private void PopulateInventory(ItemSnapshot snapshot)
+        private void PopulateInventory(IReadOnlyDictionary<int, int> snapshot)
         {
             ClearInventory();
 
@@ -289,12 +369,17 @@ namespace Core.UI.Beeper
             spawnedItemViews.Clear();
         }
 
-        private static void SetStat(
+        /// <summary>
+        /// Writes "value (modifier)". The modifier is adjusted − base. By default the value is the base
+        /// stat; with <paramref name="showCurrentValue"/> it is the adjusted (current) stat.
+        /// </summary>
+        private void SetStat(
             TextMeshProUGUI label,
             float baseValue,
             float adjustedValue,
             bool wholeNumber = false,
-            bool percentage = false)
+            bool percentage = false,
+            bool showCurrentValue = false)
         {
             if (label == null) return;
 
@@ -313,7 +398,16 @@ namespace Core.UI.Beeper
             float bonus = adjustedValue - baseValue;
             string bonusText = bonus >= 0f ? $"+{bonus:0.##}" : $"{bonus:0.##}";
             string suffix = percentage ? "%" : string.Empty;
-            label.text = $"{baseValue:0.##}{suffix} ({bonusText}{suffix})";
+
+            string modifier = $"{bonusText}{suffix}";
+            if (colorizeModifiers && Mathf.Abs(bonus) >= 0.005f)
+            {
+                Color color = bonus > 0f ? bonusColor : penaltyColor;
+                modifier = $"<color=#{ColorUtility.ToHtmlStringRGB(color)}>{modifier}</color>";
+            }
+
+            float shown = showCurrentValue ? adjustedValue : baseValue;
+            label.text = $"{shown:0.##}{suffix} ({modifier})";
         }
     }  
 }

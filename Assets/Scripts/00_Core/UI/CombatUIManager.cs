@@ -11,6 +11,7 @@ using Core.CombatSystem.Backpack;
 using Core.CombatSystem;
 using Core.CombatSystem.Units;
 using Core.CombatSystem.SkillSystem;
+using Core.UI.Beeper;
 
 namespace Core.UI
 {
@@ -38,12 +39,9 @@ namespace Core.UI
         [SerializeField, Min(0f)] private float gameOverFadeDuration = 0.5f;
 
         [Header("--- Unit Inspection ---")]
+        [Tooltip("Root object shown/hidden by the Inspect input. Can be the UnitDetailView object or a parent.")]
         [SerializeField] private GameObject inspectionPanel;
-        [SerializeField] private TMP_Text inspectionNameText;
-        [SerializeField] private Image inspectionPortrait;
-        [SerializeField] private TMP_Text inspectionUnitTypeText;
-        [SerializeField] private TMP_Text inspectionTeamText;
-        [SerializeField] private TMP_Text inspectionStatsText;
+        [SerializeField] private UnitDetailView unitDetailView;
 
         [System.Serializable]
         private class CombatPanelUI
@@ -602,33 +600,16 @@ namespace Core.UI
                 return;
             }
 
-            if (inspectionPanel == null)
+            if (inspectionPanel == null || unitDetailView == null)
             {
-                Debug.LogError($"[{nameof(CombatUIManager)}] Inspection panel is not assigned.", this);
+                Debug.LogError($"[{nameof(CombatUIManager)}] Assign the inspection panel and its " +
+                               $"{nameof(UnitDetailView)}.", this);
                 return;
             }
 
-            if (inspectionNameText == null || inspectionPortrait == null || inspectionUnitTypeText == null ||
-                inspectionTeamText == null || inspectionStatsText == null)
-            {
-                Debug.LogError($"[{nameof(CombatUIManager)}] Assign all inspection panel text and portrait references.", this);
-                return;
-            }
-
-            inspectionNameText.text = target.Name;
-            inspectionPortrait.sprite = target.Portrait;
-            inspectionPortrait.enabled = target.Portrait != null;
-            inspectionUnitTypeText.text = target.UnitType.ToString();
-            inspectionTeamText.text = target.Team.ToString();
-            inspectionStatsText.text =
-                $"HP: {target.HP}/{target.MaxHP}\n" +
-                $"SP: {target.SP}/{target.MaxSP}\n" +
-                $"Speed: {target.Speed:0.##}\n" +
-                $"Strength: {target.Strength:0.##}\n" +
-                $"Magic Power: {target.MagicPower:0.##}\n" +
-                $"Physical Defense: {target.PhysicalDefense:0.##}\n" +
-                $"Magical Defense: {target.MagicalDefense:0.##}";
-            inspectionPanel.SetActive(true);
+            // Bind first: if it fails the panel keeps its previous state instead of showing stale data.
+            if (unitDetailView.Bind(target, target.Inventory != null ? target.Inventory.ToSnapshot() : null))
+                inspectionPanel.SetActive(true);
         }
 
         private void HideInspectionPanel()
