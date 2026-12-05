@@ -31,6 +31,7 @@ MonoBehaviour:
         m_Key: 
       m_FallbackState: 0
       m_WaitForCompletion: 0
+    side: 0
     actions: []
     answers: []
     noResponseConversation: {fileID: 0}
@@ -53,6 +54,7 @@ MonoBehaviour:
         m_Key: 
       m_FallbackState: 0
       m_WaitForCompletion: 0
+    side: 1
     actions: []
     answers: []
     noResponseConversation: {fileID: 0}
@@ -75,6 +77,7 @@ MonoBehaviour:
         m_Key: 
       m_FallbackState: 0
       m_WaitForCompletion: 0
+    side: 0
     actions: []
     answers: []
     noResponseConversation: {fileID: 0}
@@ -97,6 +100,7 @@ MonoBehaviour:
         m_Key: 
       m_FallbackState: 0
       m_WaitForCompletion: 0
+    side: 0
     actions: []
     answers: []
     noResponseConversation: {fileID: 0}
@@ -119,6 +123,7 @@ MonoBehaviour:
         m_Key: 
       m_FallbackState: 0
       m_WaitForCompletion: 0
+    side: 1
     actions: []
     answers: []
     noResponseConversation: {fileID: 0}
@@ -141,6 +146,7 @@ MonoBehaviour:
         m_Key: 
       m_FallbackState: 0
       m_WaitForCompletion: 0
+    side: 0
     actions: []
     answers: []
     noResponseConversation: {fileID: 0}
@@ -163,6 +169,7 @@ MonoBehaviour:
         m_Key: 
       m_FallbackState: 0
       m_WaitForCompletion: 0
+    side: 1
     actions: []
     answers: []
     noResponseConversation: {fileID: 0}
@@ -185,6 +192,7 @@ MonoBehaviour:
         m_Key: 
       m_FallbackState: 0
       m_WaitForCompletion: 0
+    side: 0
     actions:
     - {fileID: 11400000, guid: 68df10fd07d64de9baa8247abd3805b2, type: 2}
     - {fileID: 11400000, guid: 68df10fd07d64de9baa8247abd3805b2, type: 2}

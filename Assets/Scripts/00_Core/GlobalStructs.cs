@@ -321,4 +321,14 @@ namespace Core
         InvalidEntry 
     }
     #endregion
+
+    #region DIALOGUE
+    /// <summary>Which portrait is highlighted while a line plays.</summary>
+    public enum DialogueSide
+    {
+        Npc,       // The NPC being talked to (default).
+        Player,    // The player's portrait.
+        Narrator   // Nobody on stage speaks: both portraits are dimmed.
+    }
+    #endregion
 }

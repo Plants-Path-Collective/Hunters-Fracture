@@ -1,12 +1,13 @@
 using System;
 using System.Collections;
-using Core;
 using TMPro;
+using DG.Tweening;
 using UnityEngine;
 using UnityEngine.UI;
 using UnityEngine.Events;
 using UnityEngine.InputSystem;
 using UnityEngine.Localization;
+using Core;
 using Core.Clock;
 
 namespace PlantsPathCo.DialogueSystem
@@ -26,6 +27,7 @@ namespace PlantsPathCo.DialogueSystem
 
         [Tooltip("Body text to show the dialogue lines/subtitles.")]
         public TextMeshProUGUI dialogueText;
+        [Tooltip("Panel that contains the dialogue lines of the conversation.")]
         public GameObject conversationPanel;
 
         [Tooltip("Panel that contains the different answers to continue a conversation.")]
@@ -68,6 +70,14 @@ namespace PlantsPathCo.DialogueSystem
         [Tooltip("Audio Source from which the voice lines will be played.")]
         [SerializeField] private AudioSource audioSource;
 
+        [Header("Portrait Highlight")]
+        [SerializeField] private Color dimmedPortraitColor = new Color(0.45f, 0.45f, 0.45f, 1f);
+        [SerializeField, Range(0.5f, 1f)] private float dimmedPortraitScale = 0.95f;
+        [SerializeField] private float highlightDuration = 0.2f;
+
+        // NPC currently on stage. Only Npc-side lines change it, so player lines keep the same NPC.
+        private SpeakerSO currentNpc;
+
         [Header("Input Actions (up to 4)")]
         [SerializeField] private InputActionReference[] choiceInputs = new InputActionReference[4];
 
@@ -82,6 +92,10 @@ namespace PlantsPathCo.DialogueSystem
         private bool clockPausedByDialogue;
         private bool advanceRequested;
         private bool skipping;
+
+        // Answer picked with a button click; consumed by WaitForAnswer. -1 = none.
+        private int clickedChoice = -1;
+        private bool awaitingAnswer;
 
         // Cache of currently active answer LocalizedStrings, in the same order as line.answers,
         // so we can map an input index back to the correct AnswerOption/nextConversation.
@@ -170,6 +184,7 @@ namespace PlantsPathCo.DialogueSystem
             currentConversation = conversation;
             currentTrigger = trigger;
             lineIndex = 0;
+            currentNpc = null;
 
 
             EnterDialogueState();
@@ -209,6 +224,7 @@ namespace PlantsPathCo.DialogueSystem
                     skipping = false;          // never auto-skip a decision
                     advanceRequested = false;
                     ConversationSO next = null;
+                    ApplyPortraits(DialogueSide.Player, false);
                     yield return WaitForAnswer(line, result => next = result);
 
                     if (next != null)
@@ -275,8 +291,7 @@ namespace PlantsPathCo.DialogueSystem
                 yield return ResolveLocalizedAudioClip(line.voiceLine, result => clip = result);
 
             // 2. Apply to the UI and reveal the panel.
-            if (line.speaker != null)
-                ApplySpeaker(line.speaker, speakerName);
+            ApplyLine(line, speakerName);
 
             // The panel must be active before the animator builds the TMP mesh (TMP can't
             // generate geometry on an inactive object). No placeholder shows, because the text
@@ -312,16 +327,28 @@ namespace PlantsPathCo.DialogueSystem
 
         private IEnumerator WaitForAnswer(DialogueLine line, Action<ConversationSO> callback)
         {
+            clickedChoice = -1;                                  
             yield return ShowAnswers(line);
 
             // Skip one frame so the press that ended the line can't also pick an answer.
             yield return null;
 
+            awaitingAnswer = true;                                
             float timer = 0f;
             int chosenIndex = -1;
 
             while (timer < line.answerTimeout)
             {
+                if (clickedChoice >= 0)
+                {
+                    if (IsAnswerActive(line, clickedChoice))
+                    {
+                        chosenIndex = clickedChoice;
+                        break;
+                    }
+                    clickedChoice = -1;
+                }
+
                 for (int i = 0; i < choiceInputs.Length; i++)
                 {
                     if (choiceInputs[i] != null &&
@@ -338,6 +365,8 @@ namespace PlantsPathCo.DialogueSystem
                 yield return null;
             }
 
+            awaitingAnswer = false;                               // NEW
+            clickedChoice = -1;                                   // NEW
             HideAnswers();
 
             if (chosenIndex >= 0 && chosenIndex < line.answers.Length)
@@ -365,16 +394,56 @@ namespace PlantsPathCo.DialogueSystem
             }
         }
 
-        private void ApplySpeaker(SpeakerSO speaker, string resolvedName)
+        private void ApplyLine(DialogueLine line, string resolvedName)
         {
-            if (dialoguePanel.playerPortrait != null)
-                dialoguePanel.playerPortrait.sprite = speaker.portrait;
+            // Evaluated before ShowPanel(): on the first line the highlight is set instantly.
+            bool instant = dialoguePanel.panelRoot != null && !dialoguePanel.panelRoot.activeSelf;
 
-            if (dialoguePanel.npcPortrait != null)
-                dialoguePanel.npcPortrait.sprite = speaker.playerPortrait;
+            // Only Npc-side lines change which NPC is on stage; player and narrator lines keep it.
+            if (line.speaker != null && line.side == DialogueSide.Npc)
+                currentNpc = line.speaker;
+
+            ApplyPortraits(line.side, instant);
 
             if (dialoguePanel.speakerNameText != null && resolvedName != null)
                 dialoguePanel.speakerNameText.text = resolvedName;
+        }
+
+        private void ApplyPortraits(DialogueSide side, bool instant)
+        {
+            SetPortrait(dialoguePanel.npcPortrait, currentNpc != null ? currentNpc.portrait : null);
+            SetPortrait(dialoguePanel.playerPortrait, currentNpc != null ? currentNpc.playerPortrait : null);
+
+            SetHighlight(dialoguePanel.npcPortrait, side == DialogueSide.Npc, instant);
+            SetHighlight(dialoguePanel.playerPortrait, side == DialogueSide.Player, instant);
+        }
+
+        private static void SetPortrait(Image image, Sprite sprite)
+        {
+            if (image == null) return;
+            image.sprite = sprite;
+            image.gameObject.SetActive(sprite != null); // No sprite, no portrait (or its frame).
+        }
+
+        private void SetHighlight(Image image, bool highlighted, bool instant)
+        {
+            if (image == null) return;
+
+            Color color = highlighted ? Color.white : dimmedPortraitColor;
+            float scale = highlighted ? 1f : dimmedPortraitScale;
+
+            image.DOKill();
+            image.rectTransform.DOKill();
+
+            if (instant || highlightDuration <= 0f)
+            {
+                image.color = color;
+                image.rectTransform.localScale = Vector3.one * scale;
+                return;
+            }
+
+            image.DOColor(color, highlightDuration).SetUpdate(true);
+            image.rectTransform.DOScale(scale, highlightDuration).SetUpdate(true);
         }
 
         private void ShowPanel()
@@ -394,6 +463,9 @@ namespace PlantsPathCo.DialogueSystem
                 dialoguePanel.answerPanel.SetActive(true);
                 yield break;
             }
+
+            if (dialoguePanel.conversationPanel != null)
+                dialoguePanel.conversationPanel.SetActive(false);
 
             int slots = dialoguePanel.answerLabels.Length;
             bool[] active = new bool[slots];
@@ -439,6 +511,9 @@ namespace PlantsPathCo.DialogueSystem
             UnsubscribeDialogueInput();
             skipping = false;
             advanceRequested = false;
+
+            awaitingAnswer = false;
+            clickedChoice = -1;
             HideAnswers();
 
             if (dialoguePanel.dialogueText != null)
@@ -540,6 +615,36 @@ namespace PlantsPathCo.DialogueSystem
 
             var label = dialoguePanel.answerLabels[i];
             return label != null ? label.gameObject : null;
+        }
+
+        /// <summary>
+        /// Picks an answer by slot index (0-based, same order as DialogueLine.answers).
+        /// Called by the answer buttons, or usable from a Button's OnClick in the Inspector.
+        /// Ignored when no answer is being awaited.
+        /// </summary>
+        public void SelectAnswer(int index)
+        {
+            if (!awaitingAnswer) return;
+            clickedChoice = index;
+        }
+
+        /// <summary>Hooks each button in dialoguePanel.answerButtons to SelectAnswer with its slot index.</summary>
+        private void WireAnswerButtons()
+        {
+            GameObject[] buttons = dialoguePanel.answerButtons;
+            if (buttons == null) return;
+
+            for (int i = 0; i < buttons.Length; i++)
+            {
+                if (buttons[i] == null) continue;
+
+                Button button = buttons[i].GetComponent<Button>();
+                if (button == null) button = buttons[i].GetComponentInChildren<Button>(true);
+                if (button == null) continue;
+
+                int index = i; // Captured copy, otherwise every button would report the last index.
+                button.onClick.AddListener(() => SelectAnswer(index));
+            }
         }
     }
 }

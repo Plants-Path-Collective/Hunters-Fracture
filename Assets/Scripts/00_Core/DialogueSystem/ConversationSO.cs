@@ -1,6 +1,7 @@
 using UnityEngine;
 using UnityEngine.Localization;
 using PlantsPathCo.DialogueSystem;
+using Core;
 
 namespace PlantsPathCo.DialogueSystem
 {
@@ -27,6 +28,9 @@ namespace PlantsPathCo.DialogueSystem
                  "el Display Mode, si necesita reproducir voz o no. Localizada, para poder tener " +
                  "(o no tener) doblaje distinto por idioma.")]
         public LocalizedAudioClip voiceLine;
+
+        [Tooltip("Which portrait is highlighted during this line. The name box still uses 'speaker'.")]
+        public DialogueSide side = DialogueSide.Npc;
 
         [Tooltip("Actions executed when this line finishes playing, whether or not it has answers " +
          "(e.g. turn in a quest on the last line of a thank-you conversation).")]
