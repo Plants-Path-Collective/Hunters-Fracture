@@ -1,4 +1,5 @@
 ﻿using UnityEngine;
+using System;
 using Core.CombatSystem.Backpack;
 using Core.CombatSystem.Units;
 
@@ -329,6 +330,27 @@ namespace Core
         Npc,       // The NPC being talked to (default).
         Player,    // The player's portrait.
         Narrator   // Nobody on stage speaks: both portraits are dimmed.
+    }
+    #endregion
+
+    #region TUTORIAL
+        /// <summary>Scenes in which a tip is allowed to appear. Combined as a mask.</summary>
+    [Flags]
+    public enum TIP_CONTEXT
+    {
+        None = 0,
+        Social = 1,
+        Dungeon = 2,
+        Combat = 4
+    }
+
+    /// <summary>Grouping used to organize tips in the Beeper wiki tab.</summary>
+    public enum TIP_CATEGORY
+    {
+        General,
+        Exploration,
+        Social,
+        Combat
     }
     #endregion
 }
