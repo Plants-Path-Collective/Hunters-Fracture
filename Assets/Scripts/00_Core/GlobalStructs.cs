@@ -334,7 +334,7 @@ namespace Core
     #endregion
 
     #region TUTORIAL
-        /// <summary>Scenes in which a tip is allowed to appear. Combined as a mask.</summary>
+    /// <summary>Scenes in which a tip is allowed to appear. Combined as a mask.</summary>
     [Flags]
     public enum TIP_CONTEXT
     {

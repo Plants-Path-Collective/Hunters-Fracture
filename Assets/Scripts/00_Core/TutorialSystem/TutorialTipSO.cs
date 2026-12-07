@@ -1,7 +1,7 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Localization;
-using Core;
 
 namespace Core.TutorialSystem
 {
@@ -38,6 +38,13 @@ namespace Core.TutorialSystem
         [Header("Trigger")]
         [Tooltip("When the tip is requested. Leave empty for tips only requested from code via TutorialManager.Request.")]
         public TutorialTriggerSO trigger;
+
+        [Header("Chaining and gating")]
+        [Tooltip("Tips that must be done before this one is armed. 'Done' means seen, or not due again this run when repeating is enabled.")]
+        public List<TutorialTipSO> prerequisites = new();
+
+        [Tooltip("Block reasons this tip may show through, e.g. \"dialogue\" for a tip that explains the dialogue UI.")]
+        public List<string> allowedBlockReasons = new();
 
         private void OnValidate()
         {

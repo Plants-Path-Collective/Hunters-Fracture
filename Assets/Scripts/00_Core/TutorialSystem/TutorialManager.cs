@@ -21,9 +21,13 @@ namespace Core.TutorialSystem
         [SerializeField] private TipBubbleView view;
 
         [Header("Scene names")]
-        [SerializeField] private string socialSceneName = "Social";
-        [SerializeField] private string dungeonSceneName = "Dungeon";
-        [SerializeField] private string combatSceneName = "CombatStage";
+        [ReadOnly][SerializeField] private string socialSceneName = "Social";
+        [ReadOnly][SerializeField] private string dungeonSceneName = "Dungeon";
+        [ReadOnly][SerializeField] private string combatSceneName = "CombatStage";
+
+        [Tooltip("Seconds a requested tip may wait for its scene context to become valid before it is dropped. " +
+                 "Covers the frame gap while an additive scene finishes loading.")]
+        [SerializeField, Min(0f)] private float contextGraceSeconds = 0.5f;
 
         /// <summary>A tip started displaying (including replays).</summary>
         public event Action<TutorialTipSO> OnTipShown;
@@ -35,6 +39,7 @@ namespace Core.TutorialSystem
         private readonly HashSet<string> seenThisRun = new();
         private readonly Dictionary<string, Action> armed = new();
         private readonly List<TutorialTipSO> pending = new();
+        private readonly Dictionary<TutorialTipSO, float> pendingSince = new();
         private readonly HashSet<string> blockReasons = new();
 
         private ITutorialSaveBackend saveBackend;
@@ -114,19 +119,28 @@ namespace Core.TutorialSystem
             for (int i = pending.Count - 1; i >= 0; i--)
             {
                 if ((pending[i].contexts & context) != 0) continue;
+                if (Time.unscaledTime - pendingSince[pending[i]] < contextGraceSeconds) continue;
 
                 var dropped = pending[i];
                 pending.RemoveAt(i);
+                pendingSince.Remove(dropped);
                 Arm(dropped);
             }
 
-            if (pending.Count == 0 || blockReasons.Count > 0) return;
+            if (pending.Count == 0) return;
 
-            var next = pending[0];
+            // Highest priority among the tips not held back by an active blocker.
+            TutorialTipSO next = null;
             foreach (var tip in pending)
-                if (tip.priority > next.priority) next = tip;
+            {
+                if ((tip.contexts & context) == 0 || IsBlockedFor(tip)) continue;
+                if (next == null || tip.priority > next.priority) next = tip;
+            }
+
+            if (next == null) return;
 
             pending.Remove(next);
+            pendingSince.Remove(next);
             Display(next, false);
         }
 
@@ -197,18 +211,38 @@ namespace Core.TutorialSystem
         private bool IsEligible(TutorialTipSO tip) =>
             !seenForever.Contains(tip.tipID) || (repeatEachRun && !seenThisRun.Contains(tip.tipID));
 
+        /// <summary>True once every prerequisite is done, i.e. none of them is still due to be shown.</summary>
+        private bool PrerequisitesMet(TutorialTipSO tip)
+        {
+            foreach (var prerequisite in tip.prerequisites)
+                if (prerequisite != null && IsEligible(prerequisite)) return false;
+
+            return true;
+        }
+
+        private bool IsArmable(TutorialTipSO tip) => IsEligible(tip) && PrerequisitesMet(tip);
+
+        private bool IsBlockedFor(TutorialTipSO tip)
+        {
+            foreach (string reason in blockReasons)
+                if (!tip.allowedBlockReasons.Contains(reason)) return true;
+
+            return false;
+        }
+
         private bool Enqueue(TutorialTipSO tip)
         {
-            if (tip == null || tip == current || pending.Contains(tip) || !IsEligible(tip)) return false;
+            if (tip == null || tip == current || pending.Contains(tip) || !IsArmable(tip)) return false;
 
             pending.Add(tip);
+            pendingSince[tip] = Time.unscaledTime;
             return true;
         }
 
         private void Arm(TutorialTipSO tip)
         {
             if (tip == null || tip.trigger == null || string.IsNullOrEmpty(tip.tipID)) return;
-            if (armed.ContainsKey(tip.tipID) || !IsEligible(tip)) return;
+            if (armed.ContainsKey(tip.tipID) || !IsArmable(tip)) return;
 
             var cleanup = tip.trigger.Subscribe(() => OnTriggerFired(tip));
             armed[tip.tipID] = cleanup ?? (() => { });
@@ -234,7 +268,7 @@ namespace Core.TutorialSystem
             {
                 if (tip == null || string.IsNullOrEmpty(tip.tipID)) continue;
 
-                if (IsEligible(tip)) Arm(tip);
+                if (IsArmable(tip)) Arm(tip);
                 else Disarm(tip.tipID);
             }
         }
@@ -267,6 +301,7 @@ namespace Core.TutorialSystem
                 OnTipUnlocked?.Invoke(tip);
             }
 
+            ReconcileTriggers(); // Arms the tips that were waiting on this one.
             OnTipShown?.Invoke(tip);
         }
 

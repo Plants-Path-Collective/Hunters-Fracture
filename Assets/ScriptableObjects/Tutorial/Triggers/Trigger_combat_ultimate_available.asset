@@ -9,8 +9,7 @@ MonoBehaviour:
   m_GameObject: {fileID: 0}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: ca2a97f98be91763d9ed661a23cd78af, type: 3}
-  m_Name: TutorialTipCatalog
-  m_EditorClassIdentifier: Assembly-CSharp::Core.TutorialSystem.TutorialTipCatalog
-  tips:
-  - {fileID: 0}
+  m_Script: {fileID: 11500000, guid: 37bdea2f45bb447949175dd85d7ed7e9, type: 3}
+  m_Name: Trigger_combat_ultimate_available
+  m_EditorClassIdentifier: Assembly-CSharp::Core.TutorialSystem.SignalTriggerSO
+  signalKey: combat_ultimate_available

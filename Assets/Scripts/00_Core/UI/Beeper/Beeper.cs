@@ -3,9 +3,10 @@ using DG.Tweening;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
+using Core.CombatSystem;
 using Core.CombatSystem.Backpack;
 using Core.CombatSystem.Units;
-using Core.CombatSystem;
+using Core.TutorialSystem;
 
 namespace Core.UI.Beeper
 {
@@ -138,6 +139,8 @@ namespace Core.UI.Beeper
             positionTween = DOTween.To(() => visualsRect.anchoredPosition.y, SetVisualsY, 0f, introDuration)
                 .SetEase(Ease.OutCubic).SetUpdate(true).SetTarget(this).SetLink(gameObject)
                 .OnComplete(() => positionTween = null);
+
+            TutorialSignals.Raise("beeper_opened");
         }
 
         /// <summary>Instant hide with no pause/input side effects (used on startup and teardown).</summary>
@@ -245,6 +248,7 @@ namespace Core.UI.Beeper
             panelStack.Clear();
             panelStack.Push(panel);
             ShowPanel(panel);
+            TutorialSignals.Raise($"beeper_app_opened:{panelName}");
         }
 
         /// <summary>Opens a panel on top of the current one; <see cref="Back"/> returns to it.</summary>
@@ -256,6 +260,7 @@ namespace Core.UI.Beeper
             if (panelStack.Count > 0 && panelStack.Peek() == panel)
             {
                 ShowPanel(panel);
+                TutorialSignals.Raise($"beeper_app_opened:{panelName}");
                 return;
             }
 

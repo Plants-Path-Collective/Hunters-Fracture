@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using Dungeon;
 using TMPro;
 using UnityEngine;
+using Core.TutorialSystem;
 
 namespace Core
 {
@@ -40,6 +41,7 @@ namespace Core
 
             ActivateRandomVariant();
 
+            TutorialSignals.Raise("dungeon_entered");
             Debug.Log($"[DungeonSceneSetter] Scene ready — {InitialActionMap} map active.");
         }
 

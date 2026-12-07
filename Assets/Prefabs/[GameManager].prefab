@@ -7550,11 +7550,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c3f2664b47dcbb6b99fbaeae64b87213, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Core.TutorialSystem.TutorialManager
-  catalog: {fileID: 11400000, guid: 0277fa1c8e8f203a8871bd02d85f8591, type: 2}
+  catalog: {fileID: 11400000, guid: d6b0a9a7f4e7370b196cf66d98e8596c, type: 2}
   view: {fileID: 299497582364731948}
   socialSceneName: Social
   dungeonSceneName: Dungeon
   combatSceneName: CombatStage
+  contextGraceSeconds: 0.5
 --- !u!1 &8677427059329148136
 GameObject:
   m_ObjectHideFlags: 0
@@ -8682,7 +8683,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 1138004238171894276, guid: 801b3f7f654a5697ba27d3f1363a9632, type: 3}
       propertyPath: m_AnchoredPosition.y
-      value: 14.999985
+      value: 15
       objectReference: {fileID: 0}
     - target: {fileID: 1289516277961884220, guid: 801b3f7f654a5697ba27d3f1363a9632, type: 3}
       propertyPath: m_AnchorMax.y

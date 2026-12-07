@@ -10,6 +10,6 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 37bdea2f45bb447949175dd85d7ed7e9, type: 3}
-  m_Name: TriggerSignal_Test
+  m_Name: Trigger_beeper_opened
   m_EditorClassIdentifier: Assembly-CSharp::Core.TutorialSystem.SignalTriggerSO
-  signalKey: test
+  signalKey: beeper_opened

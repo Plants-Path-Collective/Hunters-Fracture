@@ -1,12 +1,13 @@
 using System;
 using System.Collections.Generic;
-using Core;
-using Core.CombatSystem.ItemSystem;
-using Core.UI;
 using DG.Tweening;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.UI;
+using Core;
+using Core.UI;
+using Core.TutorialSystem;
+using Core.CombatSystem.ItemSystem;
 
 namespace Dungeon
 {
@@ -129,6 +130,7 @@ namespace Dungeon
             SetPromptVisible(false);
 
             ItemAssignationController.TryOpen(rewards);
+            TutorialSignals.Raise("chest_opened");
 
             Debug.Log("[Chest] Giving reward.");
         }

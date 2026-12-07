@@ -10,24 +10,26 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 51035943a910035d2bb40dec002d4112, type: 3}
-  m_Name: Tip_Test
+  m_Name: tip_combat_timeline
   m_EditorClassIdentifier: Assembly-CSharp::Core.TutorialSystem.TutorialTipSO
-  tipID: Tip_Test
-  category: 0
+  tipID: tip_combat_timeline
+  category: 3
   text:
     m_TableReference:
-      m_TableCollectionName: GUID:8a955e1b5811375138f70e2baed81a17
+      m_TableCollectionName: UI_Tutorials
     m_TableEntryReference:
-      m_KeyId: 109173895168
-      m_Key: 
+      m_KeyId: 0
+      m_Key: tip_combat_timeline
     m_FallbackState: 0
     m_WaitForCompletion: 0
     m_LocalVariables: []
-  icon: {fileID: 21300000, guid: 894dc5b16b6f137568c3986490f896d2, type: 3}
+  icon: {fileID: 0}
   duration: 5
-  priority: 0
-  contexts: -1
-  trigger: {fileID: 0}
+  priority: 10
+  contexts: 4
+  trigger: {fileID: 11400000, guid: 53b16f526280941cea28241874057600, type: 2}
+  prerequisites: []
+  allowedBlockReasons: []
   references:
     version: 2
     RefIds: []

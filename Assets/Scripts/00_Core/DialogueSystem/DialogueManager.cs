@@ -9,6 +9,7 @@ using UnityEngine.InputSystem;
 using UnityEngine.Localization;
 using Core;
 using Core.Clock;
+using Core.TutorialSystem;
 
 namespace PlantsPathCo.DialogueSystem
 {
@@ -122,6 +123,8 @@ namespace PlantsPathCo.DialogueSystem
 
         private void OnDisable()
         {
+            TutorialManager.Instance?.SetBlocked("dialogue", false);
+            
             foreach (var input in choiceInputs)
                 if (input != null) input.action.Disable();
 
@@ -200,6 +203,10 @@ namespace PlantsPathCo.DialogueSystem
             HideAnswers();
 
             onConversationStart?.Invoke(conversation);
+
+            TutorialManager.Instance?.SetBlocked("dialogue", true);
+            TutorialSignals.Raise("conversation_started");
+
             runningCoroutine = StartCoroutine(PlayConversation());
         }
 
@@ -529,6 +536,8 @@ namespace PlantsPathCo.DialogueSystem
             }
 
             onConversationEnd?.Invoke(currentConversation);
+
+            TutorialManager.Instance?.SetBlocked("dialogue", false);
 
             currentConversation = null;
             runningCoroutine = null;
