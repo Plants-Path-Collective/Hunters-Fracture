@@ -13,12 +13,34 @@ MonoBehaviour:
   m_Name: MareaNegra_UltimateActionSO
   m_EditorClassIdentifier: Assembly-CSharp::Core.CombatSystem.SkillSystem.ActionSO
   actionName: Marea Negra
+  localizedActionName:
+    m_TableReference:
+      m_TableCollectionName: GUID:f1efd7d01c2126b6184eb77b71a9923f
+    m_TableEntryReference:
+      m_KeyId: 235727441920
+      m_Key: 
+    m_FallbackState: 0
+    m_WaitForCompletion: 0
+    m_LocalVariables: []
   icon: {fileID: 0}
   description: "Renjiro transforma la arena de combate, envolviendola con su Kuroy\u016B.
     Durante 2 rondas, las Units Aliadas recuperan 15 de SP por turno y aumenta su
     da\xF1o en 15%."
+  localizedDescription:
+    m_TableReference:
+      m_TableCollectionName: GUID:f1efd7d01c2126b6184eb77b71a9923f
+    m_TableEntryReference:
+      m_KeyId: 2619652395008
+      m_Key: 
+    m_FallbackState: 0
+    m_WaitForCompletion: 0
+    m_LocalVariables: []
   spCost: 80
+  furyCost: 0
   targetType: 6
   effects:
   - {fileID: 11400000, guid: a961a05cd35265970a30e48397e95f6f, type: 2}
   - {fileID: 11400000, guid: fe0fe04967620bfe7bc2522f301ca832, type: 2}
+  references:
+    version: 2
+    RefIds: []

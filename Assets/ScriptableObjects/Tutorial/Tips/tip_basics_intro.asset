@@ -1,0 +1,37 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 51035943a910035d2bb40dec002d4112, type: 3}
+  m_Name: tip_basics_intro
+  m_EditorClassIdentifier: Assembly-CSharp::Core.TutorialSystem.TutorialTipSO
+  tipID: tip_basics_intro
+  category: 2
+  text:
+    m_TableReference:
+      m_TableCollectionName: GUID:8a955e1b5811375138f70e2baed81a17
+    m_TableEntryReference:
+      m_KeyId: 16509628149760
+      m_Key: 
+    m_FallbackState: 0
+    m_WaitForCompletion: 0
+    m_LocalVariables: []
+  icon: {fileID: 21300000, guid: 894dc5b16b6f137568c3986490f896d2, type: 3}
+  duration: 7
+  priority: 0
+  contexts: 3
+  trigger: {fileID: 0}
+  prerequisites: []
+  allowedBlockReasons: []
+  chainAfterPrerequisites: 0
+  chainDelay: 10
+  references:
+    version: 2
+    RefIds: []

@@ -5,6 +5,25 @@ using UnityEngine.Localization;
 
 namespace Core.TutorialSystem
 {
+    /// <summary>Scenes in which a tip is allowed to appear. Combined as a mask.</summary>
+    [Flags]
+    public enum TIP_CONTEXT
+    {
+        None = 0,
+        Social = 1,
+        Dungeon = 2,
+        Combat = 4
+    }
+
+    /// <summary>Grouping used to organize tips in the Beeper wiki tab.</summary>
+    public enum TIP_CATEGORY
+    {
+        General,
+        Exploration,
+        Social,
+        Combat
+    }
+
     /// <summary>
     /// Definition of a single tutorial tip. Immutable asset: seen state lives in <see cref="TutorialManager"/>.
     /// </summary>
@@ -45,6 +64,13 @@ namespace Core.TutorialSystem
 
         [Tooltip("Block reasons this tip may show through, e.g. \"dialogue\" for a tip that explains the dialogue UI.")]
         public List<string> allowedBlockReasons = new();
+
+        [Tooltip("Timed chain: the trigger is ignored and the tip is requested 'chainDelay' seconds after its last " +
+                 "prerequisite is shown. Needs at least one prerequisite.")]
+        public bool chainAfterPrerequisites;
+
+        [Tooltip("Seconds between the last prerequisite being shown and this tip being requested (unscaled time).")]
+        [Min(0f)] public float chainDelay = 10f;
 
         private void OnValidate()
         {

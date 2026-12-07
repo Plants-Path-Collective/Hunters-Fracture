@@ -46,12 +46,12 @@ namespace Core.ChallengesSystem
             DontDestroyOnLoad(gameObject);
 
             if (catalog == null)
-{
-    Debug.LogError("[Challenges] ChallengeManager has no catalog assigned.", this);
-    return;
-}
+            {
+                Debug.LogError("[Challenges] ChallengeManager has no catalog assigned.", this);
+                return;
+            }
 
-Debug.Log($"[Challenges] Ready. {catalog.Challenges.Count} challenge(s). Save folder: {Application.persistentDataPath}");
+            Debug.Log($"[Challenges] Ready. {catalog.Challenges.Count} challenge(s). Save folder: {Application.persistentDataPath}");
 
             backend = new JsonChallengeSaveBackend();
             LoadSave();
@@ -134,6 +134,37 @@ Debug.Log($"[Challenges] Ready. {catalog.Challenges.Count} challenge(s). Save fo
         public void SaveIfDirty()
         {
             if (isDirty) Save();
+        }
+
+        /// <summary>
+        /// Wipes all progress and unlocks (Lifetime challenges included), then re-arms every condition.
+        /// Temporary tool until the real save system exists.
+        /// </summary>
+        public void ResetAllProgress()
+        {
+            if (catalog == null || backend == null) return;
+
+            foreach (Action detach in detachers.Values) detach?.Invoke();
+            detachers.Clear();
+
+            // Remember which challenges had saved state so listeners (UI) can be told they are back to zero.
+            var hadProgress = new List<ChallengeSO>();
+            foreach (ChallengeSO challenge in catalog.Challenges)
+            {
+                if (challenge == null || challenge.condition == null) continue;
+                if (progressByID.ContainsKey(challenge.challengeID)) hadProgress.Add(challenge);
+            }
+
+            progressByID.Clear();
+            unlocks.Clear();
+            isDirty = true;
+
+            AttachPending();
+
+            foreach (ChallengeSO challenge in hadProgress)
+                OnProgressChanged?.Invoke(challenge, 0, challenge.condition.Target);
+
+            Save();
         }
 
         #endregion

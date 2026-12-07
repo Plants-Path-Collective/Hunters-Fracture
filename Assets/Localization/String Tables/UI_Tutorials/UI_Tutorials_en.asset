@@ -18,46 +18,51 @@ MonoBehaviour:
   m_Metadata:
     m_Items: []
   m_TableData:
-  - m_Id: 109173895168
-    m_Localized: You can bring up your Beeper by pressing TAB
-    m_Metadata:
-      m_Items: []
   - m_Id: 16509628149760
-    m_Localized: Renjiro, confirm finishes a line, then moves on. Hold Skip to speed
-      through, or Abandon to leave.
+    m_Localized: "It seems this individual has a problem; let\u2019s see if we can
+      help him."
     m_Metadata:
       m_Items: []
   - m_Id: 16509917556736
-    m_Localized: Strike an enemy first and the fight starts in your favor. If they
-      catch you, they get the edge.
+    m_Localized: "We\u2019ve entered a dangerous area\u2014be careful. From now on,
+      I recommend you attack first and ask questions later. Let\u2019s find a way
+      out as soon as possible."
     m_Metadata:
       m_Items: []
   - m_Id: 16510185992192
-    m_Localized: Renjiro, the timeline shows who acts next. Everyone takes one turn
-      per round.
+    m_Localized: "During a confrontation, you need to be cautious\u2014not everyone
+      is as fast\u2014so you should carefully consider your actions before you act."
     m_Metadata:
       m_Items: []
   - m_Id: 16510458621952
-    m_Localized: Attack or Defend to regain some SP. Defending also raises your defense
-      for two turns.
+    m_Localized: Remember that you can hit them with your basic attacks or use one
+      of your skills. Just don't forget that you need to defend yourself to recover
+      energy.
     m_Metadata:
       m_Items: []
   - m_Id: 16510727057408
-    m_Localized: Skills cost SP. The greyed-out ones need more than you have.
+    m_Localized: Your techniques use energy; if you don't have enough, you won't
+      be able to use them.
     m_Metadata:
       m_Items: []
   - m_Id: 16510865469440
-    m_Localized: Your ultimate is ready. It costs SP, so use it when it counts.
+    m_Localized: It seems you can now use your ultimate skill; think carefully about
+      when to use it.
     m_Metadata:
       m_Items: []
   - m_Id: 16511138099200
-    m_Localized: Pick who carries each item, Renjiro. Their effects change how that
-      unit fights.
+    m_Localized: "It seems we\u2019ve found some valuable loot; I\u2019ll leave it
+      to you to distribute it among the team. Each item possesses a unique power,
+      so choose wisely."
     m_Metadata:
       m_Items: []
   - m_Id: 16511423311872
-    m_Localized: This is your Beeper, Renjiro. Your party, backpack, missions and
-      more live here.
+    m_Localized: "\n113\nThis is your Beeper\u2014a tool provided by the Hunter Association\u2014which
+      will be useful for viewing certain information."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 656385267421184
+    m_Localized: "Look, a merchant\u2014he might sell us something useful."
     m_Metadata:
       m_Items: []
   references:

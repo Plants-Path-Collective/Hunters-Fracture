@@ -1,6 +1,6 @@
+using System.IO;
 using System.Collections;
 using System.Collections.Generic;
-using DG.Tweening;
 using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -9,9 +9,10 @@ using UnityEngine.InputSystem.UI;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 using PlantsPathCo.DialogueSystem;
-using Core.CombatSystem.Backpack;
-using Core.UI;
+using Core.TutorialSystem;
 using Core.UI.Beeper;
+using Core.QuestsSystem;
+using Core.ChallengesSystem;
 
 namespace Core
 {
@@ -63,6 +64,8 @@ namespace Core
         private bool InCombat => gameManager != null && gameManager.isInCombat;
 
         private bool inConversation;
+
+        private static readonly string[] ProgressSaveFiles = { "quests.json", "challenges.json", "tutorials.json" };
 
         #region Lifecycle
 
@@ -518,5 +521,48 @@ namespace Core
             inputsHints.SetActive(shouldShow);
         }
         #endregion
+    
+        /// <summary>
+        /// Wipes quest, challenge and tutorial progress, then deletes their save files.
+        /// Temporary tool until the real save system exists. Assign it to a button, ideally behind a confirmation.
+        /// </summary>
+        public void ResetAllProgress()
+        {
+            // Live managers hold their state in memory and would write it back on quit,
+            // so they are cleared first and the files are deleted afterwards.
+            if (TutorialManager.Instance != null)
+                TutorialManager.Instance.ResetProgress();
+
+            if (QuestManager.Instance != null)
+                QuestManager.Instance.BeginRun(); // Clears quest states and objective progress.
+
+            if (ChallengeManager.Instance != null)
+                ChallengeManager.Instance.ResetAllProgress(); // TO ADD: must also clear Lifetime progress and unlock keys.
+
+            DeleteProgressFiles();
+
+            Debug.Log("[UIManager] Player progress reset.");
+        }
+
+        private static void DeleteProgressFiles()
+        {
+            foreach (string fileName in ProgressSaveFiles)
+            {
+                string path = Path.Combine(Application.persistentDataPath, fileName);
+
+                // Also remove leftovers from interrupted writes and unreadable files.
+                foreach (string suffix in new[] { "", ".tmp", ".corrupt" })
+                {
+                    try
+                    {
+                        if (File.Exists(path + suffix)) File.Delete(path + suffix);
+                    }
+                    catch (System.Exception e)
+                    {
+                        Debug.LogWarning($"[UIManager] Could not delete '{path + suffix}': {e.Message}");
+                    }
+                }
+            }
+        }
     }
 }
