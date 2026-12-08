@@ -520,6 +520,19 @@ namespace Core
 
             inputsHints.SetActive(shouldShow);
         }
+
+        public void ToggleinputHints()
+        {
+            if (inputsHints.activeSelf)
+            {
+                inputsHints.SetActive(false);
+            }
+            else
+            {
+                inputsHints.SetActive(true);
+            }
+        }
+
         #endregion
     
         /// <summary>

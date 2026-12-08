@@ -246,7 +246,7 @@ namespace Core
 
     #region TIME
     /// <summary>Phases of the in-game day. Flags so windows and access rules can be masks.</summary>
-    [System.Flags]
+    [Flags]
     public enum DAY_PHASE
     {
         None      = 0,
@@ -255,7 +255,7 @@ namespace Core
         Night     = 4
     }
 
-    [System.Flags]
+    [Flags]
     public enum PAUSE_REASON { None = 0, Menu = 1, Beeper = 2 }
 
     /// <summary>Reasons that can pause the game clock.</summary>

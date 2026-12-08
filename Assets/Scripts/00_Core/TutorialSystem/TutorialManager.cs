@@ -82,7 +82,6 @@ namespace Core.TutorialSystem
             }
 
             Instance = this;
-            DontDestroyOnLoad(gameObject);
 
             saveBackend = new JsonTutorialSaveBackend();
             repeatEachRun = PlayerPrefs.GetInt(RepeatPrefsKey, 0) == 1;

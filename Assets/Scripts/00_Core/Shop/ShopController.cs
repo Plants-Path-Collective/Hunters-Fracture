@@ -1,32 +1,98 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
+using TMPro;
 using UnityEngine;
-using UnityEngine.UIElements;
+using UnityEngine.Events;
+using UnityEngine.InputSystem;
+using UnityEngine.UI;
+using Core.Clock;
 using Core.UI;
 using Core.CombatSystem.ItemSystem;
 using Core.CombatSystem.Backpack;
 
 namespace Core.Shop
 {
-    [RequireComponent(typeof(UIDocument))]
     public class ShopController : MonoBehaviour
     {
         public static ShopController Instance;
-        [SerializeField] private VisualTreeAsset itemTemplate;
+
+        private enum State { Closed, Browsing, Confirming }
+
+        // The stage of the vendor that is open right now (each vendor has its own).
+        private ShopStage stage;
+
+        [Header("Input (reads InputManager UI map: Navigate / Confirm / CancelBack)")]
+        [Tooltip("How far the stick must be pushed to count as a direction.")]
+        [SerializeField, Range(0.2f, 0.9f)] private float navigateThreshold = 0.5f;
+        [Tooltip("Seconds before the cursor starts auto-repeating while a direction is held.")]
+        [SerializeField] private float firstRepeatDelay = 0.4f;
+        [Tooltip("Seconds between auto-repeated cursor moves while a direction is held.")]
+        [SerializeField] private float repeatDelay = 0.15f;
+
+        [Header("HUD: main panel")]
+        [Tooltip("Root of the shop HUD (Canvas or a panel under it). Hidden while the shop is closed.")]
+        [SerializeField] private GameObject hudRoot;
+        [Tooltip("Shop name (ShopCatalogSO.ShopName), shown as the panel header.")]
+        [SerializeField] private TMP_Text shopTitle;
+        [Tooltip("The player's current pesos. Updates live when the balance changes.")]
+        [SerializeField] private TMP_Text balance;
+        [Tooltip("Feedback line: 'Bought X!', 'Not enough pesos.', 'Sold out.', etc. Cleared when the cursor moves.")]
+        [SerializeField] private TMP_Text status;
+        [Tooltip("Name of the article under the cursor.")]
+        [SerializeField] private TMP_Text detailName;
+        [Tooltip("Description of the article under the cursor.")]
+        [SerializeField] private TMP_Text detailDesc;
+        [Tooltip("Price of the article under the cursor, formatted in Chilean pesos.")]
+        [SerializeField] private TMP_Text detailPrice;
+        [Tooltip("Remaining stock ('Stock: 3' / 'Sold out'). Empty when the stock is unlimited.")]
+        [SerializeField] private TMP_Text detailStock;
+        [Tooltip("Price text color when the player can pay for the selected article.")]
+        [SerializeField] private Color affordableColor = Color.white;
+        [Tooltip("Price text color when the player can't afford the selected article.")]
+        [SerializeField] private Color unaffordableColor = new(1f, 0.35f, 0.35f, 1f);
+
+        [Header("HUD: confirmation")]
+        [Tooltip("Yes/No panel. Hidden by default; shown when the player accepts on an article.")]
+        [SerializeField] private GameObject confirmPanel;
+        [Tooltip("Question text, e.g. 'Buy Potion for $ 1.500?'. Filled in by the controller.")]
+        [SerializeField] private TMP_Text confirmText;
+        [Tooltip("Optional: lets the mouse click 'Yes' to confirm the purchase.")]
+        [SerializeField] private Button yesButton;
+        [Tooltip("Optional: lets the mouse click 'No' to cancel the purchase.")]
+        [SerializeField] private Button noButton;
+        [Tooltip("Which answer is highlighted when the confirmation opens. Off = No (safer against accidental buys).")]
+        [SerializeField] private bool defaultToYes = false;
+
+        [Header("Clock")]
+        [Tooltip("Pause the game clock while the shop is open.")]
+        [SerializeField] private bool pauseClockWhileOpen = true;
+        [Tooltip("Pause reason held on the GameClock while the shop is open.")]
+        [SerializeField] private CLOCK_PAUSE_REASON pauseReason = CLOCK_PAUSE_REASON.Menu;
+
+        [Header("Hooks (extra things to do on open / close)")]
+        [Tooltip("Raised when the shop opens. The input map switch and the clock pause are already handled.")]
+        [SerializeField] private UnityEvent onOpened;
+        [Tooltip("Raised when the shop closes (not when an item purchase hands control to the assignment UI). Undo what onOpened did.")]
+        [SerializeField] private UnityEvent onClosed;
 
         private static readonly CultureInfo Clp = new("es-CL");
 
         private readonly Dictionary<ShopCatalogSO, ShopService> services = new();
-        private readonly Dictionary<ShopEntry, VisualElement> tiles = new();
+        private ClockPauseHandle clockPause;
 
-        private UIDocument document;
-        private VisualElement root, itemsPanel, consumablesPanel;
-        private ScrollView list, grid;
-        private Label title, balance, status, detailName, detailDesc, detailInfo;
-        private Button closeButton, detailBuy;
+        // Map we switched away from (kept here, not in InputManager's single PushUIMap slot, so other UIs can't overwrite it).
+        private INPUTACTION_MAP previousMap;
+        private bool mapSwitched;
+
         private ShopService service;
-        private ShopEntry selected; // selected consumable
+        private ShopDisplaySlot current;
+        private State state = State.Closed;
+        private bool confirmYes;
+
+        private bool navHeld;
+        private float nextNavTime;
+        private float inputBlockedUntil;
 
         public bool IsOpen { get; private set; }
 
@@ -38,69 +104,73 @@ namespace Core.Shop
         private void Awake()
         {
             if (Instance != null)
+            {
                 Destroy(this);
-            else 
-                Instance = this;
+                return;
+            }
+
+            Instance = this;
+            clockPause = new ClockPauseHandle(pauseReason);
+
+            if (AnyNull(hudRoot, shopTitle, balance, status,
+                        detailName, detailDesc, detailPrice, detailStock, confirmPanel, confirmText))
+            {
+                Debug.LogError($"[{nameof(ShopController)}] Missing references in the inspector.", this);
+            }
+
+            hudRoot.SetActive(false);
+            confirmPanel.SetActive(false);
         }
 
         private void OnEnable()
         {
-            document = GetComponent<UIDocument>();
-            var r = document.rootVisualElement;
-
-            root = r.Q<VisualElement>("shop-root");
-            itemsPanel = r.Q<VisualElement>("shop-items-panel");
-            consumablesPanel = r.Q<VisualElement>("shop-consumables-panel");
-            list = r.Q<ScrollView>("shop-list");
-            grid = r.Q<ScrollView>("shop-grid");
-            title = r.Q<Label>("shop-title");
-            balance = r.Q<Label>("shop-balance");
-            status = r.Q<Label>("shop-status");
-            detailName = r.Q<Label>("detail-name");
-            detailDesc = r.Q<Label>("detail-desc");
-            detailInfo = r.Q<Label>("detail-info");
-            detailBuy = r.Q<Button>("detail-buy");
-            closeButton = r.Q<Button>("shop-close");
-
-            if (AnyNull(root, itemsPanel, consumablesPanel, list, grid, title, balance, status,
-                        detailName, detailDesc, detailInfo, detailBuy, closeButton))
-            {
-                Debug.LogError($"[{nameof(ShopController)}] UI elements not found. Check that the UIDocument Source Asset is Shop.uxml and the element names match.", this);
-                root = null; // makes Open() report "not initialized"
-                return;
-            }
-
-            closeButton.clicked += Close;
-            detailBuy.clicked += OnDetailBuyClicked;
-            root.style.display = DisplayStyle.None;
+            if (yesButton != null) yesButton.onClick.AddListener(OnYesClicked);
+            if (noButton != null) noButton.onClick.AddListener(OnNoClicked);
         }
 
         private void OnDisable()
         {
-            if (closeButton != null) closeButton.clicked -= Close;
-            if (detailBuy != null) detailBuy.clicked -= OnDetailBuyClicked;
+            if (yesButton != null) yesButton.onClick.RemoveListener(OnYesClicked);
+            if (noButton != null) noButton.onClick.RemoveListener(OnNoClicked);
             Unsubscribe();
+            RestoreMap();
+            clockPause?.Set(false);
         }
 
-        private static bool AnyNull(params object[] elements)
+        private static bool AnyNull(params UnityEngine.Object[] objects)
         {
-            foreach (var e in elements)
-                if (e == null) return true;
+            foreach (var o in objects)
+                if (o == null) return true;
             return false;
         }
 
         // ── Open / close ──────────────────────────────────────────────────────
 
-        public void Open(ShopCatalogSO catalog)
+        /// <summary>Opens the shop on the ShopStage whose catalog matches.</summary>
+        public void Open(ShopCatalogSO catalog) => Open(catalog, ShopStage.Find(catalog));
+
+        /// <summary>Opens the shop on an explicit stage (e.g. a vendor that holds its own stage reference).</summary>
+        public void Open(ShopCatalogSO catalog, ShopStage vendorStage)
         {
             if (catalog == null) return;
 
-            if (root == null)
+            if (hudRoot == null)
             {
-                Debug.LogError($"[{nameof(ShopController)}] Not initialized. Is this the scene instance, and is its GameObject active?", this);
+                Debug.LogError($"[{nameof(ShopController)}] Not initialized. Is this the scene instance, and are the HUD references set?", this);
                 return;
             }
 
+            if (vendorStage == null)
+            {
+                Debug.LogError($"[{nameof(ShopController)}] No active ShopStage found for catalog '{catalog.name}'. " +
+                               "Put a ShopStage in the scene and assign this catalog to it.", this);
+                return;
+            }
+
+            if (stage != null && stage != vendorStage) stage.Show(false); // switching stages while open
+            stage = vendorStage;
+
+            bool wasOpen = IsOpen;
             Unsubscribe();
 
             int stamp = ShopService.CurrentClockStamp();
@@ -112,29 +182,55 @@ namespace Core.Shop
 
             GameManager.Instance.PesosChanged += OnPesosChanged;
 
-            selected = null;
-            title.text = catalog.ShopName;
-            status.text = string.Empty;
-            RefreshBalance();
-            RebuildRows(resetScroll: true);
+            var slots = stage.Build(service.Entries);
+            shopTitle.text = catalog.ShopName;
+            status.text = slots.Count == 0 ? "Nothing for sale." : string.Empty;
 
-            root.style.display = DisplayStyle.Flex;
+            current = slots.Count > 0 ? slots[0] : null;
+            stage.Select(current);
+
+            HideConfirm();
+            hudRoot.SetActive(true);
+            stage.Show(true);
+            RefreshAll();
+
+            state = State.Browsing;
             IsOpen = true;
+
+            if (!wasOpen)
+            {
+                EnterShopMap();
+                if (pauseClockWhileOpen) clockPause.Set(true);
+                inputBlockedUntil = Time.unscaledTime + 0.15f; // ignore the press that opened the shop
+                onOpened?.Invoke();
+            }
         }
 
-        public void Close()
+        public void Close() => Close(raiseClosedEvent: true);
+
+        private void Close(bool raiseClosedEvent)
         {
+            if (!IsOpen) return;
+
             Unsubscribe();
-            root.style.display = DisplayStyle.None;
+            RestoreMap();
+            clockPause.Set(false);
+            HideConfirm();
+            hudRoot.SetActive(false);
+            if (stage != null) stage.Show(false);
+
+            state = State.Closed;
             IsOpen = false;
+
+            if (raiseClosedEvent) onClosed?.Invoke();
         }
 
         /// <summary>Forces every shop to re-roll its items and stock (dev console).</summary>
         public void ResetStock()
         {
-            ShopCatalogSO current = IsOpen && service != null ? service.Catalog : null;
+            ShopCatalogSO currentCatalog = IsOpen && service != null ? service.Catalog : null;
             services.Clear();
-            if (current != null) Open(current);
+            if (currentCatalog != null) Open(currentCatalog);
         }
 
         private void Unsubscribe()
@@ -142,143 +238,148 @@ namespace Core.Shop
             if (GameManager.Instance != null) GameManager.Instance.PesosChanged -= OnPesosChanged;
         }
 
-        // ── Building the two panels ───────────────────────────────────────────
+        // ── Input ─────────────────────────────────────────────────────────────
 
-        private void RebuildRows(bool resetScroll = false)
+        // Switches to the UI map, remembering the map that was active to restore it on close.
+        private void EnterShopMap()
         {
-            Vector2 listOffset = list.scrollOffset;
-            Vector2 gridOffset = grid.scrollOffset;
+            var input = InputManager.Instance;
+            if (input == null || mapSwitched) return;
 
-            list.Clear();
-            grid.Clear();
-            tiles.Clear();
+            if (input.CurrentMap == INPUTACTION_MAP.UI) return; // already on UI: nothing to switch or restore
 
-            foreach (var entry in service.Entries)
+            previousMap = input.CurrentMap;
+            mapSwitched = true;
+            input.ChangeActionMap(INPUTACTION_MAP.UI);
+        }
+
+        private void RestoreMap()
+        {
+            navHeld = false;
+            if (!mapSwitched) return;
+
+            mapSwitched = false;
+            if (InputManager.Instance != null) InputManager.Instance.ChangeActionMap(previousMap);
+        }
+
+        private void Update()
+        {
+            if (!IsOpen || InputManager.Instance == null || Time.unscaledTime < inputBlockedUntil) return;
+
+            var ui = InputManager.Instance.UI;
+            bool navigated = ReadNavigation(ui.Navigate, out Vector2Int dir);
+            bool submitted = ui.Confirm.WasPressedThisFrame();
+            bool cancelled = ui.CancelBack.WasPressedThisFrame();
+
+            switch (state)
             {
-                if (entry.Product == null)
-                {
-                    string what = entry.ProductAsset != null ? entry.ProductAsset.name : "an empty slot";
-                    Debug.LogWarning($"[{nameof(ShopController)}] Skipped '{what}' in '{service.Catalog.name}': " +
-                                     "it is missing or doesn't implement IShopProduct.", service.Catalog);
-                    continue;
-                }
+                case State.Browsing:
+                    if (navigated) MoveSelection(dir);
+                    if (submitted) AskToBuy();
+                    else if (cancelled) Close();
+                    break;
 
-                if (entry.ProductAsset is ConsumableSO) grid.Add(BuildTile(entry));
-                else list.Add(BuildRow(entry));
+                case State.Confirming:
+                    if (navigated) SetConfirmChoice(!confirmYes); // two answers: any direction flips
+                    if (submitted) { if (confirmYes) ConfirmPurchase(); else HideConfirm(); }
+                    else if (cancelled) HideConfirm();
+                    break;
+            }
+        }
+
+        // Stick / D-pad -> one step per push, then auto-repeat while held.
+        private bool ReadNavigation(InputAction navigate, out Vector2Int dir)
+        {
+            dir = Vector2Int.zero;
+            Vector2 v = navigate.ReadValue<Vector2>();
+
+            if (v.sqrMagnitude < navigateThreshold * navigateThreshold)
+            {
+                navHeld = false;
+                return false;
             }
 
-            // Don't show an empty panel (e.g. a shop that only sells items).
-            itemsPanel.style.display = list.contentContainer.childCount > 0 ? DisplayStyle.Flex : DisplayStyle.None;
-            consumablesPanel.style.display = grid.contentContainer.childCount > 0 ? DisplayStyle.Flex : DisplayStyle.None;
-
-            if (selected != null && !tiles.ContainsKey(selected)) selected = null;
-            ApplySelection();
-
-            if (!resetScroll)
+            float now = Time.unscaledTime;
+            if (!navHeld)
             {
-                list.scrollOffset = listOffset;
-                grid.scrollOffset = gridOffset;
+                navHeld = true;
+                nextNavTime = now + firstRepeatDelay;
             }
+            else if (now < nextNavTime) return false;
+            else nextNavTime = now + repeatDelay;
+
+            dir = Mathf.Abs(v.x) > Mathf.Abs(v.y)
+                ? new Vector2Int(v.x > 0f ? 1 : -1, 0)
+                : new Vector2Int(0, v.y > 0f ? 1 : -1);
+            return true;
         }
 
-        // Items: one row each, with its own buy button.
-        private VisualElement BuildRow(ShopEntry entry)
+        // ── Browsing ──────────────────────────────────────────────────────────
+
+        private void MoveSelection(Vector2Int dir)
         {
-            var product = entry.Product;
-            var row = itemTemplate.Instantiate();
+            if (current == null) return;
 
-            row.Q<Label>("item-name").text = product.DisplayName;
-            row.Q<Label>("item-desc").text = product.Description;
+            var next = stage.FindNeighbor(current, dir);
+            if (next == current) return;
 
-            var icon = row.Q<VisualElement>("item-icon");
-            if (product.Icon != null) icon.style.backgroundImage = new StyleBackground(product.Icon);
-
-            int stock = service.GetStock(entry);
-            row.Q<Label>("item-stock").text = StockText(stock);
-
-            var buy = row.Q<Button>("item-buy");
-            buy.text = FormatPesos(entry.Price);
-            buy.SetEnabled(stock != 0 && service.CanAfford(entry));
-            buy.clicked += () => OnBuyClicked(entry);
-
-            return row;
-        }
-
-        // Consumables: square tile, click to select (details + buy button show below the grid).
-        private VisualElement BuildTile(ShopEntry entry)
-        {
-            var product = entry.Product;
-            int stock = service.GetStock(entry);
-
-            var tile = new VisualElement();
-            tile.AddToClassList("shop-tile");
-
-            var icon = new VisualElement();
-            icon.AddToClassList("shop-tile__icon");
-            if (product.Icon != null) icon.style.backgroundImage = new StyleBackground(product.Icon);
-            tile.Add(icon);
-
-            var badge = new Label(stock < 0 ? string.Empty : stock == 0 ? "Sold out" : $"x{stock}");
-            badge.AddToClassList("shop-tile__badge");
-            tile.Add(badge);
-
-            if (stock == 0) tile.AddToClassList("shop-tile--soldout");
-            else if (!service.CanAfford(entry)) tile.AddToClassList("shop-tile--unaffordable");
-
-            tile.RegisterCallback<ClickEvent>(_ => SelectConsumable(entry));
-            tiles[entry] = tile;
-            return tile;
-        }
-
-        private void SelectConsumable(ShopEntry entry)
-        {
-            selected = entry;
-            ApplySelection();
-        }
-
-        private void ApplySelection()
-        {
-            foreach (var pair in tiles)
-                pair.Value.EnableInClassList("shop-tile--selected", pair.Key == selected);
-
+            current = next;
+            stage.Select(current);
+            status.text = string.Empty;
             RefreshDetail();
         }
 
-        private void RefreshDetail()
+        private void AskToBuy()
         {
-            if (selected == null)
+            if (current == null) return;
+
+            var entry = current.Entry;
+            if (service.GetStock(entry) == 0)
             {
-                detailName.text = "Select a consumable";
-                detailDesc.text = string.Empty;
-                detailInfo.text = string.Empty;
-                detailBuy.style.display = DisplayStyle.None;
+                status.text = "Sold out.";
                 return;
             }
 
-            var product = selected.Product;
-            int stock = service.GetStock(selected);
+            if (!service.CanAfford(entry))
+            {
+                status.text = "Not enough pesos.";
+                return;
+            }
 
-            detailName.text = product.DisplayName;
-            detailDesc.text = product.Description;
-            detailInfo.text = StockText(stock);
-
-            detailBuy.style.display = DisplayStyle.Flex;
-            detailBuy.text = "Buy · " + FormatPesos(selected.Price);
-            detailBuy.SetEnabled(stock != 0 && service.CanAfford(selected));
+            confirmText.text = $"Buy {entry.Product.DisplayName} for {FormatPesos(entry.Price)}?";
+            confirmPanel.SetActive(true);
+            SetConfirmChoice(defaultToYes);
+            state = State.Confirming;
         }
 
-        private static string StockText(int stock) =>
-            stock < 0 ? string.Empty : stock == 0 ? "Sold out" : $"Stock: {stock}";
+        private void SetConfirmChoice(bool yes)
+        {
+            confirmYes = yes;
+        }
+
+        private void HideConfirm()
+        {
+            confirmPanel.SetActive(false);
+            if (state == State.Confirming) state = State.Browsing;
+        }
+
+        private void OnYesClicked()
+        {
+            if (state == State.Confirming) ConfirmPurchase();
+        }
+
+        private void OnNoClicked()
+        {
+            if (state == State.Confirming) HideConfirm();
+        }
 
         // ── Buying ────────────────────────────────────────────────────────────
 
-        private void OnDetailBuyClicked()
+        private void ConfirmPurchase()
         {
-            if (selected != null) OnBuyClicked(selected);
-        }
+            var entry = current.Entry;
+            HideConfirm();
 
-        private void OnBuyClicked(ShopEntry entry)
-        {
             // Items go through the assignment UI: don't take the money if it can't open.
             if (entry.Product is ItemSO)
             {
@@ -301,7 +402,7 @@ namespace Core.Shop
                     PURCHASE_RESULT.OutOfStock => "Out of stock.",
                     _ => "Something went wrong."
                 };
-                RebuildRows();
+                RefreshAll();
                 return;
             }
 
@@ -309,13 +410,13 @@ namespace Core.Shop
             {
                 s.Refund(entry);
                 status.text = "Couldn't deliver the item. You were refunded.";
-                RebuildRows();
+                RefreshAll();
                 return;
             }
 
             status.text = $"Bought {entry.Product.DisplayName}!";
             ItemPurchased?.Invoke(entry.Product);
-            RebuildRows();
+            if (IsOpen) RefreshAll(); // Deliver may have closed the shop
         }
 
         private bool Deliver(ShopService s, ShopEntry entry)
@@ -323,6 +424,10 @@ namespace Core.Shop
             switch (entry.Product)
             {
                 case ItemSO item:
+                    // Give the original map back first, so the assignment UI saves/restores that one
+                    // and not the shop's UI map.
+                    RestoreMap();
+
                     bool opened = ItemAssignationController.TryOpen(
                         new[] { item },
                         leftover =>
@@ -331,7 +436,10 @@ namespace Core.Shop
                             if (leftover.Count > 0) s.Refund(entry);
                         });
 
-                    if (opened) Close(); // the assignment UI pauses the clock and switches the input map
+                    // The assignment UI now owns the clock pause and the input map, so close
+                    // without raising onClosed (it would fight with the assignment UI).
+                    if (opened) Close(raiseClosedEvent: false);
+                    else EnterShopMap(); // failed: we're refunded and still in the shop
                     return opened;
 
                 case ConsumableSO consumable:
@@ -344,11 +452,40 @@ namespace Core.Shop
             }
         }
 
-        // ── Balance ───────────────────────────────────────────────────────────
+        // ── HUD ───────────────────────────────────────────────────────────────
 
-        private void OnPesosChanged(float _) => RefreshBalance();
+        private void OnPesosChanged(float _) => RefreshAll();
+
+        private void RefreshAll()
+        {
+            RefreshBalance();
+            stage.RefreshSlots(service);
+            RefreshDetail();
+        }
 
         private void RefreshBalance() => balance.text = FormatPesos(GameManager.Instance.Pesos);
+
+        private void RefreshDetail()
+        {
+            if (current == null)
+            {
+                detailName.text = string.Empty;
+                detailDesc.text = string.Empty;
+                detailPrice.text = string.Empty;
+                detailStock.text = string.Empty;
+                return;
+            }
+
+            var entry = current.Entry;
+            detailName.text = entry.Product.DisplayName;
+            detailDesc.text = entry.Product.Description;
+            detailPrice.text = FormatPesos(entry.Price);
+            detailPrice.color = service.CanAfford(entry) ? affordableColor : unaffordableColor;
+            detailStock.text = StockText(service.GetStock(entry));
+        }
+
+        private static string StockText(int stock) =>
+            stock < 0 ? string.Empty : stock == 0 ? "0" : $"× {stock}";
 
         private static string FormatPesos(float amount) => "$ " + amount.ToString("N0", Clp);
     }

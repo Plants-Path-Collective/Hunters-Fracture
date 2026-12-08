@@ -32,11 +32,13 @@ public class ConversationTrigger : MonoBehaviour, IPlayerInteractable
     private bool playingOverride;
 
     public Transform InteractionPoint => transform;
+    private ShopStage shopStage;
 
     private void Awake()
     {
         conversationIndex = PlayerPrefs.GetInt(SaveKey, 0);
         conversationOverride = GetComponent<IConversationOverride>();
+        shopStage = GetComponentInChildren<ShopStage>();
     }
 
     private void OnTriggerEnter(Collider other)
@@ -60,7 +62,7 @@ public class ConversationTrigger : MonoBehaviour, IPlayerInteractable
 
         if (gameObject.CompareTag("ShopKeeper"))
         {
-            ShopController.Instance.Open(shopCatalog);
+            ShopController.Instance.Open(shopCatalog, shopStage);
             return;
         }
 
