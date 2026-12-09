@@ -10,16 +10,18 @@ namespace Core.UI
     {
         /// <summary>
         /// Fills 'result' with the sprites to show. Empty = no glyph available (use the text fallback).
-        /// Composite bindings (WASD, arrows) show only their up/down parts.
+        /// Composite bindings (WASD, arrows) show only two parts: up/down, or left/right when 'horizontal' is true.
         /// </summary>
         public static void Resolve(InputAction action, InputEvent.InputType type,
-                                InputGlyphLibrary library, List<Sprite> result)
+                                InputGlyphLibrary library, List<Sprite> result, bool horizontal = false)
         {
             result.Clear();
             if (action == null || library == null) return;
 
             bool gamepad = type != InputEvent.InputType.KeyboardMouse;
-            bool hasUp = false, hasDown = false;
+            string firstPart = horizontal ? "left" : "up";
+            string secondPart = horizontal ? "right" : "down";
+            bool hasFirst = false, hasSecond = false;
 
             for (int i = 0; i < action.bindings.Count; i++)
             {
@@ -31,16 +33,16 @@ namespace Core.UI
 
                 if (binding.isPartOfComposite)
                 {
-                    bool isUp = string.Equals(binding.name, "up", StringComparison.OrdinalIgnoreCase);
-                    bool isDown = string.Equals(binding.name, "down", StringComparison.OrdinalIgnoreCase);
-                    if (!isUp && !isDown) continue;
-                    if ((isUp && hasUp) || (isDown && hasDown)) continue;
+                    bool isFirst = string.Equals(binding.name, firstPart, StringComparison.OrdinalIgnoreCase);
+                    bool isSecond = string.Equals(binding.name, secondPart, StringComparison.OrdinalIgnoreCase);
+                    if (!isFirst && !isSecond) continue;
+                    if ((isFirst && hasFirst) || (isSecond && hasSecond)) continue;
 
                     Sprite part = library.Find(path, type);
                     if (part == null) continue; // try the next binding with the same part name
 
                     result.Add(part);
-                    if (isUp) hasUp = true; else hasDown = true;
+                    if (isFirst) hasFirst = true; else hasSecond = true;
                     continue;
                 }
 
@@ -58,9 +60,5 @@ namespace Core.UI
             path.StartsWith("<Keyboard>", StringComparison.OrdinalIgnoreCase) ||
             path.StartsWith("<Mouse>", StringComparison.OrdinalIgnoreCase) ||
             path.StartsWith("<Pointer>", StringComparison.OrdinalIgnoreCase);
-
-        private static bool IsVerticalPart(string partName) =>
-            string.Equals(partName, "up", StringComparison.OrdinalIgnoreCase) ||
-            string.Equals(partName, "down", StringComparison.OrdinalIgnoreCase);
     }
 }

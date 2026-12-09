@@ -14,15 +14,27 @@ namespace Core.UI
         /// <summary>False when the action does nothing right now.</summary>
         public bool enabled = true;
 
-        /// <summary>Party slot this hint assigns to (0..2), or -1 for a regular footer hint.</summary>
+        /// <summary>Legacy: party slot this hint assigns to (0..2), or -1 for a regular footer hint.</summary>
         public int slot = -1;
+
+        /// <summary>True for a Vector2 action used left/right (shows the left/right glyphs, not up/down).</summary>
+        public bool horizontal;
 
         /// <summary>Action this hint represents; the view resolves its glyph for the current device.</summary>
         public InputAction action;
     }
 
+    /// <summary>Which row the player is controlling.</summary>
+    public enum AssignFocus
+    {
+        /// <summary>Choosing an item in the unassigned row.</summary>
+        Items,
+        /// <summary>Carrying the selected item and choosing which character gets it.</summary>
+        Characters
+    }
+
     /// <summary>
-    /// Contract between the assignment controller and any visual implementation (UI Toolkit, uGUI...).
+    /// Contract between the assignment controller and any visual implementation (UI Toolkit, uGUI, 3D stage...).
     /// A view only draws what the session says; it never reads input or changes the session.
     /// </summary>
     public abstract class ItemAssignationView : MonoBehaviour
@@ -38,5 +50,11 @@ namespace Core.UI
 
         /// <summary>Confirm-hold progress, 0..1. 0 hides the indicator.</summary>
         public abstract void SetHoldProgress(float normalized);
+
+        /// <summary>
+        /// Which row has focus. 'slot' is the hovered party slot while focus is Characters, otherwise -1.
+        /// Optional: 2D views can ignore it.
+        /// </summary>
+        public virtual void SetFocus(AssignFocus focus, int slot) { }
     }
 }

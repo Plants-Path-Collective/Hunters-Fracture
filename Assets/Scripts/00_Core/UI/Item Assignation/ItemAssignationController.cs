@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.Interactions;
+using UnityEngine.SceneManagement;
 using Core.CombatSystem.ItemSystem;
 using Core.CombatSystem.Units;
 using PlantsPathCo.DialogueSystem;
@@ -12,44 +13,67 @@ namespace Core.UI
 {
     /// <summary>
     /// Out-of-combat item assignment (chests, shops, quest rewards). Owns the flow: waits for dialogue,
-    /// switches the input map, pauses the clock, feeds the session from the player's input and tells the
-    /// view what to draw. The rules live in <see cref="ItemAssignmentSession"/>; the visuals in the view.
+    /// locks the game, loads the stage scene, switches to the UI input map, feeds the session from the
+    /// player's input and tells the view what to draw. The rules live in <see cref="ItemAssignmentSession"/>;
+    /// the visuals in the view.
+    ///
+    /// Flow (UI map):
+    ///   Items row:      Navigate (left/right) moves the selection, Confirm picks the item up.
+    ///   Characters row: Navigate moves between characters, Confirm gives them the item, CancelBack drops it.
+    ///   CancelBack on the items row undoes the last assignment (or leaves, if allowed).
+    ///   SetItems (hold it in the asset) finishes and closes the panel.
     /// </summary>
     public class ItemAssignationController : MonoBehaviour
     {
         public static ItemAssignationController Instance { get; private set; }
 
-        [Header("--- Sources ---")]
-        [SerializeField] private ItemCatalog itemCatalog;
+        [Header("--- View ---")]
+        [Tooltip("Scene loaded additively while the panel is open; the view is found inside it automatically " +
+                 "(no reference to assign). It must be in the Build Settings. If it is already loaded it is reused " +
+                 "and left loaded. Leave empty to search the loaded scenes for a view instead.")]
+        [SerializeField] private string stageSceneName = "ItemAssignationStage";
+        [Tooltip("Optional fallback for a view that lives in this same scene. Not needed with a stage scene: " +
+                 "a view in another scene cannot be assigned here, the controller finds it by itself.")]
         [SerializeField] private ItemAssignationView view;
 
+        [Header("--- Sources ---")]
+        [SerializeField] private ItemCatalog itemCatalog;
+
         [Header("--- Behaviour ---")]
-        [Tooltip("If true, the player can confirm (or leave with Cancel when nothing is assigned) while some " +
+        [Tooltip("If true, the player can finish (or leave with Cancel when nothing is assigned) while some " +
                  "items remain unassigned. Those items are returned to the caller. Use it for chests.")]
         [SerializeField] private bool allowLeaveItems;
 
         [Header("--- Input ---")]
         [SerializeField, Range(0.1f, 0.9f)] private float stickThreshold = 0.5f;
 
+        private ItemAssignationView activeView;
         private ItemAssignmentSession session;
         private Action<List<ItemSO>> onClosed;
         private INPUTACTION_MAP? mapBefore;
         private bool opening;
         private bool isOpen;
+        private bool closing;
+        private bool stageLoaded;
         private bool frozen;
         private bool holding;
         private float holdStart;
         private float holdDuration;
         private int lastDirection;
 
+        private AssignFocus focus;
+        private int hoveredSlot = -1;
+
         // Input hint pills (rebuilt on every open so rebinding is respected).
         private readonly List<InputHint> hints = new();
-        private readonly InputHint[] assignHints = new InputHint[AllyParty.MaxMembers];
-        private InputHint selectHint;
-        private InputHint backHint;
+        private InputHint navigateHint;
         private InputHint confirmHint;
+        private InputHint backHint;
+        private InputHint finishHint;
 
-        public bool IsOpen => isOpen || opening;
+        private bool UsesStageScene => !string.IsNullOrEmpty(stageSceneName);
+
+        public bool IsOpen => isOpen || opening || closing;
 
         /// <summary>
         /// Static shortcut for other scripts (chests, shops, dialogue actions).
@@ -86,10 +110,10 @@ namespace Core.UI
 
         private void Update()
         {
-            if (!holding || view == null) return;
+            if (!holding || activeView == null) return;
 
             float progress = holdDuration > 0f ? (Time.unscaledTime - holdStart) / holdDuration : 1f;
-            view.SetHoldProgress(Mathf.Clamp01(progress));
+            activeView.SetHoldProgress(Mathf.Clamp01(progress));
         }
 
         private void OnDisable()
@@ -117,9 +141,9 @@ namespace Core.UI
         {
             if (IsOpen) return false;
 
-            if (view == null)
+            if (!UsesStageScene && view == null)
             {
-                Debug.LogError($"[{nameof(ItemAssignationController)}] No view assigned.", this);
+                Debug.LogError($"[{nameof(ItemAssignationController)}] No stage scene or view assigned.", this);
                 return false;
             }
 
@@ -149,35 +173,151 @@ namespace Core.UI
 
             yield return null; // let DialogueManager finish restoring its map and clock
 
-            Begin(items, callback);
+            AllyParty party = GameManager.Instance != null ? GameManager.Instance.party : null;
+            InputManager input = InputManager.Instance;
+            if (party == null || input == null)
+            {
+                opening = false;
+                callback?.Invoke(new List<ItemSO>(items));
+                yield break;
+            }
+
+            // Lock the game while the stage loads: no input, clock frozen.
+            if (input.CurrentMap != INPUTACTION_MAP.UI) mapBefore = input.CurrentMap;
+            input.ChangeActionMap(INPUTACTION_MAP.Empty);
+            Freeze();
+
+            activeView = view;
+            if (UsesStageScene) yield return LoadStage();
+
+            // Last resort: a view that is already in any loaded scene (e.g. the player's scene).
+            if (activeView == null)
+                activeView = FindFirstObjectByType<ItemAssignationView>(FindObjectsInactive.Include);
+
+            if (activeView == null)
+            {
+                yield return UnloadStage();
+                RestoreMap();
+                Unfreeze();
+                opening = false;
+                callback?.Invoke(new List<ItemSO>(items));
+                yield break;
+            }
+
+            // If anything in the view or session throws while opening, give the game back instead of leaving
+            // it frozen with the input map empty.
+            bool started;
+            try
+            {
+                Begin(items, callback, party);
+                started = true;
+            }
+            catch (Exception exception)
+            {
+                Debug.LogException(exception, this);
+                started = false;
+            }
+
+            if (started) yield break;
+
+            CleanupFailedOpen();
+            yield return UnloadStage();
+            RestoreMap();
+            Unfreeze();
+            opening = false;
+            callback?.Invoke(new List<ItemSO>(items));
         }
 
-        private void Begin(List<ItemSO> items, Action<List<ItemSO>> callback)
+        private void CleanupFailedOpen()
+        {
+            UnsubscribeInput();
+            holding = false;
+
+            if (session != null)
+            {
+                session.OnChanged -= Refresh;
+                session = null;
+            }
+
+            isOpen = false;
+            onClosed = null;
+
+            if (activeView == null) return;
+
+            try { activeView.Hide(); }
+            catch (Exception exception) { Debug.LogException(exception, this); }
+        }
+
+        private IEnumerator LoadStage()
+        {
+            // Already loaded (opened in the editor, or kept by another system): reuse it and never unload it.
+            Scene existing = SceneManager.GetSceneByName(stageSceneName);
+            if (existing.IsValid() && existing.isLoaded)
+            {
+                activeView = FindViewInScene(existing);
+                yield break;
+            }
+
+            AsyncOperation load = SceneManager.LoadSceneAsync(stageSceneName, LoadSceneMode.Additive);
+            if (load == null)
+            {
+                Debug.LogError($"[{nameof(ItemAssignationController)}] Could not load scene '{stageSceneName}'. " +
+                               "Is it in the Build Settings?", this);
+                activeView = null;
+                yield break;
+            }
+
+            stageLoaded = true;
+            while (!load.isDone) yield return null;
+
+            activeView = FindViewInScene(SceneManager.GetSceneByName(stageSceneName));
+            if (activeView == null)
+                Debug.LogError($"[{nameof(ItemAssignationController)}] Scene '{stageSceneName}' has no ItemAssignationView.", this);
+        }
+
+        private static ItemAssignationView FindViewInScene(Scene scene)
+        {
+            if (!scene.IsValid() || !scene.isLoaded) return null;
+
+            foreach (GameObject root in scene.GetRootGameObjects())
+            {
+                ItemAssignationView found = root.GetComponentInChildren<ItemAssignationView>(true);
+                if (found != null) return found;
+            }
+
+            return null;
+        }
+
+        private IEnumerator UnloadStage()
+        {
+            if (UsesStageScene) activeView = null;
+            if (!stageLoaded) yield break;
+
+            stageLoaded = false;
+            AsyncOperation unload = SceneManager.UnloadSceneAsync(stageSceneName);
+            if (unload == null) yield break;
+
+            while (!unload.isDone) yield return null;
+        }
+
+        private void Begin(List<ItemSO> items, Action<List<ItemSO>> callback, AllyParty party)
         {
             opening = false;
-
-            AllyParty party = GameManager.Instance != null ? GameManager.Instance.party : null;
-            if (party == null || InputManager.Instance == null)
-            {
-                callback?.Invoke(new List<ItemSO>(items));
-                return;
-            }
 
             session = new ItemAssignmentSession(items, BuildTargets(party), allowLeaveItems);
             session.OnChanged += Refresh;
             onClosed = callback;
             lastDirection = 0;
+            focus = AssignFocus.Items;
+            hoveredSlot = FirstTargetSlot();
             BuildHints();
 
             isOpen = true;
-            view.Show();
+            activeView.Show();
             Refresh();
+            ApplyFocus();
 
-            InputManager input = InputManager.Instance;
-            if (input.CurrentMap != INPUTACTION_MAP.Rewards) mapBefore = input.CurrentMap;
-            input.ChangeActionMap(INPUTACTION_MAP.Rewards);
-
-            Freeze();
+            InputManager.Instance.ChangeActionMap(INPUTACTION_MAP.UI);
 
             SubscribeInput();
         }
@@ -198,7 +338,8 @@ namespace Core.UI
                 targets[i] = new AssignTarget
                 {
                     Name = definition.unitName,
-                    Portrait = definition.partyPortrait != null ? definition.partyPortrait : definition.portrait,
+                    portrait = definition.partyPortrait != null ? definition.partyPortrait : definition.portrait,
+                    stageModel = definition.stageModel,
                     GetStacks = () => PartyItems.GetStacks(member, itemCatalog),
                     Add = item => PartyItems.Add(member, item)
                 };
@@ -211,74 +352,131 @@ namespace Core.UI
         {
             if (!isOpen) return;
             isOpen = false;
+            closing = true;
 
             UnsubscribeInput();
             StopHold();
 
             session.OnChanged -= Refresh;
             session = null;
-            view.Hide();
+            focus = AssignFocus.Items;
+            hoveredSlot = -1;
+            activeView.Hide();
 
-            if (InputManager.Instance != null)
-                InputManager.Instance.ChangeActionMap(mapBefore ?? INPUTACTION_MAP.Dungeon);
-            mapBefore = null;
+            RestoreMap();
+
+            StartCoroutine(CloseRoutine(leftover));
+        }
+
+        private IEnumerator CloseRoutine(List<ItemSO> leftover)
+        {
+            // Two frames so the camera cut back to the game is applied before the stage disappears.
+            yield return null;
+            yield return null;
+
+            yield return UnloadStage();
 
             Unfreeze();
+            closing = false;
 
             Action<List<ItemSO>> callback = onClosed;
             onClosed = null;
             callback?.Invoke(leftover);
         }
 
+        private void RestoreMap()
+        {
+            if (InputManager.Instance != null)
+                InputManager.Instance.ChangeActionMap(mapBefore ?? INPUTACTION_MAP.Dungeon);
+            mapBefore = null;
+        }
+
         private void Refresh()
         {
-            if (session == null || view == null) return;
+            if (session == null || activeView == null) return;
 
-            view.Render(session);
+            activeView.Render(session);
             UpdateHints();
+        }
+
+        // Tells the view which row is active and refreshes the hints that depend on it.
+        private void ApplyFocus()
+        {
+            if (session == null || activeView == null) return;
+
+            activeView.SetFocus(focus, focus == AssignFocus.Characters ? hoveredSlot : -1);
+            UpdateHints();
+        }
+
+        // ── Targets ───────────────────────────────────────────────────────────
+
+        private int FirstTargetSlot()
+        {
+            for (int i = 0; i < session.SlotCount; i++)
+                if (session.GetTarget(i) != null) return i;
+
+            return -1;
+        }
+
+        private int CountTargets()
+        {
+            int count = 0;
+            for (int i = 0; i < session.SlotCount; i++)
+                if (session.GetTarget(i) != null) count++;
+
+            return count;
+        }
+
+        // Next occupied slot in that direction; stays put at the ends of the row.
+        private int StepTargetSlot(int from, int direction)
+        {
+            for (int i = from + direction; i >= 0 && i < session.SlotCount; i += direction)
+                if (session.GetTarget(i) != null) return i;
+
+            return from;
         }
 
         // ── Input hints ───────────────────────────────────────────────────────
 
         private void BuildHints()
         {
-            var map = InputManager.Instance.Rewards;
-            string[] slotNames = { "Assign left", "Assign center", "Assign right" };
-            InputAction[] slotActions = { map.AsigntoUnitLeft, map.AsigntoUnitMid, map.AsigntoUnitRight };
+            var map = InputManager.Instance.UI;
 
             hints.Clear();
 
-            selectHint = new InputHint { key = KeyOf(map.Navigate), label = "Select", action = map.Navigate };
-            hints.Add(selectHint);
+            navigateHint = new InputHint { key = KeyOf(map.Navigate), label = "Select item", action = map.Navigate, horizontal = true };
+            hints.Add(navigateHint);
 
-            for (int i = 0; i < assignHints.Length; i++)
-            {
-                assignHints[i] = new InputHint { key = KeyOf(slotActions[i]), label = slotNames[i], slot = i, action = slotActions[i] };
-                hints.Add(assignHints[i]);
-            }
+            confirmHint = new InputHint { key = KeyOf(map.Confirm), label = "Pick up", action = map.Confirm };
+            hints.Add(confirmHint);
 
             backHint = new InputHint { key = KeyOf(map.CancelBack), label = "Undo", action = map.CancelBack };
             hints.Add(backHint);
 
-            confirmHint = new InputHint { key = KeyOf(map.Confirm), label = "Hold to continue", action = map.Confirm };
-            hints.Add(confirmHint);
+            finishHint = new InputHint { key = KeyOf(map.SetItems), label = "Hold to finish", action = map.SetItems };
+            hints.Add(finishHint);
         }
 
         // Dims the pills whose action would do nothing right now.
         private void UpdateHints()
         {
-            selectHint.enabled = session.Unassigned.Count > 1;
+            if (session == null || activeView == null) return;
 
-            for (int i = 0; i < assignHints.Length; i++)
-                assignHints[i].enabled = session.Unassigned.Count > 0 && session.GetTarget(i) != null;
+            bool carrying = focus == AssignFocus.Characters;
+
+            navigateHint.label = carrying ? "Select character" : "Select item";
+            navigateHint.enabled = carrying ? CountTargets() > 1 : session.Unassigned.Count > 1;
+
+            confirmHint.label = carrying ? "Assign" : "Pick up";
+            confirmHint.enabled = carrying || session.Unassigned.Count > 0;
 
             bool canLeave = session.AllowLeave && !session.HasAssignments;
-            backHint.label = canLeave ? "Leave" : "Undo";
-            backHint.enabled = session.HasAssignments || session.AllowLeave;
+            backHint.label = carrying ? "Back" : canLeave ? "Leave" : "Undo";
+            backHint.enabled = carrying || session.HasAssignments || session.AllowLeave;
 
-            confirmHint.enabled = session.CanConfirm;
+            finishHint.enabled = session.CanConfirm;
 
-            view.SetHints(hints);
+            activeView.SetHints(hints);
         }
 
         // Binding text as the Input System shows it; only the first one when there are several (keyboard | pad).
@@ -289,7 +487,33 @@ namespace Core.UI
             return separator >= 0 ? text.Substring(0, separator) : text;
         }
 
-        private void Confirm()
+        // ── Actions ───────────────────────────────────────────────────────────
+
+        private void PickUpSelected()
+        {
+            if (session.Unassigned.Count == 0) return;
+
+            int slot = hoveredSlot >= 0 && session.GetTarget(hoveredSlot) != null ? hoveredSlot : FirstTargetSlot();
+            if (slot < 0) return; // nobody to give it to
+
+            hoveredSlot = slot;
+            focus = AssignFocus.Characters;
+            ApplyFocus();
+        }
+
+        private void AssignToHovered()
+        {
+            if (hoveredSlot < 0) return;
+
+            int before = session.Unassigned.Count;
+            session.Assign(hoveredSlot);
+            if (session.Unassigned.Count >= before) return; // the session refused it: stay on the characters
+
+            focus = AssignFocus.Items;
+            ApplyFocus();
+        }
+
+        private void TryFinish()
         {
             if (!isOpen) return;
 
@@ -302,10 +526,19 @@ namespace Core.UI
             Close(leftover);
         }
 
-        // Undo the last assignment; with nothing to undo and allowLeaveItems, leave without assigning.
+        // Characters row: drop the item. Items row: undo the last assignment, or leave when allowed.
         private void Cancel()
         {
-            if (!isOpen || session.Undo()) return;
+            if (!isOpen) return;
+
+            if (focus == AssignFocus.Characters)
+            {
+                focus = AssignFocus.Items;
+                ApplyFocus();
+                return;
+            }
+
+            if (session.Undo()) return;
 
             if (session.AllowLeave) Close(new List<ItemSO>(session.Offered));
         }
@@ -314,67 +547,70 @@ namespace Core.UI
 
         private void SubscribeInput()
         {
-            var input = InputManager.Instance.Rewards;
+            var input = InputManager.Instance.UI;
 
-            input.Navigate.performed += OnNavigate;
-            input.Navigate.canceled += OnNavigate; // resets the edge detection
+            input.Navigate.performed += OnNavigate; // PassThrough: also fires when the value returns to zero
 
-            input.Confirm.started += OnConfirmStarted;
-            input.Confirm.performed += OnConfirmPerformed;
-            input.Confirm.canceled += OnConfirmCanceled;
-
+            input.Confirm.performed += OnConfirm;
             input.CancelBack.performed += OnCancel;
 
-            input.AsigntoUnitLeft.performed += OnAssignLeft;
-            input.AsigntoUnitMid.performed += OnAssignMid;
-            input.AsigntoUnitRight.performed += OnAssignRight;
+            // SetItems: add a Hold interaction in the asset to get the progress bar; as a plain press it finishes at once.
+            input.SetItems.started += OnFinishStarted;
+            input.SetItems.performed += OnFinishPerformed;
+            input.SetItems.canceled += OnFinishCanceled;
         }
 
         private void UnsubscribeInput()
         {
             if (InputManager.Instance == null) return; // can be gone first when the app closes
 
-            var input = InputManager.Instance.Rewards;
+            var input = InputManager.Instance.UI;
 
             input.Navigate.performed -= OnNavigate;
-            input.Navigate.canceled -= OnNavigate;
 
-            input.Confirm.started -= OnConfirmStarted;
-            input.Confirm.performed -= OnConfirmPerformed;
-            input.Confirm.canceled -= OnConfirmCanceled;
-
+            input.Confirm.performed -= OnConfirm;
             input.CancelBack.performed -= OnCancel;
 
-            input.AsigntoUnitLeft.performed -= OnAssignLeft;
-            input.AsigntoUnitMid.performed -= OnAssignMid;
-            input.AsigntoUnitRight.performed -= OnAssignRight;
+            input.SetItems.started -= OnFinishStarted;
+            input.SetItems.performed -= OnFinishPerformed;
+            input.SetItems.canceled -= OnFinishCanceled;
         }
 
         private void OnNavigate(InputAction.CallbackContext context)
         {
             // Edge detection: a held stick/key fires performed repeatedly, only a fresh push counts.
-            float y = context.ReadValue<Vector2>().y;
-            int direction = y > stickThreshold ? -1 : y < -stickThreshold ? 1 : 0; // up = previous item
+            float x = context.ReadValue<Vector2>().x;
+            int direction = x > stickThreshold ? 1 : x < -stickThreshold ? -1 : 0; // right = next
 
             bool isNewStep = direction != 0 && direction != lastDirection;
             lastDirection = direction;
 
-            if (isNewStep && isOpen) session.MoveSelection(direction);
+            if (!isNewStep || !isOpen) return;
+
+            if (focus == AssignFocus.Items)
+            {
+                session.MoveSelection(direction);
+                return;
+            }
+
+            int slot = StepTargetSlot(hoveredSlot, direction);
+            if (slot == hoveredSlot) return;
+
+            hoveredSlot = slot;
+            ApplyFocus();
         }
 
-        private void OnAssignLeft(InputAction.CallbackContext context) => Assign(0);
-        private void OnAssignMid(InputAction.CallbackContext context) => Assign(1);
-        private void OnAssignRight(InputAction.CallbackContext context) => Assign(2);
-
-        private void Assign(int slot)
+        private void OnConfirm(InputAction.CallbackContext context)
         {
-            if (isOpen) session.Assign(slot);
+            if (!isOpen) return;
+
+            if (focus == AssignFocus.Items) PickUpSelected();
+            else AssignToHovered();
         }
 
         private void OnCancel(InputAction.CallbackContext context) => Cancel();
 
-        // Confirm is a Hold in the asset: started = pressed, performed = held long enough, canceled = released.
-        private void OnConfirmStarted(InputAction.CallbackContext context)
+        private void OnFinishStarted(InputAction.CallbackContext context)
         {
             if (!isOpen || !session.CanConfirm) return;
 
@@ -383,18 +619,18 @@ namespace Core.UI
             holding = true;
         }
 
-        private void OnConfirmPerformed(InputAction.CallbackContext context)
+        private void OnFinishPerformed(InputAction.CallbackContext context)
         {
             StopHold();
-            Confirm();
+            TryFinish();
         }
 
-        private void OnConfirmCanceled(InputAction.CallbackContext context) => StopHold();
+        private void OnFinishCanceled(InputAction.CallbackContext context) => StopHold();
 
         private void StopHold()
         {
             holding = false;
-            if (view != null) view.SetHoldProgress(0f);
+            if (activeView != null) activeView.SetHoldProgress(0f);
         }
 
         private static float GetHoldDuration(InputAction.CallbackContext context)

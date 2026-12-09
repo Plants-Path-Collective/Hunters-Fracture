@@ -31,6 +31,15 @@
                     "initialStateCheck": false
                 },
                 {
+                    "name": "Set Items",
+                    "type": "Button",
+                    "id": "8966574f-c3b5-49f9-9e96-19bec924fcd5",
+                    "expectedControlType": "",
+                    "processors": "",
+                    "interactions": "Hold(duration=4)",
+                    "initialStateCheck": false
+                },
+                {
                     "name": "Cancel / Back",
                     "type": "Button",
                     "id": "15cef263-9014-4fd5-94d9-4e4a6234a6ef",
@@ -289,6 +298,39 @@
                     "processors": "",
                     "groups": "",
                     "action": "Confirm",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "21183d3c-f8ca-4284-809e-44e74d3cb48a",
+                    "path": "<Gamepad>/rightTrigger",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": ";Gamepad",
+                    "action": "Set Items",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "e3bce964-ff75-4592-a634-9ec0667c7548",
+                    "path": "<Keyboard>/space",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": ";Keyboard&Mouse",
+                    "action": "Set Items",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "789fa8bf-4603-4a44-9d8c-9511e657a31d",
+                    "path": "<SwitchProControllerHID>/rightTrigger",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "Set Items",
                     "isComposite": false,
                     "isPartOfComposite": false
                 },

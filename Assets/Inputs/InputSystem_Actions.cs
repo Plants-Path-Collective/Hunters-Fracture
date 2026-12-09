@@ -119,6 +119,15 @@ namespace InputSystem
                     ""initialStateCheck"": false
                 },
                 {
+                    ""name"": ""Set Items"",
+                    ""type"": ""Button"",
+                    ""id"": ""8966574f-c3b5-49f9-9e96-19bec924fcd5"",
+                    ""expectedControlType"": """",
+                    ""processors"": """",
+                    ""interactions"": ""Hold(duration=4)"",
+                    ""initialStateCheck"": false
+                },
+                {
                     ""name"": ""Cancel / Back"",
                     ""type"": ""Button"",
                     ""id"": ""15cef263-9014-4fd5-94d9-4e4a6234a6ef"",
@@ -377,6 +386,39 @@ namespace InputSystem
                     ""processors"": """",
                     ""groups"": """",
                     ""action"": ""Confirm"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": false
+                },
+                {
+                    ""name"": """",
+                    ""id"": ""21183d3c-f8ca-4284-809e-44e74d3cb48a"",
+                    ""path"": ""<Gamepad>/rightTrigger"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": "";Gamepad"",
+                    ""action"": ""Set Items"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": false
+                },
+                {
+                    ""name"": """",
+                    ""id"": ""e3bce964-ff75-4592-a634-9ec0667c7548"",
+                    ""path"": ""<Keyboard>/space"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": "";Keyboard&Mouse"",
+                    ""action"": ""Set Items"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": false
+                },
+                {
+                    ""name"": """",
+                    ""id"": ""789fa8bf-4603-4a44-9d8c-9511e657a31d"",
+                    ""path"": ""<SwitchProControllerHID>/rightTrigger"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": """",
+                    ""action"": ""Set Items"",
                     ""isComposite"": false,
                     ""isPartOfComposite"": false
                 },
@@ -2492,6 +2534,7 @@ namespace InputSystem
             m_UI = asset.FindActionMap("UI", throwIfNotFound: true);
             m_UI_Navigate = m_UI.FindAction("Navigate", throwIfNotFound: true);
             m_UI_Confirm = m_UI.FindAction("Confirm", throwIfNotFound: true);
+            m_UI_SetItems = m_UI.FindAction("Set Items", throwIfNotFound: true);
             m_UI_CancelBack = m_UI.FindAction("Cancel / Back", throwIfNotFound: true);
             m_UI_ToggleBeeper = m_UI.FindAction("ToggleBeeper", throwIfNotFound: true);
             // Rewards
@@ -2711,6 +2754,7 @@ namespace InputSystem
         private List<IUIActions> m_UIActionsCallbackInterfaces = new List<IUIActions>();
         private readonly InputAction m_UI_Navigate;
         private readonly InputAction m_UI_Confirm;
+        private readonly InputAction m_UI_SetItems;
         private readonly InputAction m_UI_CancelBack;
         private readonly InputAction m_UI_ToggleBeeper;
         /// <summary>
@@ -2732,6 +2776,10 @@ namespace InputSystem
             /// Provides access to the underlying input action "UI/Confirm".
             /// </summary>
             public InputAction @Confirm => m_Wrapper.m_UI_Confirm;
+            /// <summary>
+            /// Provides access to the underlying input action "UI/SetItems".
+            /// </summary>
+            public InputAction @SetItems => m_Wrapper.m_UI_SetItems;
             /// <summary>
             /// Provides access to the underlying input action "UI/CancelBack".
             /// </summary>
@@ -2772,6 +2820,9 @@ namespace InputSystem
                 @Confirm.started += instance.OnConfirm;
                 @Confirm.performed += instance.OnConfirm;
                 @Confirm.canceled += instance.OnConfirm;
+                @SetItems.started += instance.OnSetItems;
+                @SetItems.performed += instance.OnSetItems;
+                @SetItems.canceled += instance.OnSetItems;
                 @CancelBack.started += instance.OnCancelBack;
                 @CancelBack.performed += instance.OnCancelBack;
                 @CancelBack.canceled += instance.OnCancelBack;
@@ -2795,6 +2846,9 @@ namespace InputSystem
                 @Confirm.started -= instance.OnConfirm;
                 @Confirm.performed -= instance.OnConfirm;
                 @Confirm.canceled -= instance.OnConfirm;
+                @SetItems.started -= instance.OnSetItems;
+                @SetItems.performed -= instance.OnSetItems;
+                @SetItems.canceled -= instance.OnSetItems;
                 @CancelBack.started -= instance.OnCancelBack;
                 @CancelBack.performed -= instance.OnCancelBack;
                 @CancelBack.canceled -= instance.OnCancelBack;
@@ -3727,6 +3781,13 @@ namespace InputSystem
             /// <seealso cref="UnityEngine.InputSystem.InputAction.performed" />
             /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
             void OnConfirm(InputAction.CallbackContext context);
+            /// <summary>
+            /// Method invoked when associated input action "Set Items" is either <see cref="UnityEngine.InputSystem.InputAction.started" />, <see cref="UnityEngine.InputSystem.InputAction.performed" /> or <see cref="UnityEngine.InputSystem.InputAction.canceled" />.
+            /// </summary>
+            /// <seealso cref="UnityEngine.InputSystem.InputAction.started" />
+            /// <seealso cref="UnityEngine.InputSystem.InputAction.performed" />
+            /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
+            void OnSetItems(InputAction.CallbackContext context);
             /// <summary>
             /// Method invoked when associated input action "Cancel / Back" is either <see cref="UnityEngine.InputSystem.InputAction.started" />, <see cref="UnityEngine.InputSystem.InputAction.performed" /> or <see cref="UnityEngine.InputSystem.InputAction.canceled" />.
             /// </summary>

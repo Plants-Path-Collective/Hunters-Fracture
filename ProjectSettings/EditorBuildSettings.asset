@@ -17,6 +17,9 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/Scenes/Prototype Scenes/CombatStage/CombatStage.unity
     guid: bb896772c28d18a25acb98e12c5f2494
+  - enabled: 1
+    path: Assets/Scenes/Prototype Scenes/ItemAssignationStage/ItemAssignationStage.unity
+    guid: 304c9e96017100492817bc7d276c7282
   m_configObjects:
     com.unity.addressableassets: {fileID: 11400000, guid: 043acf2e76bdf2243b008ec4e4869ad8, type: 2}
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}

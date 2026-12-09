@@ -52,6 +52,7 @@ namespace Core.CombatSystem.Units
         [Header("--- Presentation ---")]
         [Tooltip("Combat prefab: model, animations and the Unit component with its controllers. Instantiated by CombatController.")]
         public GameObject unitPrefab;
+        public GameObject stageModel;
 
         [Header("--- Stats ---")]
         public int maxHP;

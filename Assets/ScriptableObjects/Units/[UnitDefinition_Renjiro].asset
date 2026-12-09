@@ -12,6 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a738fec9070e64bbabe2943f312824a1, type: 3}
   m_Name: '[UnitDefinition_Renjiro]'
   m_EditorClassIdentifier: Assembly-CSharp::Core.CombatSystem.Units.UnitDefinitionSO
+  unitID: '[UnitDefinition_Renjiro]'
   unitName: Renjiro
   type: 1
   team: 0
@@ -26,7 +27,7 @@ MonoBehaviour:
       m_TableCollectionName: GUID:f1efd7d01c2126b6184eb77b71a9923f
     m_TableEntryReference:
       m_KeyId: 89656610816
-      m_Key:
+      m_Key: 
     m_FallbackState: 0
     m_WaitForCompletion: 0
     m_LocalVariables: []
@@ -35,7 +36,7 @@ MonoBehaviour:
       m_TableCollectionName: GUID:f1efd7d01c2126b6184eb77b71a9923f
     m_TableEntryReference:
       m_KeyId: 155502989312
-      m_Key:
+      m_Key: 
     m_FallbackState: 0
     m_WaitForCompletion: 0
     m_LocalVariables: []
@@ -44,7 +45,7 @@ MonoBehaviour:
       m_TableCollectionName: GUID:f1efd7d01c2126b6184eb77b71a9923f
     m_TableEntryReference:
       m_KeyId: 169394524160
-      m_Key:
+      m_Key: 
     m_FallbackState: 0
     m_WaitForCompletion: 0
     m_LocalVariables: []
@@ -85,6 +86,7 @@ MonoBehaviour:
       Data4: 1831586544
     Path: event:/SFX/Renjiro-Ulti
   unitPrefab: {fileID: 3340619970067816380, guid: 40c4b232cbfb62687ab51065c9f76091, type: 3}
+  stageModel: {fileID: 3257414922484976649, guid: d95ae78cca0a0ac0ca9c54016a228ba7, type: 3}
   maxHP: 100
   maxSP: 100
   speed: 50
@@ -95,3 +97,6 @@ MonoBehaviour:
   SPRegenMin: 5
   SPRegenMax: 10
   defendMultiplier: 1.5
+  references:
+    version: 2
+    RefIds: []

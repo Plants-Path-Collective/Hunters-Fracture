@@ -12,7 +12,8 @@ namespace Core.UI
     public sealed class AssignTarget
     {
         public string Name;
-        public Sprite Portrait;
+        public GameObject stageModel;
+        public Sprite portrait;
 
         /// <summary>Items the target holds right now (without the pending assignments).</summary>
         public Func<List<(ItemSO item, int quantity)>> GetStacks;
