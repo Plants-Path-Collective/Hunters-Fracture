@@ -10,6 +10,7 @@ using Core.CombatSystem.Backpack;
 using Core.CombatSystem.StatusSystem;
 using Core.UI;
 using InputSystem;
+using JetBrains.Annotations;
 
 namespace Core.CombatSystem
 {
@@ -61,6 +62,7 @@ namespace Core.CombatSystem
         /// <summary>Last highlighted ENEMY. The next ally turn starts on it if it is still alive, since
         /// Basic Attack (the most common action) can only hit enemies.</summary>
         private Unit lastEnemyTarget;
+        private Unit lastAllyTarget;
 
         private Unit CurrentTarget =>
             targetIndex >= 0 && targetIndex < targets.Count ? targets[targetIndex] : null;
@@ -79,7 +81,7 @@ namespace Core.CombatSystem
 
         private bool skillsOpen;
         private bool ultimateHoldFinished;
-        private bool backpackOpen;
+        [ReadOnly] public bool backpackOpen;
         private int skillIndex;
         private int lastMenuDirection;
 
@@ -198,6 +200,7 @@ namespace Core.CombatSystem
 
         private void OnCombatEnd(COMBAT_OUTCOME outcome)
         {
+            lastAllyTarget = null;
             lastEnemyTarget = null;
             Lock();
         }
@@ -294,6 +297,8 @@ namespace Core.CombatSystem
             backpackOpen = false;
             if (CombatUIManager.Instance != null)
                 CombatUIManager.Instance.CloseBackpackPanel();
+
+            OpenTargetSelection();
         }
 
         private void OnMenuNavigate(InputAction.CallbackContext context)
@@ -406,6 +411,8 @@ namespace Core.CombatSystem
                 return;
             }
 
+            OpenTargetSelection(UNIT_TEAM.Ally);
+
             backpackOpen = true;
             CombatUIManager.Instance.OpenBackpackPanel();
         }
@@ -465,29 +472,55 @@ namespace Core.CombatSystem
         /// still alive, otherwise the first enemy. Dead allies are left out until a DeadAlly target
         /// type exists (revive skills).
         /// </summary>
-        private void OpenTargetSelection()
+        private void OpenTargetSelection(UNIT_TEAM? team = null)
         {
             if (combat.CurrentActor == null) return;
 
             List<Unit> allies = AliveOf(UNIT_TEAM.Ally);
             List<Unit> enemies = AliveOf(UNIT_TEAM.Enemy);
 
-            // One flat ring around the arena as seen from the camera: the enemy row left → right, then
-            // the ally row right → left, wrapping back to the first enemy.
-            targets = AliveOf(UNIT_TEAM.Enemy).Concat(AliveOf(UNIT_TEAM.Ally)).ToList();
+            switch (team) {
+                case UNIT_TEAM.Ally:
+                    Debug.Log("Ally Team");
+                    targets = AliveOf(UNIT_TEAM.Ally);
+                    state = InputState.Ready;
 
-            state = InputState.Ready;
+                    if (targets.Count == 0)
+                    {
+                        OnTargetChanged?.Invoke(null);
+                        return;
+                    }
 
-            if (targets.Count == 0)
-            {
-                OnTargetChanged?.Invoke(null);
-                return;
-            }
+                    int remembered = lastAllyTarget != null ? targets.IndexOf(lastAllyTarget) : -1;
+                    int firstAlly = targets.FindIndex(u => u.Team == UNIT_TEAM.Ally);
 
-            int remembered = lastEnemyTarget != null ? targets.IndexOf(lastEnemyTarget) : -1;
-            int firstEnemy = targets.FindIndex(u => u.Team == UNIT_TEAM.Enemy);
+                    SetTarget(remembered >= 0 ? remembered : Mathf.Max(0, firstAlly));
+                    break;
 
-            SetTarget(remembered >= 0 ? remembered : Mathf.Max(0, firstEnemy));
+                case UNIT_TEAM.Enemy:
+                    Debug.Log("Enemy Team");
+                    targets = AliveOf(UNIT_TEAM.Enemy);
+                    break;
+
+                default:
+                    // One flat ring around the arena as seen from the camera: the enemy row left → right, then
+                    // the ally row right → left, wrapping back to the first enemy.
+                    targets = AliveOf(UNIT_TEAM.Enemy).Concat(AliveOf(UNIT_TEAM.Ally)).ToList();
+
+                    state = InputState.Ready;
+
+                    if (targets.Count == 0)
+                    {
+                        OnTargetChanged?.Invoke(null);
+                        return;
+                    }
+
+                    int rememberedEnemy = lastEnemyTarget != null ? targets.IndexOf(lastEnemyTarget) : -1;
+                    int firstEnemy = targets.FindIndex(u => u.Team == UNIT_TEAM.Enemy);
+
+                    SetTarget(rememberedEnemy >= 0 ? rememberedEnemy : Mathf.Max(0, firstEnemy));
+                    break;
+            } 
         }
 
         private List<Unit> AliveOf(UNIT_TEAM team) =>
@@ -502,14 +535,17 @@ namespace Core.CombatSystem
             targetIndex = index;
             Unit target = targets[index];
 
-            if (target.Team == UNIT_TEAM.Enemy)
+            if (target.Team == UNIT_TEAM.Ally) 
+                 lastAllyTarget = target;
+
+            else if (target.Team == UNIT_TEAM.Enemy)
                 lastEnemyTarget = target;
 
             OnTargetChanged?.Invoke(target);
         }
 
         private void OnTargetSelection(InputAction.CallbackContext context)
-        {
+        { 
             // Value action: a held stick fires performed repeatedly, so only a fresh push past the
             // threshold counts as one step (edge detection). canceled reads (0,0) and resets it.
             float x = context.ReadValue<Vector2>().x;

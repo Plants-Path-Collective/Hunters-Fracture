@@ -1,18 +1,27 @@
 using Core;
 using Core.CombatSystem;
 using Core.CombatSystem.Units;
+using System;
 using System.Collections.Generic;
 using Unity.Cinemachine;
+using UnityEditor.Localization.Plugins.XLIFF.V12;
 using UnityEngine;
+using UnityEngine.InputSystem;
 
 public class CameraManager : MonoBehaviour
 {
     [Header("Combat Camera Selection")]
     [SerializeField] private CombatController combat;
+    [SerializeField] private CombatInputHandler combatInput;
+
+    [Header("--- Allies Cameras ---")]
     [SerializeField] private CinemachineCamera leftTurnCamera;
     [SerializeField] private CinemachineCamera midTurnCamera;
     [SerializeField] private CinemachineCamera rightTurnCamera;
-    [SerializeField] private CinemachineCamera noAllyTurnCamera;
+    
+    [Header("--- Other Cameras ---")]
+    [SerializeField] private CinemachineCamera backpackCamera;
+    [SerializeField] private CinemachineCamera overviewTurnCamera;
 
     public static List<CinemachineCamera> cameras = new();
     public static CinemachineCamera ActiveCamera;
@@ -28,6 +37,10 @@ public class CameraManager : MonoBehaviour
         combat.OnTurnStart += HandleTurnStarted;
         combat.OnTurnSkipped += HandleTurnSkipped;
         combat.OnCombatEnd += HandleCombatEnded;
+
+        var input = InputManager.Instance.Combat;
+        //input.Backpack.performed += OnBackpack;
+
     }
 
     private void OnDisable()
@@ -43,9 +56,17 @@ public class CameraManager : MonoBehaviour
 
     private void HandleTurnSkipped(Unit actor) => SwitchForActor(actor);
 
-    private void HandleCombatEnded(COMBAT_OUTCOME outcome)
+    private void HandleCombatEnded(COMBAT_OUTCOME outcome) => SwitchCamera(overviewTurnCamera);
+    
+    private void OnBackpack(InputAction.CallbackContext context, Unit actor)
     {
-        SwitchCamera(noAllyTurnCamera);
+        if (combatInput.backpackOpen)
+        {
+            SwitchForActor(actor);
+            return;
+        }
+
+        SwitchCamera(backpackCamera);
     }
 
     private void SwitchForActor(Unit actor)
@@ -58,7 +79,7 @@ public class CameraManager : MonoBehaviour
 
         if (actor.Team != UNIT_TEAM.Ally)
         {
-            SwitchCamera(noAllyTurnCamera);
+            SwitchCamera(overviewTurnCamera);
             return;
         }
 
