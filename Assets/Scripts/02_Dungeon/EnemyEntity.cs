@@ -66,6 +66,8 @@ namespace Dungeon
 
         private void Update()
         {
+            if (Time.timeScale == 0f) return;
+
             switch (state)
             {
                 case ENEMY_STATE.Patrol:

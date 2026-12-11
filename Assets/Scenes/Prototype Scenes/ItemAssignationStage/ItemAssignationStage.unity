@@ -93,8 +93,8 @@ LightmapSettings:
     m_ExportTrainingData: 0
     m_TrainingDataDestination: TrainingData
     m_LightProbeSampleCountMultiplier: 4
-  m_LightingDataAsset: {fileID: 112000000, guid: 07f65f723e1cea812b0d7a9813613c35, type: 2}
-  m_LightingSettings: {fileID: 0}
+  m_LightingDataAsset: {fileID: 0}
+  m_LightingSettings: {fileID: 4890085278179872738, guid: 49c1661e4cdb4a1219cd9f7d468d0478, type: 2}
 --- !u!196 &4
 NavMeshSettings:
   serializedVersion: 2
@@ -685,6 +685,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: cded085d155cde949b60f67a11dbc3bd, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  version: 2
+  globalVolume: 0
   mode: 2
   size: {x: 20, y: 6, z: 20}
   overrideRendererFilters: 0
@@ -715,8 +717,6 @@ MonoBehaviour:
     e33: 1
   cachedHashCode: 288411912
   fillEmptySpaces: 0
-  version: 2
-  globalVolume: 0
 --- !u!4 &884071956
 Transform:
   m_ObjectHideFlags: 0
@@ -2084,7 +2084,7 @@ Light:
     serializedVersion: 2
     m_Bits: 4294967295
   m_RenderingLayerMask: 1
-  m_Lightmapping: 1
+  m_Lightmapping: 4
   m_LightShadowCasterMode: 2
   m_AreaSize: {x: 5, y: 5}
   m_BounceIntensity: 1
@@ -2308,7 +2308,7 @@ Light:
     serializedVersion: 2
     m_Bits: 4294967295
   m_RenderingLayerMask: 1
-  m_Lightmapping: 1
+  m_Lightmapping: 4
   m_LightShadowCasterMode: 2
   m_AreaSize: {x: 0.5, y: 0.5}
   m_BounceIntensity: 1
@@ -2376,7 +2376,7 @@ Transform:
   m_GameObject: {fileID: 1935158662385014115}
   serializedVersion: 2
   m_LocalRotation: {x: -0.0664127, y: 0.9099368, z: -0.1604464, w: -0.37664503}
-  m_LocalPosition: {x: 3.2695312, y: 1.5551016, z: 3.272461}
+  m_LocalPosition: {x: 3.2695312, y: 1.7, z: 3.272461}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -2714,7 +2714,7 @@ Light:
     serializedVersion: 2
     m_Bits: 4294967295
   m_RenderingLayerMask: 2
-  m_Lightmapping: 1
+  m_Lightmapping: 4
   m_LightShadowCasterMode: 2
   m_AreaSize: {x: 0.5, y: 0.5}
   m_BounceIntensity: 1
@@ -2767,7 +2767,7 @@ Transform:
   m_GameObject: {fileID: 8598119875628110629}
   serializedVersion: 2
   m_LocalRotation: {x: -0.06649188, y: 0.9097507, z: 0.16041367, w: 0.37709403}
-  m_LocalPosition: {x: -3.272461, y: 0.121361785, z: 3.2695312}
+  m_LocalPosition: {x: -3.272461, y: 0.78, z: 3.2695312}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []

@@ -11,6 +11,11 @@ namespace Player
     {
         Transform InteractionPoint { get; }
         void Interact();
+
+        // Defaults: NPCs and shops stay instant without changing their code.
+        float HoldDuration => 0f;
+        bool CanInteract => true;
+        void OnHoldProgress(float progress) { }
     }
 
     [RequireComponent(typeof(NavMeshAgent))]
@@ -40,8 +45,8 @@ namespace Player
         private readonly Dictionary<IPlayerInteractable, int> _nearbyInteractables = new();
         private InputAction _socialMoveAction;
         private InputAction _dungeonMoveAction;
-        private InputAction _socialInteractAction;
-        private InputAction _dungeonInteractAction;
+        private IPlayerInteractable _holding;
+        private float _holdTimer;
         private bool _inputUnavailableWarningLogged;
 
         private static readonly int AnimMoveSpeed = Animator.StringToHash("MoveSpeed");
@@ -80,13 +85,10 @@ namespace Player
         {
             if (_socialMoveAction != null) UnsubscribeFromMove(_socialMoveAction);
             if (_dungeonMoveAction != null) UnsubscribeFromMove(_dungeonMoveAction);
-            if (_socialInteractAction != null) UnsubscribeFromInteract(_socialInteractAction);
-            if (_dungeonInteractAction != null) UnsubscribeFromInteract(_dungeonInteractAction);
+            ResetHold();
 
             _socialMoveAction = null;
             _dungeonMoveAction = null;
-            _socialInteractAction = null;
-            _dungeonInteractAction = null;
 
             // Limpiar input al deshabilitarse para no heredar estado sucio
             _rawInput = Vector2.zero;
@@ -111,17 +113,9 @@ namespace Player
 
             _socialMoveAction = input.Social.Move;
             _dungeonMoveAction = input.Dungeon.Move;
-            _socialInteractAction = input.Social.Interact;
-            _dungeonInteractAction = input.Dungeon.Interact;
 
             SubscribeToMove(_socialMoveAction);
             SubscribeToMove(_dungeonMoveAction);
-            SubscribeToInteract(_socialInteractAction);
-            SubscribeToInteract(_dungeonInteractAction);
-            Debug.Log(
-                $"[{nameof(PlayerController)}] Subscribed to Social and Dungeon Interact. " +
-                $"Current map: {input.CurrentMap}; Social enabled: {_socialInteractAction.enabled}; " +
-                $"Dungeon enabled: {_dungeonInteractAction.enabled}.", this);
             _inputUnavailableWarningLogged = false;
             return true;
         }
@@ -138,25 +132,6 @@ namespace Player
             move.performed -= OnMovePerformed;
             move.canceled  -= OnMoveCanceled;
             move.started   -= OnMovePerformed;
-        }
-
-        private void SubscribeToInteract(InputAction interact)
-        {
-            interact.started += OnInteractStarted;
-            interact.performed += OnInteractPerformed;
-        }
-
-        private void UnsubscribeFromInteract(InputAction interact)
-        {
-            interact.started -= OnInteractStarted;
-            interact.performed -= OnInteractPerformed;
-        }
-
-        private void OnInteractStarted(InputAction.CallbackContext context)
-        {
-            Debug.Log(
-                $"[{nameof(PlayerController)}] Interact pressed: map={context.action.actionMap.name}, " +
-                $"control={context.control?.path ?? "unknown"}.", this);
         }
 
         private void OnTriggerEnter(Collider other)
@@ -201,24 +176,47 @@ namespace Player
             }
         }
 
-        private void OnInteractPerformed(InputAction.CallbackContext context)
-        {
-            Debug.Log(
-                $"[{nameof(PlayerController)}] Interact pressed: map={context.action.actionMap.name}, " +
-                $"control={context.control?.path ?? "unknown"}, " +
-                $"nearby interactables={_nearbyInteractables.Count}.", this);
+        // ── Interaction ───────────────────────────────────────────────────────
 
-            if (_nearbyInteractables.Count == 0)
+        private void UpdateInteraction()
+        {
+            InputManager input = InputManager.Instance;
+            InputAction action = input != null ? input.GetInteractAction(input.CurrentMap) : null;
+            if (action == null) { ResetHold(); return; }
+
+            if (action.WasPressedThisFrame())
             {
-                Debug.LogWarning($"[{nameof(PlayerController)}] Interact pressed with no nearby interactables.", this);
-                return;
+                ResetHold();
+                _holding = FindNearest();
             }
 
+            if (_holding == null) return;
+
+            // Released, or walked closer to something else.
+            if (!action.IsPressed() || FindNearest() != _holding) { ResetHold(); return; }
+
+            _holdTimer += Time.deltaTime;
+            float duration = _holding.HoldDuration;
+            float progress = duration <= 0f ? 1f : Mathf.Clamp01(_holdTimer / duration);
+            _holding.OnHoldProgress(progress);
+
+            if (progress < 1f) return;
+
+            IPlayerInteractable target = _holding;
+            ResetHold(); // fires once per press
+            target.Interact();
+        }
+
+        private IPlayerInteractable FindNearest()
+        {
             IPlayerInteractable nearest = null;
             float nearestDistance = float.MaxValue;
 
             foreach (IPlayerInteractable interactable in _nearbyInteractables.Keys)
             {
+                if (interactable is Object obj && obj == null) continue; // destroyed
+                if (!interactable.CanInteract) continue;
+
                 Transform point = interactable.InteractionPoint;
                 if (point == null) continue;
 
@@ -229,7 +227,16 @@ namespace Player
                 nearestDistance = distance;
             }
 
-            nearest?.Interact();
+            return nearest;
+        }
+
+        private void ResetHold()
+        {
+            if (_holding != null && !(_holding is Object obj && obj == null))
+                _holding.OnHoldProgress(0f);
+
+            _holding = null;
+            _holdTimer = 0f;
         }
 
         private void Update()
@@ -237,6 +244,7 @@ namespace Player
             if (_socialMoveAction == null)
                 TrySubscribeToInput();
 
+            UpdateInteraction();
             MoveAndRotate(GetCameraRelativeDirection(_rawInput));
             DriveAnimator();
         }

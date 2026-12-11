@@ -1,4 +1,5 @@
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
@@ -35,6 +36,13 @@ namespace Core.CombatSystem
         [SerializeField] private bool invertTargetDirection;
         [Tooltip("How far the stick must be pushed before it counts as one step left/right.")]
         [SerializeField, Range(0.1f, 0.9f)] private float stickThreshold = 0.5f;
+
+        [Header("── Backpack ───────────────────────────")]
+        [Tooltip("Pause after using an item, so the camera can return to the actor before the turn ends.")]
+        [SerializeField, Min(0f)] private float itemTurnEndDelay = 0.8f;
+
+        /// <summary>Fired when the backpack opens (true) or closes (false), with the current actor.</summary>
+        public event Action<bool, Unit> OnBackpackToggled;
 
         /// <summary>Fired when the highlighted target changes. Null = highlight closed.</summary>
         public event Action<Unit> OnTargetChanged;
@@ -298,6 +306,7 @@ namespace Core.CombatSystem
             if (CombatUIManager.Instance != null)
                 CombatUIManager.Instance.CloseBackpackPanel();
 
+            OnBackpackToggled?.Invoke(false, combat.CurrentActor);
             OpenTargetSelection();
         }
 
@@ -415,6 +424,7 @@ namespace Core.CombatSystem
 
             backpackOpen = true;
             CombatUIManager.Instance.OpenBackpackPanel();
+            OnBackpackToggled?.Invoke(true, combat.CurrentActor);
         }
 
         public bool ConsumeSelectedItem(ConsumableSO consumable)
@@ -440,13 +450,17 @@ namespace Core.CombatSystem
 
             UIManager.Instance?.ShowCombatLog($"{target.Name} used {consumable.consumableName}.");
             resolver.PlayBackpackSfx(actor);
-            backpackOpen = false;
-            if (CombatUIManager.Instance != null)
-                CombatUIManager.Instance.CloseBackpackPanel();
-
-            Lock();
-            combat.EndTurn();
+            Lock(); // closes the backpack, which sends the camera back to the actor
+            StartCoroutine(EndTurnAfterItem(actor));
             return true;
+        }
+
+        private IEnumerator EndTurnAfterItem(Unit actor)
+        {
+            yield return new WaitForSeconds(itemTurnEndDelay);
+
+            if (combat.IsCombatActive && combat.CurrentActor == actor)
+                combat.EndTurn();
         }
 
         private void OnCastUltimate(InputAction.CallbackContext context)
@@ -481,7 +495,6 @@ namespace Core.CombatSystem
 
             switch (team) {
                 case UNIT_TEAM.Ally:
-                    Debug.Log("Ally Team");
                     targets = AliveOf(UNIT_TEAM.Ally);
                     state = InputState.Ready;
 
@@ -498,7 +511,6 @@ namespace Core.CombatSystem
                     break;
 
                 case UNIT_TEAM.Enemy:
-                    Debug.Log("Enemy Team");
                     targets = AliveOf(UNIT_TEAM.Enemy);
                     break;
 
@@ -556,7 +568,7 @@ namespace Core.CombatSystem
 
             if (!isNewStep || state != InputState.Ready || targets.Count < 2) return;
 
-            if (invertTargetDirection) direction = -direction;
+            if (invertTargetDirection && !backpackOpen) direction = -direction;
 
             // Wraps around: the row is a ring.
             SetTarget((targetIndex + direction + targets.Count) % targets.Count);

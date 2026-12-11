@@ -2,14 +2,14 @@ using System;
 using System.Collections.Generic;
 using DG.Tweening;
 using UnityEngine;
-using UnityEngine.InputSystem;
 using UnityEngine.UI;
 using Core;
 using Core.UI;
 using Core.TutorialSystem;
 using Core.CombatSystem.ItemSystem;
+using Player;
 
-namespace Dungeon
+namespace World
 {
     /// <summary>
     /// Allows the player to interact when near (trigger).
@@ -17,25 +17,33 @@ namespace Dungeon
     /// unlocks an item, this cant be obtained in chest 
     /// until floor changes.
     /// </summary>
-    public class Chest : MonoBehaviour
+    public class Chest : MonoBehaviour, IPlayerInteractable
     {
         [SerializeField] private ItemCatalog itemCatalog;
         [Header("--- Configuration ---")]
-        [SerializeField] private int rewardsQuantity = 1;
+        [Range(1, 10)] [SerializeField] private int rewardsQuantity;
         [ReadOnly] public List<ItemSO> rewards = new List<ItemSO>(0) ;
 
         [Header("Placeholders, replace with 3D Models later")]
         [SerializeField] private Transform lidPivot;
 
         [Header("Hold Prompt")]
+        [SerializeField, Min(0f)] private float holdDuration = 0.8f;
         [SerializeField] private GameObject promptRoot;
         [SerializeField] private Image promptFill;
 
         private bool claimed;
-        private InputAction interactAction;
-        
-        // ── Internal State ──────────────────────────────────────────────────
-        private bool playerCanInteract = false;
+
+        // ── IPlayerInteractable ─────────────────────────────────────────────
+        public Transform InteractionPoint => transform;
+        public float HoldDuration => holdDuration;
+        public bool CanInteract => !claimed;
+        public void Interact() => OpenChest();
+
+        public void OnHoldProgress(float progress)
+        {
+            if (promptFill != null) promptFill.fillAmount = progress;
+        }
 
         private void Awake()
         {
@@ -94,45 +102,33 @@ namespace Dungeon
             canBeReward.Clear();
         }
 
-        private void Update()
-        {
-            if (!playerCanInteract || claimed) return;
-
-            // InputManager may not exist yet when this wakes up, so resolve it lazily.
-            if (interactAction == null)
-            {
-                if (InputManager.Instance == null) return;
-                interactAction = InputManager.Instance.Actions.Dungeon.Interact;
-            }
-
-            // Drive the radial fill while the hold is in progress.
-            if (promptFill != null)
-            {
-                promptFill.fillAmount = interactAction.inProgress
-                    ? interactAction.GetTimeoutCompletionPercentage()
-                    : 0f;
-            }
-
-            // Performed fires when the Hold completes (WasPressedThisFrame would fire on press).
-            if (interactAction.WasPerformedThisFrame())
-                OpenChest();
-        }
-
         private void OpenChest()
         {
-            if (claimed == true) return;
-
-            Debug.Log("[Chest] Opening chest.");
-            Vector3 targetRot = new Vector3(135, 0, 0);
-            lidPivot.transform.DORotate(targetRot, 0.75f);
-
+            if (claimed) return;
             claimed = true;
             SetPromptVisible(false);
 
-            ItemAssignationController.TryOpen(rewards);
-            TutorialSignals.Raise("chest_opened");
+            // Stop the player and the world while the lid opens
+            InputManager input = InputManager.Instance;
+            INPUTACTION_MAP previousMap = input.CurrentMap;
+            input.ChangeActionMap(INPUTACTION_MAP.Empty);
+            GameManager.Instance.RequestFreeze(this);
 
-            Debug.Log("[Chest] Giving reward.");
+            lidPivot.DOLocalRotate(new Vector3(135f, 0f, 0f), 0.75f)
+                .SetUpdate(true) // keeps playing while time is frozen
+                .SetLink(gameObject)
+                .OnComplete(() =>
+                {
+                    input.ChangeActionMap(previousMap);
+
+                    // Keep the chest's freeze until the panel closes
+                    bool opened = ItemAssignationController.TryOpen(rewards,
+                        _ => GameManager.Instance.ReleaseFreeze(this));
+
+                    if (!opened) GameManager.Instance.ReleaseFreeze(this);
+
+                    TutorialSignals.Raise("chest_opened");
+                });
         }
 
         private void SetPromptVisible(bool visible)
@@ -150,7 +146,6 @@ namespace Dungeon
         {
             if (!other.CompareTag("Player")) return;
 
-            playerCanInteract = true;
             SetPromptVisible(!claimed);
         }
 
@@ -158,7 +153,6 @@ namespace Dungeon
         {
             if (!other.CompareTag("Player")) return;
 
-            playerCanInteract = false;
             SetPromptVisible(false);
         }
     }

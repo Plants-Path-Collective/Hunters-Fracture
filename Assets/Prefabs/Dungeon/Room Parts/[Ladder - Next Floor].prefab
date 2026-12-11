@@ -285,6 +285,8 @@ MonoBehaviour:
   targetSpawnId: 
   playerTag: Player
   interactMap: 4
+  holdDuration: 0.8
+  promptFill: {fileID: 2640184610999939329}
   phaseGate: {fileID: 0}
   onPlayerInRangeChanged:
     m_PersistentCalls:

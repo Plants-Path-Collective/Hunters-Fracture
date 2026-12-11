@@ -4,9 +4,7 @@ using Core.CombatSystem.Units;
 using System;
 using System.Collections.Generic;
 using Unity.Cinemachine;
-using UnityEditor.Localization.Plugins.XLIFF.V12;
 using UnityEngine;
-using UnityEngine.InputSystem;
 
 public class CameraManager : MonoBehaviour
 {
@@ -28,23 +26,23 @@ public class CameraManager : MonoBehaviour
 
     private void OnEnable()
     {
-        if (combat == null)
+        if (combat == null || combatInput == null)
         {
-            Debug.LogError($"[{nameof(CameraManager)}] Assign a CombatController.");
+            Debug.LogError($"[{nameof(CameraManager)}] Assign a CombatController and a CombatInputHandler.");
             return;
         }
 
         combat.OnTurnStart += HandleTurnStarted;
         combat.OnTurnSkipped += HandleTurnSkipped;
         combat.OnCombatEnd += HandleCombatEnded;
-
-        var input = InputManager.Instance.Combat;
-        //input.Backpack.performed += OnBackpack;
-
+        combatInput.OnBackpackToggled += HandleBackpackToggled;
     }
 
     private void OnDisable()
     {
+        if (combatInput != null)
+            combatInput.OnBackpackToggled -= HandleBackpackToggled;
+
         if (combat == null) return;
 
         combat.OnTurnStart -= HandleTurnStarted;
@@ -58,15 +56,10 @@ public class CameraManager : MonoBehaviour
 
     private void HandleCombatEnded(COMBAT_OUTCOME outcome) => SwitchCamera(overviewTurnCamera);
     
-    private void OnBackpack(InputAction.CallbackContext context, Unit actor)
+    private void HandleBackpackToggled(bool isOpen, Unit actor)
     {
-        if (combatInput.backpackOpen)
-        {
-            SwitchForActor(actor);
-            return;
-        }
-
-        SwitchCamera(backpackCamera);
+        if (isOpen) SwitchCamera(backpackCamera);
+        else SwitchForActor(actor);
     }
 
     private void SwitchForActor(Unit actor)

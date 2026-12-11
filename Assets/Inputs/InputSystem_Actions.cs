@@ -857,7 +857,7 @@ namespace InputSystem
                     ""id"": ""852140f2-7766-474d-8707-702459ba45f3"",
                     ""expectedControlType"": """",
                     ""processors"": """",
-                    ""interactions"": ""Hold(duration=0.01)"",
+                    ""interactions"": """",
                     ""initialStateCheck"": false
                 },
                 {
@@ -1185,7 +1185,7 @@ namespace InputSystem
                     ""id"": ""0934d45c-c078-41f5-bfe8-dd1758a38785"",
                     ""expectedControlType"": """",
                     ""processors"": """",
-                    ""interactions"": ""Hold(duration=1)"",
+                    ""interactions"": """",
                     ""initialStateCheck"": false
                 },
                 {

@@ -2,10 +2,10 @@ using UnityEngine;
 using UnityEngine.Events;
 using UnityEngine.Localization;
 using UnityEngine.SceneManagement;
+using UnityEngine.UI;
 using Core;
 using Core.Clock;
 using Player;
-using UnityEngine.InputSystem;
 
 namespace World
 {
@@ -33,6 +33,11 @@ namespace World
         /// <summary>Action map whose Interact action opens this door.</summary>
         public INPUTACTION_MAP InteractMap => interactMap;
 
+        [Header("Hold")]
+        [SerializeField, Min(0f)] private float holdDuration = 0.8f;
+        [Tooltip("Optional. Filled image that shows the hold progress.")]
+        [SerializeField] private Image promptFill;
+
         [Header("Rules")]
         [Tooltip("Optional. If assigned and closed, the door refuses to open. Leave empty for an always-open door.")]
         [SerializeField] private PhaseGate phaseGate;
@@ -47,6 +52,13 @@ namespace World
         private bool playerInRange;
         private bool entering;
         public Transform InteractionPoint => transform;
+        public float HoldDuration => holdDuration;
+        public bool CanInteract => !entering;
+
+        public void OnHoldProgress(float progress)
+        {
+            if (promptFill != null) promptFill.fillAmount = progress;
+        }
 
         private void Reset()
         {

@@ -355,8 +355,21 @@ namespace Core.Shop
         private void SetConfirmChoice(bool yes)
         {
             confirmYes = yes;
+            Highlight(yesButton, yes);
+            Highlight(noButton, !yes);
         }
 
+        private void Highlight(Button button, bool selected)
+        {
+            if (button == null || button.targetGraphic == null) return;
+
+            ColorBlock colors = button.colors;
+            Color tint = selected ? colors.selectedColor : colors.normalColor;
+
+            button.targetGraphic.CrossFadeColor(
+                tint * colors.colorMultiplier, colors.fadeDuration, true, true);
+        }
+        
         private void HideConfirm()
         {
             confirmPanel.SetActive(false);

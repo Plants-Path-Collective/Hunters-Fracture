@@ -27,8 +27,6 @@ namespace Core.Shop
         [SerializeField] private Transform itemsAnchor;
         [Tooltip("Consumables are laid out in a grid centered on this transform (its local X/Y axes).")]
         [SerializeField] private Transform consumablesAnchor;
-        [Tooltip("Hand / arrow object that points at the selected article.")]
-        [SerializeField] private Transform cursor;
 
         [Header("Layout")]
         [Tooltip("Preferred horizontal distance between two items.")]
@@ -57,15 +55,10 @@ namespace Core.Shop
         [Tooltip("Slots are never packed closer than this. If a row doesn't fit, it wraps to another row instead. Set it a bit above your sprite width.")]
         [SerializeField, Min(0.1f)] private float minSpacing = 0.8f;
 
-        [Header("Cursor")]
-        [SerializeField] private Vector3 cursorOffset = new(0f, 0.9f, 0f);
-        [SerializeField, Min(0.01f)] private float cursorSmoothTime = 0.07f;
-
         private readonly List<ShopDisplaySlot> allSlots = new();    // pooled instances
         private readonly List<ShopDisplaySlot> activeSlots = new(); // in use right now
 
         private ShopDisplaySlot target;
-        private Vector3 cursorVelocity;
 
         public IReadOnlyList<ShopDisplaySlot> Slots => activeSlots;
 
@@ -96,8 +89,6 @@ namespace Core.Shop
         public void Show(bool visible)
         {
             if (shopCamera != null) shopCamera.Priority = visible ? openPriority : closedPriority;
-            if (cursor != null) cursor.gameObject.SetActive(visible);
-            if (visible) SnapCursor();
         }
 
         // ── Building ──────────────────────────────────────────────────────────
@@ -219,7 +210,7 @@ namespace Core.Shop
             }
         }
 
-        // ── Cursor / selection ────────────────────────────────────────────────
+        // ── Selection ─────────────────────────────────────────────────────────
 
         public void Select(ShopDisplaySlot slot)
         {
@@ -262,31 +253,6 @@ namespace Core.Shop
             }
 
             return best != null ? best : from; // nothing there: stay put
-        }
-
-        private void SnapCursor()
-        {
-            if (cursor == null || target == null) return;
-            cursor.position = target.transform.position + cursorOffset;
-            cursorVelocity = Vector3.zero;
-        }
-
-        private void LateUpdate()
-        {
-            if (cursor == null || !cursor.gameObject.activeSelf) return;
-
-            if (target != null)
-            {
-                cursor.position = Vector3.SmoothDamp(
-                    cursor.position,
-                    target.transform.position + cursorOffset,
-                    ref cursorVelocity,
-                    cursorSmoothTime,
-                    Mathf.Infinity,
-                    Time.unscaledDeltaTime);
-            }
-
-            if (shopCamera != null) cursor.rotation = shopCamera.transform.rotation;
         }
     }
 }

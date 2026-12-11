@@ -1004,7 +1004,6 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
-  - {fileID: 6364458532484400699}
   - {fileID: 5941216450036476172}
   m_Father: {fileID: 7590113333052768165}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
@@ -2191,148 +2190,6 @@ Transform:
   m_Children: []
   m_Father: {fileID: 7590113333052768165}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1 &7033025542270902227
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 6364458532484400699}
-  - component: {fileID: 1431362562435861957}
-  m_Layer: 0
-  m_Name: Light Probe Group
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &6364458532484400699
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 7033025542270902227}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 1469139006028744929}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!220 &1431362562435861957
-LightProbeGroup:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 7033025542270902227}
-  m_Enabled: 1
-  m_SourcePositions:
-  - {x: 6, y: 3, z: -6}
-  - {x: 6, y: 3, z: 6}
-  - {x: 3, y: 3, z: -6}
-  - {x: 0, y: 3, z: -6}
-  - {x: -3, y: 3, z: -6}
-  - {x: -6, y: 3, z: -6}
-  - {x: 6, y: 3, z: 3}
-  - {x: -6, y: 3, z: 6}
-  - {x: -6, y: 3, z: 3}
-  - {x: -3, y: 3, z: 6}
-  - {x: -3, y: 3, z: 3}
-  - {x: 0, y: 3, z: 6}
-  - {x: 0, y: 3, z: 3}
-  - {x: 3, y: 3, z: 6}
-  - {x: 3, y: 3, z: 3}
-  - {x: 6, y: 3, z: 0}
-  - {x: 3, y: 3, z: 0}
-  - {x: 0, y: 3, z: 0}
-  - {x: -3, y: 3, z: 0}
-  - {x: -6, y: 3, z: 0}
-  - {x: 6, y: 3, z: -3}
-  - {x: 3, y: 3, z: -3}
-  - {x: 0, y: 3, z: -3}
-  - {x: -3, y: 3, z: -3}
-  - {x: -6, y: 3, z: -3}
-  - {x: 6, y: 0, z: -6}
-  - {x: 6, y: 0, z: 6}
-  - {x: 3, y: 0, z: -6}
-  - {x: 0, y: 0, z: -6}
-  - {x: -3, y: 0, z: -6}
-  - {x: -6, y: 0, z: -6}
-  - {x: 6, y: 0, z: 3}
-  - {x: -6, y: 0, z: 6}
-  - {x: -6, y: 0, z: 3}
-  - {x: -3, y: 0, z: 6}
-  - {x: -3, y: 0, z: 3}
-  - {x: 0, y: 0, z: 6}
-  - {x: 0, y: 0, z: 3}
-  - {x: 3, y: 0, z: 6}
-  - {x: 3, y: 0, z: 3}
-  - {x: 6, y: 0, z: 0}
-  - {x: 3, y: 0, z: 0}
-  - {x: 0, y: 0, z: 0}
-  - {x: -3, y: 0, z: 0}
-  - {x: -6, y: 0, z: 0}
-  - {x: 6, y: 0, z: -3}
-  - {x: 3, y: 0, z: -3}
-  - {x: 0, y: 0, z: -3}
-  - {x: -3, y: 0, z: -3}
-  - {x: -6, y: 0, z: -3}
-  - {x: 6, y: 1, z: -6}
-  - {x: 6, y: 1, z: 6}
-  - {x: 3, y: 1, z: -6}
-  - {x: 0, y: 1, z: -6}
-  - {x: -3, y: 1, z: -6}
-  - {x: -6, y: 1, z: -6}
-  - {x: 6, y: 1, z: 3}
-  - {x: -6, y: 1, z: 6}
-  - {x: -6, y: 1, z: 3}
-  - {x: -3, y: 1, z: 6}
-  - {x: -3, y: 1, z: 3}
-  - {x: 0, y: 1, z: 6}
-  - {x: 0, y: 1, z: 3}
-  - {x: 3, y: 1, z: 6}
-  - {x: 3, y: 1, z: 3}
-  - {x: 6, y: 1, z: 0}
-  - {x: 3, y: 1, z: 0}
-  - {x: 0, y: 1, z: 0}
-  - {x: -3, y: 1, z: 0}
-  - {x: -6, y: 1, z: 0}
-  - {x: 6, y: 1, z: -3}
-  - {x: 3, y: 1, z: -3}
-  - {x: 0, y: 1, z: -3}
-  - {x: -3, y: 1, z: -3}
-  - {x: -6, y: 1, z: -3}
-  - {x: 6, y: 2, z: -6}
-  - {x: 6, y: 2, z: 6}
-  - {x: 3, y: 2, z: -6}
-  - {x: 0, y: 2, z: -6}
-  - {x: -3, y: 2, z: -6}
-  - {x: -6, y: 2, z: -6}
-  - {x: 6, y: 2, z: 3}
-  - {x: -6, y: 2, z: 6}
-  - {x: -6, y: 2, z: 3}
-  - {x: -3, y: 2, z: 6}
-  - {x: -3, y: 2, z: 3}
-  - {x: 0, y: 2, z: 6}
-  - {x: 0, y: 2, z: 3}
-  - {x: 3, y: 2, z: 6}
-  - {x: 3, y: 2, z: 3}
-  - {x: 6, y: 2, z: 0}
-  - {x: 3, y: 2, z: 0}
-  - {x: 0, y: 2, z: 0}
-  - {x: -3, y: 2, z: 0}
-  - {x: -6, y: 2, z: 0}
-  - {x: 6, y: 2, z: -3}
-  - {x: 3, y: 2, z: -3}
-  - {x: 0, y: 2, z: -3}
-  - {x: -3, y: 2, z: -3}
-  - {x: -6, y: 2, z: -3}
-  m_Dering: 1
 --- !u!1 &7545061934430995171
 GameObject:
   m_ObjectHideFlags: 0
@@ -3122,15 +2979,15 @@ Light:
   m_Type: 0
   m_Color: {r: 0.49803922, g: 0.6436789, b: 0.9137255, a: 1}
   m_Intensity: 55
-  m_Range: 24.29911
+  m_Range: 17
   m_SpotAngle: 154.67245
   m_InnerSpotAngle: 70.83823
   m_CookieSize2D: {x: 0.5, y: 0.5}
   m_Shadows:
-    m_Type: 0
-    m_Resolution: -1
+    m_Type: 2
+    m_Resolution: 2048
     m_CustomResolution: -1
-    m_Strength: 1
+    m_Strength: 0.65
     m_Bias: 0.05
     m_NormalBias: 0.4
     m_NearPlane: 0.2
@@ -3160,10 +3017,10 @@ Light:
     serializedVersion: 2
     m_Bits: 4294967295
   m_RenderingLayerMask: 1
-  m_Lightmapping: 2
+  m_Lightmapping: 4
   m_LightShadowCasterMode: 0
   m_AreaSize: {x: 1, y: 1}
-  m_BounceIntensity: 1
+  m_BounceIntensity: 2
   m_ColorTemperature: 6570
   m_UseColorTemperature: 0
   m_BoundingSphereOverride: {x: 0, y: 0, z: 0, w: 0}
