@@ -5,6 +5,7 @@ using UnityEngine;
 using Core.Clock;
 using Core.UI;
 using Core.CombatSystem.Backpack;
+using PlantsPathCo.DialogueSystem;
 
 namespace Core.QuestsSystem
 {
@@ -15,6 +16,7 @@ namespace Core.QuestsSystem
         public QUEST_STATE state;
         public int step;
         public int counted;
+        public List<int> doneNpcs = new(); // NPCs already counted in the current step
     }
 
     [Serializable]
@@ -189,8 +191,6 @@ namespace Core.QuestsSystem
 
             progress[quest].state = QUEST_STATE.Completed;
 
-            progress[quest].state = QUEST_STATE.Completed;
-
             foreach (QuestReward reward in quest.rewards) GrantReward(quest, reward);
 
             Save();
@@ -214,7 +214,7 @@ namespace Core.QuestsSystem
                 break;
 
                 case QUEST_REWARD.Item:
-                    // ItemAssignationPanel.Instance
+                    ItemAssignationController.TryOpen(new[] { reward.itemReward });
                 break;
 
                 case QUEST_REWARD.Consumable:
@@ -296,6 +296,7 @@ namespace Core.QuestsSystem
                 Detach(quest);
                 p.step++;
                 p.counted = 0;
+                p.doneNpcs.Clear();
                 changed = true;
                 ListenToStep(quest, p);
             }
@@ -335,6 +336,62 @@ namespace Core.QuestsSystem
         private void Detach(QuestSO quest)
         {
             if (detachers.Remove(quest, out Action detach)) detach?.Invoke();
+        }
+
+        #endregion
+
+        #region Interactions
+
+        /// <summary>Quest conversation for this NPC, if the current step of an active quest targets it.</summary>
+        /// <param name="pending">True if finishing a conversation with this NPC should count.</param>
+        public void GetInteraction(int npcID, out ConversationSO conversation, out bool pending)
+        {
+            conversation = null;
+            pending = false;
+
+            foreach (QuestSO quest in new List<QuestSO>(progress.Keys))
+            {
+                RefreshExpiration(quest);
+                if (!TryGetEntry(quest, npcID, out InteractConditionSO.Entry entry)) continue;
+
+                if (!progress[quest].doneNpcs.Contains(npcID))
+                {
+                    conversation = entry.pendingConversation;
+                    pending = true;
+                    return;
+                }
+
+                conversation = entry.doneConversation;
+            }
+        }
+
+        /// <summary>Call when a conversation with an NPC has finished.</summary>
+        public void CompleteInteraction(int npcID)
+        {
+            foreach (QuestSO quest in new List<QuestSO>(progress.Keys))
+            {
+                RefreshExpiration(quest);
+                if (!TryGetEntry(quest, npcID, out _)) continue;
+
+                QuestProgress p = progress[quest];
+                if (p.doneNpcs.Contains(npcID)) continue;
+
+                p.doneNpcs.Add(npcID);
+                OnStepEvent(quest, 1);
+                if (dirty) Save();
+            }
+        }
+
+        private bool TryGetEntry(QuestSO quest, int npcID, out InteractConditionSO.Entry entry)
+        {
+            entry = null;
+            if (!progress.TryGetValue(quest, out QuestProgress p)) return false;
+            if (p.state != QUEST_STATE.Active || p.step >= quest.steps.Count) return false;
+
+            if (quest.steps[p.step].condition is InteractConditionSO condition)
+                entry = condition.Find(npcID);
+
+            return entry != null;
         }
 
         #endregion

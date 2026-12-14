@@ -4,7 +4,7 @@ using PlantsPathCo.DialogueSystem;
 namespace Core.QuestsSystem
 {
     /// <summary>Dialogue action: accepts a quest. Refusing is simply an answer WITHOUT this action.</summary>
-    [CreateAssetMenu(menuName = "Quests/Dialogue Actions/Accept Quest", fileName = "AcceptQuest_")]
+    [CreateAssetMenu(menuName = "Dialogue System/Dialogue Actions/Accept Quest", fileName = "AcceptQuest_")]
     public class AcceptQuestActionSO : DialogueActionSO
     {
         [SerializeField] private QuestSO quest;

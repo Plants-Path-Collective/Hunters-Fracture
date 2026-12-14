@@ -4,7 +4,7 @@ using PlantsPathCo.DialogueSystem;
 namespace Core.QuestsSystem
 {
     /// <summary>Dialogue action: turns in a quest (charges money if the condition says so).</summary>
-    [CreateAssetMenu(menuName = "Quests/Dialogue Actions/Turn In Quest", fileName = "TurnInQuest_")]
+    [CreateAssetMenu(menuName = "Dialogue System/Dialogue Actions/Turn In Quest", fileName = "TurnInQuest_")]
     public class TurnInQuestActionSO : DialogueActionSO
     {
         [SerializeField] private QuestSO quest;

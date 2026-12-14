@@ -2,6 +2,7 @@ using UnityEngine;
 using PlantsPathCo.DialogueSystem;
 using Player;
 using Core.Shop;
+using Core.QuestsSystem;
 
 [RequireComponent(typeof(Collider))]
 public class ConversationTrigger : MonoBehaviour, IPlayerInteractable
@@ -30,6 +31,7 @@ public class ConversationTrigger : MonoBehaviour, IPlayerInteractable
     // Optional provider (e.g. NpcQuestGiver) that can replace the regular conversation.
     private IConversationOverride conversationOverride;
     private bool playingOverride;
+    private bool countsForQuest;
 
     public Transform InteractionPoint => transform;
     private ShopStage shopStage;
@@ -66,16 +68,22 @@ public class ConversationTrigger : MonoBehaviour, IPlayerInteractable
             return;
         }
 
-        ConversationSO conversation;
-        bool isOverride = false;
+        ConversationSO conversation = null;
+        bool pending = false;
+
+        // A quest step that targets this NPC has the highest priority.
+        if (QuestManager.Instance != null)
+            QuestManager.Instance.GetInteraction(npcID, out conversation, out pending);
+
+        bool isOverride = conversation != null;
 
         // An override (quests) has priority over the NPC's regular conversations.
-        if (conversationOverride != null && conversationOverride.TryGetConversation(out ConversationSO overridden))
+        if (!isOverride && conversationOverride != null && conversationOverride.TryGetConversation(out ConversationSO overridden))
         {
             conversation = overridden;
             isOverride = true;
         }
-        else
+        else if (!isOverride)
         {
             if (conversations == null || conversations.Length == 0)
                 return;
@@ -98,11 +106,18 @@ public class ConversationTrigger : MonoBehaviour, IPlayerInteractable
 
         DialogueManager.Instance.StartConversation(conversation, this);
         playingOverride = isOverride;
+        countsForQuest = pending;
         playing = true;
     }
 
     public void AdvanceConversation()
     {
+        if (countsForQuest)
+        {
+            countsForQuest = false;
+            if (QuestManager.Instance != null) QuestManager.Instance.CompleteInteraction(npcID);
+        }
+
         // Override conversations (quests) never move the regular index.
         if (playingOverride)
         {
