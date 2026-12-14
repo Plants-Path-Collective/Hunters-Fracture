@@ -34,6 +34,16 @@ namespace Core.UI
             return stacks;
         }
 
+        /// <summary>Removes one copy of an item. False if the member doesn't have it.</summary>
+        public static bool Remove(PartyMemberData member, ItemSO item)
+        {
+            if (member?.inventorySnapshot == null || item == null) return false;
+            if (!member.inventorySnapshot.TryGetValue(item.itemID, out int current) || current <= 0) return false;
+
+            member.inventorySnapshot[item.itemID] = current - 1; // GetStacks already skips zeros
+            return true;
+        }
+
         /// <summary>Adds one copy of an item to a party member's snapshot.</summary>
         public static void Add(PartyMemberData member, ItemSO item)
         {

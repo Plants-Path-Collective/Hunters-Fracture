@@ -20,6 +20,9 @@ namespace Core.UI
 
         /// <summary>Writes one item into the real inventory. Called only on commit.</summary>
         public Action<ItemSO> Add;
+
+        /// <summary>Removes one item from the real inventory (hand-over mode). Called only on commit.</summary>
+        public Action<ItemSO> Remove;
     }
 
     /// <summary>
@@ -47,6 +50,9 @@ namespace Core.UI
         /// <summary>If true, the session can be confirmed or left with items still unassigned.</summary>
         public bool AllowLeave { get; }
 
+        /// <summary>True when the offered items are requested FROM the party instead of given to it.</summary>
+        public bool IsHandOver { get; }
+
         public int SlotCount => targets.Count;
         public IReadOnlyList<ItemSO> Offered => offered;
         public IReadOnlyList<ItemSO> Unassigned => unassigned;
@@ -57,10 +63,12 @@ namespace Core.UI
 
         /// <param name="items">Items on offer. Null entries are ignored.</param>
         /// <param name="targets">One entry per slot; null = empty slot.</param>
-        public ItemAssignmentSession(IEnumerable<ItemSO> items, IReadOnlyList<AssignTarget> targets, bool allowLeave)
+        public ItemAssignmentSession(IEnumerable<ItemSO> items, IReadOnlyList<AssignTarget> targets, bool allowLeave,
+                                     bool isHandOver = false)
         {
             this.targets = targets;
             AllowLeave = allowLeave;
+            IsHandOver = isHandOver;
 
             foreach (ItemSO item in items)
             {
@@ -83,10 +91,20 @@ namespace Core.UI
             return true;
         }
 
-        /// <summary>Assigns the selected item to a slot. False if the slot is empty or nothing is selected.</summary>
-        public bool Assign(int slot)
+        /// <summary>False for items the view should draw semi-transparent.</summary>
+        public bool IsHighlighted(ItemSO item) => !IsHandOver || item == Selected;
+
+        /// <summary>Whether the selected item can go to (or come from) this slot.</summary>
+        public bool CanAssign(int slot)
         {
             if (GetTarget(slot) == null || unassigned.Count == 0) return false;
+            return !IsHandOver || GetStacks(slot).Exists(s => s.item == Selected);
+        }
+
+        /// <summary>Assigns the selected item to a slot, or takes it from it in hand-over mode.</summary>
+        public bool Assign(int slot)
+        {
+            if (!CanAssign(slot)) return false;
 
             ItemSO item = unassigned[selectedIndex];
             unassigned.RemoveAt(selectedIndex);
@@ -113,7 +131,7 @@ namespace Core.UI
             return true;
         }
 
-        /// <summary>What a slot holds now plus the items assigned to it in this session.</summary>
+        /// <summary>What a slot holds now, with this session's pending changes applied.</summary>
         public List<(ItemSO item, int quantity)> GetStacks(int slot)
         {
             AssignTarget target = GetTarget(slot);
@@ -123,9 +141,11 @@ namespace Core.UI
             {
                 if (assignment.slot != slot) continue;
 
+                int delta = IsHandOver ? -1 : 1;
                 int existing = stacks.FindIndex(s => s.item == assignment.item);
-                if (existing >= 0) stacks[existing] = (assignment.item, stacks[existing].quantity + 1);
-                else stacks.Add((assignment.item, 1));
+                if (existing < 0) stacks.Add((assignment.item, 1));
+                else if (stacks[existing].quantity + delta <= 0) stacks.RemoveAt(existing);
+                else stacks[existing] = (assignment.item, stacks[existing].quantity + delta);
             }
 
             return stacks;
@@ -141,7 +161,11 @@ namespace Core.UI
             if (!CanConfirm) return false;
 
             foreach (Assignment assignment in assignments)
-                GetTarget(assignment.slot)?.Add?.Invoke(assignment.item);
+            {
+                AssignTarget target = GetTarget(assignment.slot);
+                if (IsHandOver) target?.Remove?.Invoke(assignment.item);
+                else target?.Add?.Invoke(assignment.item);
+            }
 
             assignments.Clear();
             leftover = new List<ItemSO>(unassigned);

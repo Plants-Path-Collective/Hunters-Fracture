@@ -106,6 +106,10 @@ namespace Core.UI
 
             RenderBar(session, count);
 
+            // A hand-over has no hold-to-finish.
+            if (holdFill != null) holdFill.gameObject.SetActive(!session.IsHandOver);
+            if (holdTrack != null) holdTrack.gameObject.SetActive(!session.IsHandOver);
+
             if (holdTrack != null)
             {
                 Color color = holdTrack.color;

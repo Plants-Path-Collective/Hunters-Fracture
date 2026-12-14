@@ -52,6 +52,7 @@ namespace Core.UI
 
         private bool built;
         private ItemSO lastSelected;
+        private bool isHandOver;
         private AssignFocus currentFocus = AssignFocus.Items;
         private int currentSlot = -1;
 
@@ -157,6 +158,7 @@ namespace Core.UI
 
         public override void Render(ItemAssignmentSession session)
         {
+            isHandOver = session.IsHandOver;
             BuildStage(session);
 
             for (int slot = 0; slot < memberItems.Length; slot++)
@@ -164,7 +166,7 @@ namespace Core.UI
 
             hud.Render(session);
 
-            lastSelected = session.Selected;
+            lastSelected = session.IsHandOver ? null : session.Selected; // nothing is carried TO a character on hand-over
             RefreshCarried();
         }
 
@@ -178,7 +180,7 @@ namespace Core.UI
             currentSlot = slot;
 
             ApplyCameras();
-            hud.SetFocus(focus);
+            hud.SetFocus(isHandOver ? AssignFocus.Items : focus); // keep the requested item fully visible
             RefreshCarried();
         }
 
@@ -242,7 +244,7 @@ namespace Core.UI
             foreach ((ItemSO item, int quantity) in session.GetStacks(slot))
             {
                 if (item == null || quantity <= 0) continue;
-                member.AddItem(item, quantity);
+                member.AddItem(item, quantity, session.IsHighlighted(item));
             }
             member.EndItems();
         }

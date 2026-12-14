@@ -22,6 +22,10 @@ namespace Core.UI
         [SerializeField] private float scaleSpeed = 10f;
         [SerializeField] private bool billboard = true;
 
+        [Header("--- Dimming ---")]
+        [Tooltip("Opacity of items that can't be picked right now.")]
+        [SerializeField, Range(0f, 1f)] private float dimmedAlpha = 0.3f;
+
         private Vector3 baseLocalScale;
         private Vector3 basePosition;
         private float targetScale = 1f;
@@ -52,9 +56,16 @@ namespace Core.UI
             if (cam != null) transform.rotation = cam.transform.rotation;
         }
 
-        public void Set(ItemSO item, int quantity)
+        public void Set(ItemSO item, int quantity, bool highlighted = true)
         {
             icon.sprite = item.itemIcon;
+
+            // Set every time: views are pooled and reused for other items.
+            float alpha = highlighted ? 1f : dimmedAlpha;
+            Color color = icon.color;
+            color.a = alpha;
+            icon.color = color;
+            if (quantityLabel != null) quantityLabel.alpha = alpha;
 
             if (quantityLabel == null) return;
 

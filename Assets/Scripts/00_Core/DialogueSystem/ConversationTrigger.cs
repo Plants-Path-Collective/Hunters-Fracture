@@ -137,6 +137,8 @@ public class ConversationTrigger : MonoBehaviour, IPlayerInteractable
         }
     }
 
+    public void DiscardQuestInteraction() => countsForQuest = false;
+
     public void SetRequest(bool value)
     {
         request = value;

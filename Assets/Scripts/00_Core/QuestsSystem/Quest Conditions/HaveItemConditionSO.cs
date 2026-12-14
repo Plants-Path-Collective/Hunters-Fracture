@@ -21,6 +21,8 @@ namespace Core.QuestsSystem
         // With consumeOnTurnIn the party must still own the items at turn-in time.
         public override bool CanConsume() => !consumeOnTurnIn || QuestBridge.CountItem(item) >= Target;
 
+        public override ItemSO HandOverItem => item;
+
         public override void Consume()
         {
             if (consumeOnTurnIn) QuestBridge.TryRemoveItem(item, Target);

@@ -1,5 +1,6 @@
 using System;
 using UnityEngine;
+using Core.CombatSystem.ItemSystem;
 
 namespace Core.QuestsSystem
 {
@@ -24,6 +25,9 @@ namespace Core.QuestsSystem
         /// Return an action that stops listening. State-based conditions return null.
         /// </summary>
         public virtual Action Listen(Action<int> onEvent) => null;
+
+        /// <summary>Item the player picks and gives away on turn-in. Null = nothing to hand over.</summary>
+        public virtual ItemSO HandOverItem => null;
 
         /// <summary>Checked on turn-in. False blocks the turn-in (e.g. not enough money to pay).</summary>
         public virtual bool CanConsume() => true;

@@ -93,6 +93,8 @@ namespace PlantsPathCo.DialogueSystem
         private bool clockPausedByDialogue;
         private bool advanceRequested;
         private bool skipping;
+        private bool suspended;
+        private bool aborted;
 
         // Answer picked with a button click; consumed by WaitForAnswer. -1 = none.
         private int clickedChoice = -1;
@@ -103,6 +105,31 @@ namespace PlantsPathCo.DialogueSystem
         private int[] activeAnswerIndices = new int[4];
 
         public bool IsTalking => runningCoroutine != null;
+
+        /// <summary>Holds the running conversation and hides the panel while another screen is open.</summary>
+        public bool Suspend()
+        {
+            if (runningCoroutine == null || suspended) return false;
+
+            suspended = true;
+            advanceRequested = false;
+            skipping = false;
+            if (dialoguePanel.panelRoot != null) dialoguePanel.panelRoot.SetActive(false);
+            return true;
+        }
+
+        /// <summary>Continues a suspended conversation, or closes it if <paramref name="keepTalking"/> is false.</summary>
+        public void Resume(bool keepTalking = true)
+        {
+            if (!suspended) return;
+
+            suspended = false;
+            advanceRequested = false;
+            skipping = false;
+
+            if (!keepTalking) aborted = true; // PlayConversation closes it
+            else if (dialoguePanel.panelRoot != null) dialoguePanel.panelRoot.SetActive(true);
+        }
 
         private void Awake()
         {
@@ -188,6 +215,8 @@ namespace PlantsPathCo.DialogueSystem
             currentTrigger = trigger;
             lineIndex = 0;
             currentNpc = null;
+            suspended = false;
+            aborted = false;
 
 
             EnterDialogueState();
@@ -225,6 +254,8 @@ namespace PlantsPathCo.DialogueSystem
                 DialogueLine line = currentConversation.lines[lineIndex];
                 yield return PlayLine(line);
                 RunActions(line.actions);
+                while (suspended) yield return null;
+                if (aborted) break;
 
                 if (line.HasAnswers())
                 {
@@ -233,6 +264,7 @@ namespace PlantsPathCo.DialogueSystem
                     ConversationSO next = null;
                     ApplyPortraits(DialogueSide.Player, false);
                     yield return WaitForAnswer(line, result => next = result);
+                    if (aborted) break;
 
                     if (next != null)
                     {
@@ -246,7 +278,7 @@ namespace PlantsPathCo.DialogueSystem
                 lineIndex++;
             }
 
-            EndConversation(true);
+            EndConversation(!aborted);
         }
 
         // Resolves a LocalizedString against the currently selected Locale.
@@ -381,6 +413,7 @@ namespace PlantsPathCo.DialogueSystem
                 AnswerOption chosen = line.answers[chosenIndex];
                 onChoiceSelected?.Invoke(chosen, chosenIndex);
                 RunActions(chosen);
+                while (suspended) yield return null;
                 callback(chosen.nextConversation);
             }
             else
@@ -518,6 +551,7 @@ namespace PlantsPathCo.DialogueSystem
             UnsubscribeDialogueInput();
             skipping = false;
             advanceRequested = false;
+            suspended = false;
 
             awaitingAnswer = false;
             clickedChoice = -1;
@@ -532,6 +566,7 @@ namespace PlantsPathCo.DialogueSystem
             if (currentTrigger != null)
             {
                 currentTrigger.playing = false;
+                if (!completed) currentTrigger.DiscardQuestInteraction(); // abandoned: it doesn't count
                 currentTrigger.AdvanceConversation();
             }
 
@@ -572,7 +607,10 @@ namespace PlantsPathCo.DialogueSystem
         private void OnAdvance(InputAction.CallbackContext ctx) => advanceRequested = true;
         private void OnSkipPerformed(InputAction.CallbackContext ctx) => skipping = true;
         private void OnSkipCanceled(InputAction.CallbackContext ctx) => skipping = false;
-        private void OnAbandon(InputAction.CallbackContext ctx) => StopConversation();
+        private void OnAbandon(InputAction.CallbackContext ctx)
+        {
+            if (!suspended) StopConversation();
+        }
 
         // Waits for the line to end. First advance press while typing completes the text;
         // the next press (or auto-advance, or skip) moves on.

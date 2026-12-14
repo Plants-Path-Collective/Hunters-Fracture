@@ -84,13 +84,13 @@ namespace Core.UI
         // Call BeginItems, then AddItem for every stack, then EndItems.
         public void BeginItems() => used = 0;
 
-        public void AddItem(ItemSO item, int quantity)
+        public void AddItem(ItemSO item, int quantity, bool highlighted = true)
         {
             if (used >= items.Count) items.Add(Instantiate(itemPrefab, itemsRoot));
 
             FloatingItemView view = items[used++];
             view.gameObject.SetActive(true);
-            view.Set(item, quantity);
+            view.Set(item, quantity, highlighted);
             view.SetScale(CurrentScale, true);
         }
 

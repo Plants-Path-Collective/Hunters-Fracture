@@ -33589,7 +33589,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 9084681849575055479, guid: 802a42c4fc8a8cc4dbb16e4ccb893d1b, type: 3}
       propertyPath: m_AnchoredPosition.y
-      value: 15
+      value: 14.999939
       objectReference: {fileID: 0}
     - target: {fileID: 9145853027511398958, guid: 802a42c4fc8a8cc4dbb16e4ccb893d1b, type: 3}
       propertyPath: m_AnchorMax.y
@@ -33775,8 +33775,8 @@ SceneRoots:
   m_ObjectHideFlags: 0
   m_Roots:
   - {fileID: 80039916}
-  - {fileID: 75364062}
   - {fileID: 891217340}
+  - {fileID: 75364062}
   - {fileID: 2855975133751543080}
   - {fileID: 1057082350}
   - {fileID: 3312020367217798411}

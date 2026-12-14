@@ -52,6 +52,7 @@ namespace Core.UI
         private Action<List<ItemSO>> onClosed;
         private INPUTACTION_MAP? mapBefore;
         private bool opening;
+        private bool handOver;
         private bool isOpen;
         private bool closing;
         private bool stageLoaded;
@@ -88,6 +89,53 @@ namespace Core.UI
             }
 
             return Instance.Open(items, closed);
+        }
+
+        /// <summary>
+        /// Asks the player which party member gives away each item. Opens during a dialogue.
+        /// <paramref name="closed"/> gets true if the items were removed, false if cancelled.
+        /// </summary>
+        public static bool TryOpenHandOver(IReadOnlyList<ItemSO> items, Action<bool> closed)
+        {
+            if (Instance == null)
+            {
+                Debug.LogError($"[{nameof(ItemAssignationController)}] No controller in the scene.");
+                return false;
+            }
+
+            if (!Instance.PartyHas(items))
+            {
+                Debug.LogWarning($"[{nameof(ItemAssignationController)}] The active party doesn't hold the requested items.");
+                return false;
+            }
+
+            return Instance.Open(items, leftover => closed?.Invoke(leftover.Count == 0), true);
+        }
+
+        private bool PartyHas(IReadOnlyList<ItemSO> items)
+        {
+            AllyParty party = GameManager.Instance != null ? GameManager.Instance.party : null;
+            if (party == null) return false;
+
+            var needed = new Dictionary<ItemSO, int>();
+            foreach (ItemSO item in items)
+            {
+                needed.TryGetValue(item, out int count);
+                needed[item] = count + 1;
+            }
+
+            foreach (AssignTarget target in BuildTargets(party))
+            {
+                if (target == null) continue;
+
+                foreach ((ItemSO item, int quantity) in target.GetStacks())
+                    if (needed.ContainsKey(item)) needed[item] -= quantity;
+            }
+
+            foreach (int missing in needed.Values)
+                if (missing > 0) return false;
+
+            return true;
         }
 
         // ── Lifecycle ─────────────────────────────────────────────────────────
@@ -137,7 +185,9 @@ namespace Core.UI
         /// </summary>
         /// <param name="closed">Receives the items that were NOT assigned (empty = all assigned).</param>
         /// <returns>False if already open, nothing to offer, or there is no party/view.</returns>
-        public bool Open(IEnumerable<ItemSO> items, Action<List<ItemSO>> closed = null)
+        public bool Open(IEnumerable<ItemSO> items, Action<List<ItemSO>> closed = null) => Open(items, closed, false);
+
+        private bool Open(IEnumerable<ItemSO> items, Action<List<ItemSO>> closed, bool isHandOver)
         {
             if (IsOpen) return false;
 
@@ -160,6 +210,7 @@ namespace Core.UI
             if (list.Count == 0) return false;
 
             opening = true;
+            handOver = isHandOver;
             StartCoroutine(OpenRoutine(list, closed));
             return true;
         }
@@ -168,7 +219,8 @@ namespace Core.UI
 
         private IEnumerator OpenRoutine(List<ItemSO> items, Action<List<ItemSO>> callback)
         {
-            while (DialogueManager.Instance != null && DialogueManager.Instance.IsTalking)
+            // A hand-over happens in the middle of a (suspended) dialogue, so it doesn't wait.
+            while (!handOver && DialogueManager.Instance != null && DialogueManager.Instance.IsTalking)
                 yield return null;
 
             yield return null; // let DialogueManager finish restoring its map and clock
@@ -304,12 +356,12 @@ namespace Core.UI
         {
             opening = false;
 
-            session = new ItemAssignmentSession(items, BuildTargets(party), allowLeaveItems);
+            session = new ItemAssignmentSession(items, BuildTargets(party), !handOver && allowLeaveItems, handOver);
             session.OnChanged += Refresh;
             onClosed = callback;
             lastDirection = 0;
-            focus = AssignFocus.Items;
-            hoveredSlot = FirstTargetSlot();
+            focus = handOver ? AssignFocus.Characters : AssignFocus.Items;
+            hoveredSlot = handOver ? FirstGiverSlot() : FirstTargetSlot();
             BuildHints();
 
             isOpen = true;
@@ -341,7 +393,8 @@ namespace Core.UI
                     portrait = definition.partyPortrait != null ? definition.partyPortrait : definition.portrait,
                     stageModel = definition.stageModel,
                     GetStacks = () => PartyItems.GetStacks(member, itemCatalog),
-                    Add = item => PartyItems.Add(member, item)
+                    Add = item => PartyItems.Add(member, item),
+                    Remove = item => PartyItems.Remove(member, item)
                 };
             }
 
@@ -418,6 +471,14 @@ namespace Core.UI
             return -1;
         }
 
+        private int FirstGiverSlot()
+        {
+            for (int i = 0; i < session.SlotCount; i++)
+                if (session.CanAssign(i)) return i;
+
+            return FirstTargetSlot();
+        }
+
         private int CountTargets()
         {
             int count = 0;
@@ -454,7 +515,7 @@ namespace Core.UI
             hints.Add(backHint);
 
             finishHint = new InputHint { key = KeyOf(map.SetItems), label = "Hold to finish", action = map.SetItems };
-            hints.Add(finishHint);
+            if (!session.IsHandOver) hints.Add(finishHint); // a hand-over finishes on the last pick
         }
 
         // Dims the pills whose action would do nothing right now.
@@ -475,6 +536,14 @@ namespace Core.UI
             backHint.enabled = carrying || session.HasAssignments || session.AllowLeave;
 
             finishHint.enabled = session.CanConfirm;
+
+            if (session.IsHandOver)
+            {
+                confirmHint.label = "Give";
+                confirmHint.enabled = session.CanAssign(hoveredSlot);
+                backHint.label = session.HasAssignments ? "Undo" : "Cancel";
+                backHint.enabled = true;
+            }
 
             activeView.SetHints(hints);
         }
@@ -509,7 +578,13 @@ namespace Core.UI
             session.Assign(hoveredSlot);
             if (session.Unassigned.Count >= before) return; // the session refused it: stay on the characters
 
-            focus = AssignFocus.Items;
+            if (session.IsHandOver)
+            {
+                if (session.Unassigned.Count == 0) { TryFinish(); return; }
+                hoveredSlot = FirstGiverSlot();
+            }
+            else focus = AssignFocus.Items;
+
             ApplyFocus();
         }
 
@@ -530,6 +605,13 @@ namespace Core.UI
         private void Cancel()
         {
             if (!isOpen) return;
+
+            if (session.IsHandOver)
+            {
+                if (!session.Undo()) Close(new List<ItemSO>(session.Offered));
+                else ApplyFocus();
+                return;
+            }
 
             if (focus == AssignFocus.Characters)
             {

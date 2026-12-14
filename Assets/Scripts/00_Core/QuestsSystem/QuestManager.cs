@@ -5,6 +5,7 @@ using UnityEngine;
 using Core.Clock;
 using Core.UI;
 using Core.CombatSystem.Backpack;
+using Core.CombatSystem.ItemSystem;
 using PlantsPathCo.DialogueSystem;
 
 namespace Core.QuestsSystem
@@ -160,8 +161,26 @@ namespace Core.QuestsSystem
             return true;
         }
 
-        /// <summary>Turns in a ReadyToTurnIn quest inside its turn-in window.</summary>
-        public bool TryTurnIn(QuestSO quest, out string failReason)
+        /// <summary>Items the player has to pick and give away to turn this quest in (one entry per unit).</summary>
+        public List<ItemSO> GetHandOverItems(QuestSO quest)
+        {
+            var items = new List<ItemSO>();
+            if (quest == null) return items;
+
+            foreach (QuestStep step in quest.steps)
+            {
+                if (step.condition == null || step.condition.HandOverItem == null) continue;
+
+                for (int i = 0; i < Mathf.Max(1, step.condition.Target); i++) // Target = copies requested
+                    items.Add(step.condition.HandOverItem);
+            }
+
+            return items;
+        }
+
+        /// <summary>Checks a turn-in without changing anything.</summary>
+        /// <param name="itemsHandedOver">True to skip the hand-over steps, handled by the item screen.</param>
+        public bool CanTurnIn(QuestSO quest, out string failReason, bool itemsHandedOver = false)
         {
             if (quest == null) { failReason = "No quest assigned."; return false; }
 
@@ -180,6 +199,8 @@ namespace Core.QuestsSystem
 
             foreach (QuestStep step in quest.steps)
             {
+                if (itemsHandedOver && step.condition != null && step.condition.HandOverItem != null) continue;
+
                 if (step.condition != null && !step.condition.CanConsume())
                 {
                     failReason = $"'{quest.name}': the requirements are no longer met.";
@@ -187,11 +208,33 @@ namespace Core.QuestsSystem
                 }
             }
 
-            foreach (QuestStep step in quest.steps) step.condition?.Consume();
+            failReason = null;
+            return true;
+        }
+
+        /// <summary>Turns in a ReadyToTurnIn quest inside its turn-in window.</summary>
+        public bool TryTurnIn(QuestSO quest, out string failReason, bool itemsHandedOver = false)
+        {
+            if (!CanTurnIn(quest, out failReason, itemsHandedOver)) return false;
+
+            foreach (QuestStep step in quest.steps)
+            {
+                if (step.condition == null) continue;
+                if (itemsHandedOver && step.condition.HandOverItem != null) continue;
+                step.condition.Consume();
+            }
 
             progress[quest].state = QUEST_STATE.Completed;
 
-            foreach (QuestReward reward in quest.rewards) GrantReward(quest, reward);
+            var itemRewards = new List<ItemSO>();
+            foreach (QuestReward reward in quest.rewards)
+            {
+                if (reward.type == QUEST_REWARD.Item) itemRewards.Add(reward.itemReward);
+                else GrantReward(quest, reward);
+            }
+
+            // One call for all of them: the screen refuses a second open while it is busy.
+            if (itemRewards.Count > 0) ItemAssignationController.TryOpen(itemRewards);
 
             Save();
             OnQuestChanged?.Invoke(quest);
@@ -211,10 +254,6 @@ namespace Core.QuestsSystem
 
                 case QUEST_REWARD.Pesos:
                     GameManager.Instance.AddBalance(reward.pesosReward);
-                break;
-
-                case QUEST_REWARD.Item:
-                    ItemAssignationController.TryOpen(new[] { reward.itemReward });
                 break;
 
                 case QUEST_REWARD.Consumable:
