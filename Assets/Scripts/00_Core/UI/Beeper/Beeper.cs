@@ -40,7 +40,7 @@ namespace Core.UI.Beeper
         [SerializeField] private GameObject mainPanel;
         [Space(10)]
         [SerializeField] private GameObject optionsPanel;
-        [SerializeField] private GameObject missionPanel;
+        [SerializeField] private GameObject questsPanel;
         [SerializeField] private GameObject calendarPanel;
         [SerializeField] private GameObject mapsPanel;
         [SerializeField] private GameObject backpackPanel;
@@ -48,6 +48,8 @@ namespace Core.UI.Beeper
         [SerializeField] private GameObject unitPanel;
         [SerializeField] private GameObject partyPanel;
         [SerializeField] private GameObject achievementsPanel;
+
+
 
         [Header("Backpack")]
         [SerializeField] private GameObject backpackSlotPrefab;
@@ -93,7 +95,7 @@ namespace Core.UI.Beeper
         {
             allPanels = new[]
             {
-                optionsPanel, missionPanel, calendarPanel, mapsPanel,
+                optionsPanel, questsPanel, calendarPanel, mapsPanel,
                 wikiPanel, unitPanel, partyPanel, backpackPanel
             };
 
@@ -218,7 +220,7 @@ namespace Core.UI.Beeper
 
         // Side-menu buttons: replace whatever is open.
         public void OpenOptions() => OpenPanel(optionsPanel, nameof(optionsPanel));
-        public void OpenMissions() => OpenPanel(missionPanel, nameof(missionPanel));
+        public void OpenMissions() => OpenPanel(questsPanel, nameof(questsPanel));
         public void OpenCalendar() => OpenPanel(calendarPanel, nameof(calendarPanel));
         public void OpenMaps() => OpenPanel(mapsPanel, nameof(mapsPanel));
         public void OpenBackpack()

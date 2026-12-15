@@ -112,9 +112,6 @@ namespace Core.UI
             if (holdFill != null) holdFill.fillAmount = Mathf.Clamp01(normalized);
         }
 
-        // The view contract still sends hints; this HUD does not show them.
-        public void SetHints(IReadOnlyList<InputHint> hints) { }
-
         public void Render(ItemAssignmentSession session)
         {
             int count = session.Unassigned.Count;
