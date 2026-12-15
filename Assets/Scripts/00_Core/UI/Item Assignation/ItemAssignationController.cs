@@ -67,14 +67,6 @@ namespace Core.UI
         private AssignFocus focus;
         private int hoveredSlot = -1;
 
-        // Input hint pills (rebuilt on every open so rebinding is respected).
-        private readonly List<InputHint> hints = new();
-        private InputHint navigateHint;
-        private InputHint inspectHint;
-        private InputHint confirmHint;
-        private InputHint backHint;
-        private InputHint finishHint;
-
         private bool UsesStageScene => !string.IsNullOrEmpty(stageSceneName);
 
         public bool IsOpen => isOpen || opening || closing;
@@ -367,7 +359,6 @@ namespace Core.UI
             inspectIndex = 0;
             focus = handOver ? AssignFocus.Characters : AssignFocus.Items;
             hoveredSlot = handOver ? FirstGiverSlot() : FirstTargetSlot();
-            BuildHints();
 
             isOpen = true;
             activeView.Show();
@@ -454,7 +445,6 @@ namespace Core.UI
             if (session == null || activeView == null) return;
 
             activeView.Render(session);
-            UpdateHints();
         }
 
         // Tells the view which row is active and refreshes the hints that depend on it.
@@ -465,7 +455,6 @@ namespace Core.UI
             // The camera follows a character in every focus except the item bar.
             activeView.SetFocus(focus, focus != AssignFocus.Items ? hoveredSlot : -1);
             activeView.SetInspected(focus == AssignFocus.InspectItems ? inspectIndex : -1, InspectedItem());
-            UpdateHints();
         }
 
         // ── Inspecting ────────────────────────────────────────────────────────
@@ -537,88 +526,6 @@ namespace Core.UI
                 if (session.GetTarget(i) != null) return i;
 
             return from;
-        }
-
-        // ── Input hints ───────────────────────────────────────────────────────
-
-        private void BuildHints()
-        {
-            var map = InputManager.Instance.UI;
-
-            hints.Clear();
-
-            navigateHint = new InputHint { key = KeyOf(map.Navigate), label = "Select item", action = map.Navigate, horizontal = true };
-            hints.Add(navigateHint);
-
-            inspectHint = new InputHint { key = KeyOf(map.Navigate), label = "Party", action = map.Navigate };
-            if (!session.IsHandOver) hints.Add(inspectHint); // vertical glyphs: up/down
-
-            confirmHint = new InputHint { key = KeyOf(map.Confirm), label = "Pick up", action = map.Confirm };
-            hints.Add(confirmHint);
-
-            backHint = new InputHint { key = KeyOf(map.CancelBack), label = "Undo", action = map.CancelBack };
-            hints.Add(backHint);
-
-            finishHint = new InputHint { key = KeyOf(map.SetItems), label = "Hold to finish", action = map.SetItems };
-            if (!session.IsHandOver) hints.Add(finishHint); // a hand-over finishes on the last pick
-        }
-
-        // Dims the pills whose action would do nothing right now.
-        private void UpdateHints()
-        {
-            if (session == null || activeView == null) return;
-
-            bool carrying = focus == AssignFocus.Characters;
-            bool browsing = focus == AssignFocus.Inspect || focus == AssignFocus.InspectItems;
-
-            switch (focus)
-            {
-                case AssignFocus.Characters:
-                case AssignFocus.Inspect:
-                    navigateHint.label = "Select character";
-                    navigateHint.enabled = CountTargets() > 1;
-                    break;
-                case AssignFocus.InspectItems:
-                    navigateHint.label = "Select object";
-                    navigateHint.enabled = InspectableCount() > 1;
-                    break;
-                default:
-                    navigateHint.label = "Select item";
-                    navigateHint.enabled = session.Unassigned.Count > 1;
-                    break;
-            }
-
-            // Up from the bar opens the party; up again opens the character's objects.
-            inspectHint.label = focus == AssignFocus.Inspect ? "Objects" : "Party";
-            inspectHint.enabled = focus == AssignFocus.Items ? CountTargets() > 0
-                                : focus == AssignFocus.Inspect && InspectableCount() > 0;
-
-            confirmHint.label = carrying ? "Assign" : "Pick up";
-            confirmHint.enabled = carrying || (!browsing && session.Unassigned.Count > 0);
-
-            bool canLeave = session.AllowLeave && !session.HasAssignments;
-            backHint.label = carrying || browsing ? "Back" : canLeave ? "Leave" : "Undo";
-            backHint.enabled = carrying || browsing || session.HasAssignments || session.AllowLeave;
-
-            finishHint.enabled = session.CanConfirm;
-
-            if (session.IsHandOver)
-            {
-                confirmHint.label = "Give";
-                confirmHint.enabled = session.CanAssign(hoveredSlot);
-                backHint.label = session.HasAssignments ? "Undo" : "Cancel";
-                backHint.enabled = true;
-            }
-
-            activeView.SetHints(hints);
-        }
-
-        // Binding text as the Input System shows it; only the first one when there are several (keyboard | pad).
-        private static string KeyOf(InputAction action)
-        {
-            string text = action.GetBindingDisplayString(InputBinding.DisplayStringOptions.DontIncludeInteractions);
-            int separator = text.IndexOf(" | ", StringComparison.Ordinal);
-            return separator >= 0 ? text.Substring(0, separator) : text;
         }
 
         // ── Actions ───────────────────────────────────────────────────────────

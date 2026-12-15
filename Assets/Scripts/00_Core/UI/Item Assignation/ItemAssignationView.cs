@@ -5,26 +5,6 @@ using Core.CombatSystem.ItemSystem;
 
 namespace Core.UI
 {
-    /// <summary>One input hint shown as a pill: the key/button text plus what it does.</summary>
-    public sealed class InputHint
-    {
-        /// <summary>Text fallback, used when there is no glyph sprite for the control.</summary>
-        public string key;
-        public string label;
-
-        /// <summary>False when the action does nothing right now.</summary>
-        public bool enabled = true;
-
-        /// <summary>Legacy: party slot this hint assigns to (0..2), or -1 for a regular footer hint.</summary>
-        public int slot = -1;
-
-        /// <summary>True for a Vector2 action used left/right (shows the left/right glyphs, not up/down).</summary>
-        public bool horizontal;
-
-        /// <summary>Action this hint represents; the view resolves its glyph for the current device.</summary>
-        public InputAction action;
-    }
-
     /// <summary>Which row the player is controlling.</summary>
     public enum AssignFocus
     {
@@ -49,9 +29,6 @@ namespace Core.UI
 
         /// <summary>Redraws everything from the session state.</summary>
         public abstract void Render(ItemAssignmentSession session);
-
-        /// <summary>Redraws the input hint pills.</summary>
-        public abstract void SetHints(IReadOnlyList<InputHint> hints);
 
         /// <summary>Confirm-hold progress, 0..1. 0 hides the indicator.</summary>
         public abstract void SetHoldProgress(float normalized);
