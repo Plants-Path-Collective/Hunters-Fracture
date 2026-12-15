@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using Core.CombatSystem.ItemSystem;
 
 namespace Core.UI
 {
@@ -30,7 +31,11 @@ namespace Core.UI
         /// <summary>Choosing an item in the unassigned row.</summary>
         Items,
         /// <summary>Carrying the selected item and choosing which character gets it.</summary>
-        Characters
+        Characters,
+        /// <summary>Browsing the party without carrying anything (up from the item row).</summary>
+        Inspect,
+        /// <summary>Browsing the objects of the hovered character (up again from Inspect).</summary>
+        InspectItems
     }
 
     /// <summary>
@@ -56,5 +61,11 @@ namespace Core.UI
         /// Optional: 2D views can ignore it.
         /// </summary>
         public virtual void SetFocus(AssignFocus focus, int slot) { }
+
+        /// <summary>
+        /// The object being inspected while focus is InspectItems: its position among the hovered character's
+        /// visible items and the item itself. (-1, null) in every other focus. Optional: 2D views can ignore it.
+        /// </summary>
+        public virtual void SetInspected(int index, ItemSO item) { }
     }
 }

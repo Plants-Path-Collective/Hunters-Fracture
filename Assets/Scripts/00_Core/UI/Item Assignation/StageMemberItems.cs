@@ -27,6 +27,8 @@ namespace Core.UI
         [Header("--- Scale ---")]
         [SerializeField] private float idleScale = 0.7f;
         [SerializeField] private float focusedScale = 1.25f;
+        [Tooltip("Scale of the object being inspected.")]
+        [SerializeField] private float inspectedScale = 1.7f;
 
         [Header("--- Gizmos (editor only) ---")]
         [SerializeField] private bool showGizmos = true;
@@ -40,6 +42,7 @@ namespace Core.UI
         private readonly List<FloatingItemView> items = new();
         private int used;
         private bool focused;
+        private int inspectedIndex = -1;
 
         private void Awake()
         {
@@ -66,8 +69,15 @@ namespace Core.UI
             focused = value;
             if (nameLabel != null) nameLabel.gameObject.SetActive(value);
 
-            float scale = CurrentScale;
-            for (int i = 0; i < used; i++) items[i].SetScale(scale);
+            if (!value) inspectedIndex = -1;
+            ApplyScales();
+        }
+
+        /// <summary>Enlarges one of this character's items while it is inspected (-1 = none).</summary>
+        public void SetInspectedIndex(int index)
+        {
+            inspectedIndex = index;
+            ApplyScales();
         }
 
         public void SetCarried(ItemSO item)
@@ -91,7 +101,7 @@ namespace Core.UI
             FloatingItemView view = items[used++];
             view.gameObject.SetActive(true);
             view.Set(item, quantity, highlighted);
-            view.SetScale(CurrentScale, true);
+            view.SetScale(ScaleFor(used - 1), true);
         }
 
         public void EndItems()
@@ -137,6 +147,13 @@ namespace Core.UI
         private float LayoutRadius(int total) => OuterRadius(total) + spacing * 0.5f;
 
         private float CurrentScale => focused ? focusedScale : idleScale;
+
+        private float ScaleFor(int index) => index == inspectedIndex ? inspectedScale : CurrentScale;
+
+        private void ApplyScales()
+        {
+            for (int i = 0; i < used; i++) items[i].SetScale(ScaleFor(i));
+        }
 
 #if UNITY_EDITOR
         private void OnDrawGizmos()

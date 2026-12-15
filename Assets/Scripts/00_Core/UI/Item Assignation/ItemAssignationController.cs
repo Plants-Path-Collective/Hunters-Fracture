@@ -61,6 +61,8 @@ namespace Core.UI
         private float holdStart;
         private float holdDuration;
         private int lastDirection;
+        private int lastVertical;
+        private int inspectIndex;
 
         private AssignFocus focus;
         private int hoveredSlot = -1;
@@ -68,6 +70,7 @@ namespace Core.UI
         // Input hint pills (rebuilt on every open so rebinding is respected).
         private readonly List<InputHint> hints = new();
         private InputHint navigateHint;
+        private InputHint inspectHint;
         private InputHint confirmHint;
         private InputHint backHint;
         private InputHint finishHint;
@@ -360,6 +363,8 @@ namespace Core.UI
             session.OnChanged += Refresh;
             onClosed = callback;
             lastDirection = 0;
+            lastVertical = 0;
+            inspectIndex = 0;
             focus = handOver ? AssignFocus.Characters : AssignFocus.Items;
             hoveredSlot = handOver ? FirstGiverSlot() : FirstTargetSlot();
             BuildHints();
@@ -457,8 +462,45 @@ namespace Core.UI
         {
             if (session == null || activeView == null) return;
 
-            activeView.SetFocus(focus, focus == AssignFocus.Characters ? hoveredSlot : -1);
+            // The camera follows a character in every focus except the item bar.
+            activeView.SetFocus(focus, focus != AssignFocus.Items ? hoveredSlot : -1);
+            activeView.SetInspected(focus == AssignFocus.InspectItems ? inspectIndex : -1, InspectedItem());
             UpdateHints();
+        }
+
+        // ── Inspecting ────────────────────────────────────────────────────────
+
+        // Visible objects of the hovered character (same list and order the stage draws).
+        private int InspectableCount() =>
+            hoveredSlot >= 0 ? AssignmentStacks.Visible(session, hoveredSlot).Count : 0;
+
+        private ItemSO InspectedItem()
+        {
+            if (focus != AssignFocus.InspectItems || hoveredSlot < 0) return null;
+
+            List<(ItemSO item, int quantity)> stacks = AssignmentStacks.Visible(session, hoveredSlot);
+            return inspectIndex >= 0 && inspectIndex < stacks.Count ? stacks[inspectIndex].item : null;
+        }
+
+        // Item bar -> party (no item in hand).
+        private void EnterInspect()
+        {
+            if (session.IsHandOver || CountTargets() == 0) return;
+
+            if (hoveredSlot < 0 || session.GetTarget(hoveredSlot) == null) hoveredSlot = FirstTargetSlot();
+
+            focus = AssignFocus.Inspect;
+            ApplyFocus();
+        }
+
+        // Party -> the hovered character's objects.
+        private void EnterInspectItems()
+        {
+            if (InspectableCount() == 0) return;
+
+            inspectIndex = 0;
+            focus = AssignFocus.InspectItems;
+            ApplyFocus();
         }
 
         // ── Targets ───────────────────────────────────────────────────────────
@@ -508,6 +550,9 @@ namespace Core.UI
             navigateHint = new InputHint { key = KeyOf(map.Navigate), label = "Select item", action = map.Navigate, horizontal = true };
             hints.Add(navigateHint);
 
+            inspectHint = new InputHint { key = KeyOf(map.Navigate), label = "Party", action = map.Navigate };
+            if (!session.IsHandOver) hints.Add(inspectHint); // vertical glyphs: up/down
+
             confirmHint = new InputHint { key = KeyOf(map.Confirm), label = "Pick up", action = map.Confirm };
             hints.Add(confirmHint);
 
@@ -524,16 +569,36 @@ namespace Core.UI
             if (session == null || activeView == null) return;
 
             bool carrying = focus == AssignFocus.Characters;
+            bool browsing = focus == AssignFocus.Inspect || focus == AssignFocus.InspectItems;
 
-            navigateHint.label = carrying ? "Select character" : "Select item";
-            navigateHint.enabled = carrying ? CountTargets() > 1 : session.Unassigned.Count > 1;
+            switch (focus)
+            {
+                case AssignFocus.Characters:
+                case AssignFocus.Inspect:
+                    navigateHint.label = "Select character";
+                    navigateHint.enabled = CountTargets() > 1;
+                    break;
+                case AssignFocus.InspectItems:
+                    navigateHint.label = "Select object";
+                    navigateHint.enabled = InspectableCount() > 1;
+                    break;
+                default:
+                    navigateHint.label = "Select item";
+                    navigateHint.enabled = session.Unassigned.Count > 1;
+                    break;
+            }
+
+            // Up from the bar opens the party; up again opens the character's objects.
+            inspectHint.label = focus == AssignFocus.Inspect ? "Objects" : "Party";
+            inspectHint.enabled = focus == AssignFocus.Items ? CountTargets() > 0
+                                : focus == AssignFocus.Inspect && InspectableCount() > 0;
 
             confirmHint.label = carrying ? "Assign" : "Pick up";
-            confirmHint.enabled = carrying || session.Unassigned.Count > 0;
+            confirmHint.enabled = carrying || (!browsing && session.Unassigned.Count > 0);
 
             bool canLeave = session.AllowLeave && !session.HasAssignments;
-            backHint.label = carrying ? "Back" : canLeave ? "Leave" : "Undo";
-            backHint.enabled = carrying || session.HasAssignments || session.AllowLeave;
+            backHint.label = carrying || browsing ? "Back" : canLeave ? "Leave" : "Undo";
+            backHint.enabled = carrying || browsing || session.HasAssignments || session.AllowLeave;
 
             finishHint.enabled = session.CanConfirm;
 
@@ -613,6 +678,21 @@ namespace Core.UI
                 return;
             }
 
+            // Browsing: back one level (objects -> party -> item bar).
+            if (focus == AssignFocus.InspectItems)
+            {
+                focus = AssignFocus.Inspect;
+                ApplyFocus();
+                return;
+            }
+
+            if (focus == AssignFocus.Inspect)
+            {
+                focus = AssignFocus.Items;
+                ApplyFocus();
+                return;
+            }
+
             if (focus == AssignFocus.Characters)
             {
                 focus = AssignFocus.Items;
@@ -660,26 +740,90 @@ namespace Core.UI
 
         private void OnNavigate(InputAction.CallbackContext context)
         {
-            // Edge detection: a held stick/key fires performed repeatedly, only a fresh push counts.
-            float x = context.ReadValue<Vector2>().x;
-            int direction = x > stickThreshold ? 1 : x < -stickThreshold ? -1 : 0; // right = next
+            // Edge detection per axis: a held stick/key fires performed repeatedly, only a fresh push counts.
+            // A diagonal counts as its dominant axis.
+            Vector2 value = context.ReadValue<Vector2>();
 
-            bool isNewStep = direction != 0 && direction != lastDirection;
-            lastDirection = direction;
+            int horizontal = 0;
+            int vertical = 0;
+            if (Mathf.Abs(value.x) >= Mathf.Abs(value.y)) horizontal = AxisStep(value.x); // right = next
+            else vertical = AxisStep(value.y);                                            // up = +1
 
-            if (!isNewStep || !isOpen) return;
+            bool newHorizontal = horizontal != 0 && horizontal != lastDirection;
+            bool newVertical = vertical != 0 && vertical != lastVertical;
+            lastDirection = horizontal;
+            lastVertical = vertical;
 
-            if (focus == AssignFocus.Items)
+            if (!isOpen) return;
+
+            if (newHorizontal) NavigateHorizontal(horizontal);
+            else if (newVertical) NavigateVertical(vertical);
+        }
+
+        private int AxisStep(float value) => value > stickThreshold ? 1 : value < -stickThreshold ? -1 : 0;
+
+        private void NavigateHorizontal(int direction)
+        {
+            switch (focus)
             {
-                session.MoveSelection(direction);
-                return;
+                case AssignFocus.Items:
+                    session.MoveSelection(direction);
+                    break;
+
+                case AssignFocus.InspectItems:
+                {
+                    int index = Mathf.Clamp(inspectIndex + direction, 0, Mathf.Max(0, InspectableCount() - 1));
+                    if (index == inspectIndex) break;
+
+                    inspectIndex = index;
+                    ApplyFocus();
+                    break;
+                }
+
+                default: // Characters, Inspect
+                {
+                    int slot = StepTargetSlot(hoveredSlot, direction);
+                    if (slot == hoveredSlot) break;
+
+                    hoveredSlot = slot;
+                    inspectIndex = 0;
+                    ApplyFocus();
+                    break;
+                }
             }
+        }
 
-            int slot = StepTargetSlot(hoveredSlot, direction);
-            if (slot == hoveredSlot) return;
+        // Up goes deeper (item bar -> party -> objects), down comes back. Not available while carrying or in a hand-over.
+        private void NavigateVertical(int direction)
+        {
+            if (session.IsHandOver) return;
 
-            hoveredSlot = slot;
-            ApplyFocus();
+            switch (focus)
+            {
+                case AssignFocus.Items:
+                    if (direction > 0) EnterInspect();
+                    break;
+
+                case AssignFocus.Inspect:
+                    if (direction > 0)
+                    {
+                        EnterInspectItems();
+                    }
+                    else
+                    {
+                        focus = AssignFocus.Items;
+                        ApplyFocus();
+                    }
+                    break;
+
+                case AssignFocus.InspectItems:
+                    if (direction < 0)
+                    {
+                        focus = AssignFocus.Inspect;
+                        ApplyFocus();
+                    }
+                    break;
+            }
         }
 
         private void OnConfirm(InputAction.CallbackContext context)
@@ -687,7 +831,7 @@ namespace Core.UI
             if (!isOpen) return;
 
             if (focus == AssignFocus.Items) PickUpSelected();
-            else AssignToHovered();
+            else if (focus == AssignFocus.Characters) AssignToHovered();
         }
 
         private void OnCancel(InputAction.CallbackContext context) => Cancel();

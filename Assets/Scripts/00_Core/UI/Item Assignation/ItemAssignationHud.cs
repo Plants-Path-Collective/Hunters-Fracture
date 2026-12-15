@@ -47,6 +47,11 @@ namespace Core.UI
 
         private readonly List<UnassignedEntryView> entries = new();
 
+        // What the description panel can show, depending on where the focus is.
+        private AssignFocus focus = AssignFocus.Items;
+        private ItemSO selectedItem;
+        private ItemSO inspectedItem;
+
         // Names the empty field in the Console instead of failing later with a bare NullReferenceException.
         private void Require(UnityEngine.Object reference, string field)
         {
@@ -87,9 +92,19 @@ namespace Core.UI
 
         public void Hide() => root.SetActive(false);
 
-        public void SetFocus(AssignFocus focus)
+        public void SetFocus(AssignFocus value)
         {
+            focus = value;
             if (barGroup != null) barGroup.alpha = focus == AssignFocus.Items ? 1f : dimmedAlpha;
+
+            RefreshDescription();
+        }
+
+        /// <summary>The object being inspected (null when none): it is described while focus is InspectItems.</summary>
+        public void SetInspected(ItemSO item)
+        {
+            inspectedItem = item;
+            RefreshDescription();
         }
 
         public void SetHoldProgress(float normalized)
@@ -117,16 +132,29 @@ namespace Core.UI
                 holdTrack.color = color;
             }
 
-            ItemSO selected = session.Selected;
-            bool hasSelection = selected != null;
-            if (descRoot != null) descRoot.SetActive(hasSelection);
-            if (!hasSelection) return;
+            selectedItem = session.Selected;
+            RefreshDescription();
+        }
+
+        // Item bar / carrying: the selected item. Browsing characters: nothing. Browsing objects: that object.
+        private void RefreshDescription()
+        {
+            ItemSO shown = focus switch
+            {
+                AssignFocus.Inspect => null,
+                AssignFocus.InspectItems => inspectedItem,
+                _ => selectedItem
+            };
+
+            bool hasItem = shown != null;
+            if (descRoot != null) descRoot.SetActive(hasItem);
+            if (!hasItem) return;
 
             if (descName != null)
-                descName.text = selected.localizedName != null ? selected.localizedName.GetLocalizedString() : selected.name;
+                descName.text = shown.localizedName != null ? shown.localizedName.GetLocalizedString() : shown.name;
 
-            if (descText != null && selected.localizedDescription != null)
-                descText.text = selected.localizedDescription.GetLocalizedString();
+            if (descText != null && shown.localizedDescription != null)
+                descText.text = shown.localizedDescription.GetLocalizedString();
         }
 
         // ── Item bar ──────────────────────────────────────────────────────────

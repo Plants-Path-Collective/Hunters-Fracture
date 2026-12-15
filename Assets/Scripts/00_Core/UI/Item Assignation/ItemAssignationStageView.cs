@@ -174,6 +174,15 @@ namespace Core.UI
 
         public override void SetHoldProgress(float normalized) => hud.SetHoldProgress(normalized);
 
+        public override void SetInspected(int index, ItemSO item)
+        {
+            // Only the hovered character's objects can be inspected.
+            for (int i = 0; i < memberItems.Length; i++)
+                memberItems[i].SetInspectedIndex(i == currentSlot ? index : -1);
+
+            hud.SetInspected(item);
+        }
+
         public override void SetFocus(AssignFocus focus, int slot)
         {
             currentFocus = focus;
@@ -240,18 +249,20 @@ namespace Core.UI
 
             member.SetName(target.Name);
 
+            // Same list and order the controller uses to pick the inspected object.
             member.BeginItems();
-            foreach ((ItemSO item, int quantity) in session.GetStacks(slot))
-            {
-                if (item == null || quantity <= 0) continue;
+            foreach ((ItemSO item, int quantity) in AssignmentStacks.Visible(session, slot))
                 member.AddItem(item, quantity, session.IsHighlighted(item));
-            }
             member.EndItems();
         }
 
+        // The camera follows a character in every focus except the item bar.
         private bool IsOnMember =>
-            currentFocus == AssignFocus.Characters && memberCameras != null &&
+            currentFocus != AssignFocus.Items && memberCameras != null &&
             currentSlot >= 0 && currentSlot < memberCameras.Length;
+
+        // Only while choosing who gets the picked-up item, not while browsing the party.
+        private bool IsCarrying => IsOnMember && currentFocus == AssignFocus.Characters;
 
         // Overview camera by default; the hovered character's camera wins while the player is choosing one.
         private void ApplyCameras()
@@ -276,7 +287,7 @@ namespace Core.UI
         private void RefreshCarried()
         {
             for (int i = 0; i < memberItems.Length; i++)
-                memberItems[i].SetCarried(IsOnMember && i == currentSlot ? lastSelected : null);
+                memberItems[i].SetCarried(IsCarrying && i == currentSlot ? lastSelected : null);
         }
 
         // ── Cinemachine Brain ─────────────────────────────────────────────────
