@@ -1,0 +1,128 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5b11a58205ec3474ca216360e9fa74a8, type: 3}
+  m_Name: ManitoDeGato Shared Data
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Tables.SharedTableData
+  m_TableCollectionName: ManitoDeGato
+  m_TableCollectionNameGuidString: 24f7ded8daabc4e42bb5355aee1643ac
+  m_Entries:
+  - m_Id: 47741210624
+    m_Key: dialogue_quest_manitodegato_pre_line01
+    m_Metadata:
+      m_Items: []
+  - m_Id: 47770570752
+    m_Key: dialogue_quest_manitodegato_pre_line02
+    m_Metadata:
+      m_Items: []
+  - m_Id: 47774765056
+    m_Key: dialogue_quest_manitodegato_pre_line03
+    m_Metadata:
+      m_Items: []
+  - m_Id: 47774765057
+    m_Key: dialogue_quest_manitodegato_pre_line04
+    m_Metadata:
+      m_Items: []
+  - m_Id: 47774765058
+    m_Key: dialogue_quest_manitodegato_pre_line05
+    m_Metadata:
+      m_Items: []
+  - m_Id: 47774765059
+    m_Key: dialogue_quest_manitodegato_pre_line06
+    m_Metadata:
+      m_Items: []
+  - m_Id: 47774765060
+    m_Key: dialogue_quest_manitodegato_start_line01
+    m_Metadata:
+      m_Items: []
+  - m_Id: 47774765061
+    m_Key: dialogue_quest_manitodegato_start_line02
+    m_Metadata:
+      m_Items: []
+  - m_Id: 47774765062
+    m_Key: dialogue_quest_manitodegato_start_line03
+    m_Metadata:
+      m_Items: []
+  - m_Id: 47774765063
+    m_Key: dialogue_quest_manitodegato_start_line04
+    m_Metadata:
+      m_Items: []
+  - m_Id: 47774765064
+    m_Key: dialogue_quest_manitodegato_start_line05
+    m_Metadata:
+      m_Items: []
+  - m_Id: 47774765065
+    m_Key: dialogue_quest_manitodegato_start_line06
+    m_Metadata:
+      m_Items: []
+  - m_Id: 47774765066
+    m_Key: dialogue_quest_manitodegato_accepted_line01
+    m_Metadata:
+      m_Items: []
+  - m_Id: 47774765067
+    m_Key: dialogue_quest_manitodegato_accepted_line02
+    m_Metadata:
+      m_Items: []
+  - m_Id: 47774765068
+    m_Key: dialogue_quest_manitodegato_accepted_line03
+    m_Metadata:
+      m_Items: []
+  - m_Id: 47774765069
+    m_Key: dialogue_quest_manitodegato_rejected_line
+    m_Metadata:
+      m_Items: []
+  - m_Id: 47774765070
+    m_Key: dialogue_quest_manitodegato_rejectedreturn_line01
+    m_Metadata:
+      m_Items: []
+  - m_Id: 47774765071
+    m_Key: dialogue_quest_manitodegato_rejectedreturn_line02
+    m_Metadata:
+      m_Items: []
+  - m_Id: 47774765072
+    m_Key: dialogue_quest_manitodegato_rejectedreturn_line03
+    m_Metadata:
+      m_Items: []
+  - m_Id: 47774765073
+    m_Key: dialogue_quest_manitodegato_acceptedreturn_nocomplete01
+    m_Metadata:
+      m_Items: []
+  - m_Id: 47774765074
+    m_Key: dialogue_quest_manitodegato_acceptedreturn_nocomplete02
+    m_Metadata:
+      m_Items: []
+  - m_Id: 47778959360
+    m_Key: dialogue_quest_manitodegato_acceptedreturn_nocomplete03
+    m_Metadata:
+      m_Items: []
+  - m_Id: 47778959361
+    m_Key: dialogue_quest_manitodegato_acceptedreturn_complete01
+    m_Metadata:
+      m_Items: []
+  - m_Id: 47778959362
+    m_Key: dialogue_quest_manitodegato_acceptedreturn_complete02
+    m_Metadata:
+      m_Items: []
+  - m_Id: 47778959363
+    m_Key: dialogue_quest_manitodegato_acceptedreturn_complete03
+    m_Metadata:
+      m_Items: []
+  m_Metadata:
+    m_Items: []
+  m_KeyGenerator:
+    rid: 5575455593963454464
+  references:
+    version: 2
+    RefIds:
+    - rid: 5575455593963454464
+      type: {class: DistributedUIDGenerator, ns: UnityEngine.Localization.Tables, asm: Unity.Localization}
+      data:
+        m_CustomEpoch: 1797350218782

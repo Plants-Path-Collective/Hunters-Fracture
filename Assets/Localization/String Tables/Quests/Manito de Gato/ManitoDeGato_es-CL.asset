@@ -1,0 +1,138 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e9620f8c34305754d8cc9a7e49e852d9, type: 3}
+  m_Name: ManitoDeGato_es-CL
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Tables.StringTable
+  m_LocaleId:
+    m_Code: es-CL
+  m_SharedData: {fileID: 11400000, guid: 24f7ded8daabc4e42bb5355aee1643ac, type: 2}
+  m_Metadata:
+    m_Items: []
+  m_TableData:
+  - m_Id: 47741210624
+    m_Localized: "\xA1Ya po Mango! \xBFPor donde te andai metiendo? "
+    m_Metadata:
+      m_Items: []
+  - m_Id: 47770570752
+    m_Localized: La feriante le saca la frutilla de la boca a Mango.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 47774765056
+    m_Localized: '*miau* '
+    m_Metadata:
+      m_Items: []
+  - m_Id: 47774765057
+    m_Localized: "Ya bueno, pa que no pas\xED\u2019 tanta hambre por ultimo."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 47774765058
+    m_Localized: "La feriante parece triste, y el gato hambriento, se escucha como
+      la llaman desde atr\xE1s del puesto para ayudar con un poco de trabajo. "
+    m_Metadata:
+      m_Items: []
+  - m_Id: 47774765059
+    m_Localized: "\xA1Mar\xEDa, ven a ayudar porfa!"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 47774765060
+    m_Localized: "Disculpe se\xF1ora, \xBFComo se encuentra el dia de hoy? Estamos
+      buscando a un musico que parec\xEDa ser reconocido por ac\xE1, un flautista,
+      \xBFLo ha visto? "
+    m_Metadata:
+      m_Items: []
+  - m_Id: 47774765061
+    m_Localized: "Pucha hace un buen rato que no lo veo la verdad, siempre andaba
+      en (ubicaci\xF3n por definir), tal vez lo vieron por ah\xED\u2026 "
+    m_Metadata:
+      m_Items: []
+  - m_Id: 47774765062
+    m_Localized: "Mar\xEDa dirige la mirada a sus compa\xF1eras de trabajo, y luego
+      a los Hunters."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 47774765063
+    m_Localized: "Mira, \xBFLes puedo pedir un favor? Es un favor grande igual "
+    m_Metadata:
+      m_Items: []
+  - m_Id: 47774765064
+    m_Localized: "\xBFBueno? "
+    m_Metadata:
+      m_Items: []
+  - m_Id: 47774765065
+    m_Localized: "Yo normalmente le doy comida a los michis de por ac\xE1, pero no
+      puedo salir de la pega hoy, me necesitan, \xBFLe podr\xEDan dar esto a los
+      michis? "
+    m_Metadata:
+      m_Items: []
+  - m_Id: 47774765066
+    m_Localized: "Muchas gracias, los chiquititos necesitan comer igual que nosotros.
+      Ah\xED les marco las ubicaciones en el mapa, aprovechando tambi\xE9n les marco
+      el lugar donde sol\xEDa estar el Flautista, queda cerca de uno de los platitos
+      asi que aprovechen."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 47774765067
+    m_Localized: "Y porfa avisenme si los alimentaron a todos, si no lo hacen antes
+      del atardecer le voy a tener que pedir a alguien m\xE1s."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 47774765068
+    m_Localized: "Ultima cosa, van a tener que ir a buscar la comida, siempre me
+      la dejan en el mismo lugar asi que se los dejo marcado, \xA1Mucha suerte! "
+    m_Metadata:
+      m_Items: []
+  - m_Id: 47774765069
+    m_Localized: 'Si igual ustedes ni me conocen, si tienen tiempo un poquito mas
+      tarde porfa vuelvan. '
+    m_Metadata:
+      m_Items: []
+  - m_Id: 47774765070
+    m_Localized: "\xBFEncontraron a su amigo flautista? "
+    m_Metadata:
+      m_Items: []
+  - m_Id: 47774765071
+    m_Localized: "\xA1Vuelve pa\u2019 aca que necesitamos m\xE1s ayuda! "
+    m_Metadata:
+      m_Items: []
+  - m_Id: 47774765072
+    m_Localized: "Miren, perd\xF3n por pedirles denuevo pero no quiero que los michis
+      pasen hambre, porfa ayudenme. "
+    m_Metadata:
+      m_Items: []
+  - m_Id: 47774765073
+    m_Localized: "\xA1Hola denuevo! \xBFMe dicen que ya le dieron comida a todos?"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 47774765074
+    m_Localized: "Mar\xEDa revisa su mapa."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 47778959360
+    m_Localized: "Igual les faltaron un par, porfa, pa que no pasen hambre los ni\xF1os."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 47778959361
+    m_Localized: "\xBFLe dieron comida a todos? \xA1Mil gracias! "
+    m_Metadata:
+      m_Items: []
+  - m_Id: 47778959362
+    m_Localized: "Mar\xEDa se lanza a Renjiro para abrazarlo ."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 47778959363
+    m_Localized: "Ten\xEDa miedo que iban a pasar hambre, en serio se los agradezco,
+      de hecho... "
+    m_Metadata:
+      m_Items: []
+  references:
+    version: 2
+    RefIds: []
