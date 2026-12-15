@@ -26713,6 +26713,7 @@ GameObject:
   - component: {fileID: 1905486616}
   - component: {fileID: 1905486617}
   - component: {fileID: 1905486619}
+  - component: {fileID: 1905486620}
   - component: {fileID: 1905486618}
   m_Layer: 0
   m_Name: NPC_MailMan
@@ -26811,6 +26812,28 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 96d033ae839de48bca0cdff2932f74a2, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Core.QuestsSystem.NpcQuestGiver
+--- !u!114 &1905486620
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1905486614}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a3534bcb3fe4da0a5b581431f4f1e6e9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::World.NPC
+  routine: []
+  snapDistanceFromPlayer: 0
+  maxWalkSeconds: 60
+  arrivalTolerance: 0.15
+  turnSpeed: 360
+  freezeWhileClockPaused: 1
+  allowTalkWhileWalking: 0
+  animator: {fileID: 0}
+  speedParameter: Speed
+  activityParameter: Activity
 --- !u!208 &1907127913
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -33589,7 +33612,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 9084681849575055479, guid: 802a42c4fc8a8cc4dbb16e4ccb893d1b, type: 3}
       propertyPath: m_AnchoredPosition.y
-      value: 14.999939
+      value: 14.999893
       objectReference: {fileID: 0}
     - target: {fileID: 9145853027511398958, guid: 802a42c4fc8a8cc4dbb16e4ccb893d1b, type: 3}
       propertyPath: m_AnchorMax.y

@@ -10,5 +10,7 @@ namespace PlantsPathCo.DialogueSystem
         /// Returns true and the conversation to play, or false to fall back to the regular index.
         /// </summary>
         bool TryGetConversation(out ConversationSO conversation);
+
+        int Priority => 0;
     }
 }

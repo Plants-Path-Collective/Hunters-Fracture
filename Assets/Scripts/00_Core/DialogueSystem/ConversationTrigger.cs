@@ -3,6 +3,7 @@ using PlantsPathCo.DialogueSystem;
 using Player;
 using Core.Shop;
 using Core.QuestsSystem;
+using World;
 
 [RequireComponent(typeof(Collider))]
 public class ConversationTrigger : MonoBehaviour, IPlayerInteractable
@@ -28,18 +29,27 @@ public class ConversationTrigger : MonoBehaviour, IPlayerInteractable
     private string SaveKey => $"NPC_{npcID}_Conversation";
     private bool playerInRange;
 
-    // Optional provider (e.g. NpcQuestGiver) that can replace the regular conversation.
-    private IConversationOverride conversationOverride;
+    // Optional providers (e.g. NpcQuestGiver, NPC routine) that can replace the regular conversation.
+    // Sorted by IConversationOverride.Priority, highest first.
+    private IConversationOverride[] conversationOverrides;
     private bool playingOverride;
     private bool countsForQuest;
 
+    // Optional routine: can block the interaction (asleep, walking, shop closed).
+    private NPC npc;
+
     public Transform InteractionPoint => transform;
+    public bool CanInteract => npc == null || npc.CanInteract;
     private ShopStage shopStage;
 
     private void Awake()
     {
         conversationIndex = PlayerPrefs.GetInt(SaveKey, 0);
-        conversationOverride = GetComponent<IConversationOverride>();
+
+        conversationOverrides = GetComponents<IConversationOverride>();
+        System.Array.Sort(conversationOverrides, (a, b) => b.Priority.CompareTo(a.Priority));
+
+        npc = GetComponent<NPC>();
         shopStage = GetComponentInChildren<ShopStage>();
     }
 
@@ -59,7 +69,7 @@ public class ConversationTrigger : MonoBehaviour, IPlayerInteractable
 
     public void Interact()
     {
-        if (!playerInRange || playing)
+        if (!playerInRange || playing || !CanInteract)
             return;
 
         if (gameObject.CompareTag("ShopKeeper"))
@@ -77,13 +87,21 @@ public class ConversationTrigger : MonoBehaviour, IPlayerInteractable
 
         bool isOverride = conversation != null;
 
-        // An override (quests) has priority over the NPC's regular conversations.
-        if (!isOverride && conversationOverride != null && conversationOverride.TryGetConversation(out ConversationSO overridden))
+        // An override (quests, NPC routine) has priority over the NPC's regular conversations.
+        if (!isOverride)
         {
-            conversation = overridden;
-            isOverride = true;
+            foreach (IConversationOverride provider in conversationOverrides)
+            {
+                if (!provider.TryGetConversation(out ConversationSO overridden))
+                    continue;
+
+                conversation = overridden;
+                isOverride = true;
+                break;
+            }
         }
-        else if (!isOverride)
+
+        if (!isOverride)
         {
             if (conversations == null || conversations.Length == 0)
                 return;
@@ -118,7 +136,7 @@ public class ConversationTrigger : MonoBehaviour, IPlayerInteractable
             if (QuestManager.Instance != null) QuestManager.Instance.CompleteInteraction(npcID);
         }
 
-        // Override conversations (quests) never move the regular index.
+        // Override conversations (quests, routine) never move the regular index.
         if (playingOverride)
         {
             playingOverride = false;
