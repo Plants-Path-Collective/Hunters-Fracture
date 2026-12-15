@@ -2,7 +2,6 @@ using System.Collections;
 using UnityEngine;
 using Unity.Cinemachine;
 using Core.CombatSystem.ItemSystem;
-using Core.CombatSystem.Units;
 
 namespace Core.UI
 {
@@ -169,8 +168,6 @@ namespace Core.UI
             lastSelected = session.IsHandOver ? null : session.Selected; // nothing is carried TO a character on hand-over
             RefreshCarried();
         }
-
-        public override void SetHints(System.Collections.Generic.IReadOnlyList<InputHint> hints) => hud.SetHints(hints);
 
         public override void SetHoldProgress(float normalized) => hud.SetHoldProgress(normalized);
 

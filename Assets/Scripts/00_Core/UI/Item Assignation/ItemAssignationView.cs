@@ -1,6 +1,4 @@
-using System.Collections.Generic;
 using UnityEngine;
-using UnityEngine.InputSystem;
 using Core.CombatSystem.ItemSystem;
 
 namespace Core.UI
