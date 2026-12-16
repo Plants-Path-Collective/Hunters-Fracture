@@ -1,0 +1,84 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5b11a58205ec3474ca216360e9fa74a8, type: 3}
+  m_Name: La Afligida Shared Data
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Tables.SharedTableData
+  m_TableCollectionName: La Afligida
+  m_TableCollectionNameGuidString: b30f6d093f00f444ab1c587231f19d48
+  m_Entries:
+  - m_Id: 20394348544
+    m_Key: dialogue_quest_afligida_start01
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20411125760
+    m_Key: dialogue_quest_afligida_start02
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20411125761
+    m_Key: dialogue_quest_afligida_start03
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20411125762
+    m_Key: dialogue_quest_afligida_startferiantes01
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20411125763
+    m_Key: dialogue_quest_afligida_startferiantes02
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20411125764
+    m_Key: dialogue_quest_afligida_startferiantes03
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20411125765
+    m_Key: dialogue_quest_afligida_startferiantes04
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20411125766
+    m_Key: dialogue_quest_afligida_startferiantes05
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20411125767
+    m_Key: dialogue_quest_afligida_startferiantes06
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20411125768
+    m_Key: dialogue_quest_afligida_startferiantes07
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20411125769
+    m_Key: dialogue_quest_afligida_startferiantes08
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20411125770
+    m_Key: dialogue_quest_afligida_startferiantes09
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20411125771
+    m_Key: dialogue_quest_afligida_startferiantes10
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20411125772
+    m_Key: dialogue_quest_afligida_startferiantes11
+    m_Metadata:
+      m_Items: []
+  m_Metadata:
+    m_Items: []
+  m_KeyGenerator:
+    rid: 5575455619117219842
+  references:
+    version: 2
+    RefIds:
+    - rid: 5575455619117219842
+      type: {class: DistributedUIDGenerator, ns: UnityEngine.Localization.Tables, asm: Unity.Localization}
+      data:
+        m_CustomEpoch: 1797446249027

@@ -1,0 +1,25 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5be51871efa6c3e4eae1703925c8f5ac, type: 3}
+  m_Name: Mision La Merna
+  m_EditorClassIdentifier: Unity.Localization.Editor::UnityEditor.Localization.StringTableCollection
+  m_SharedTableData: {fileID: 11400000, guid: bb8ee842f0ea5184e9a1944c5ed02711, type: 2}
+  m_Tables:
+  - {fileID: 11400000, guid: 288d7df2c9cac6342a6a4a89c9823919, type: 2}
+  - {fileID: 11400000, guid: 9af9198f6f08ede4b9fb5878ac3a0bcf, type: 2}
+  - {fileID: 11400000, guid: bbdc44178b8aa1b4bb058f5de8868510, type: 2}
+  - {fileID: 11400000, guid: ed55b9dc87aa6b74684148b652bd5380, type: 2}
+  m_Extensions: []
+  m_Group: String Table
+  references:
+    version: 2
+    RefIds: []

@@ -1,0 +1,204 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5b11a58205ec3474ca216360e9fa74a8, type: 3}
+  m_Name: Fuego en La Merna Shared Data
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Tables.SharedTableData
+  m_TableCollectionName: Fuego en La Merna
+  m_TableCollectionNameGuidString: ce4230ee7a7d62c478979d00559551ae
+  m_Entries:
+  - m_Id: 24563486720
+    m_Key: dialogue_quest_fuegoenlamerna_start_01
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24576069632
+    m_Key: dialogue_quest_fuegoenlamerna_start_02
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24576069633
+    m_Key: dialogue_quest_fuegoenlamerna_start_03
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24576069634
+    m_Key: dialogue_quest_fuegoenlamerna_fail_01
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24576069635
+    m_Key: dialogue_quest_fuegoenlamerna_fail_02
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24576069636
+    m_Key: dialogue_quest_fuegoenlamerna_fail_03
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24576069637
+    m_Key: dialogue_quest_fuegoenlamerna_succeed_01
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24576069638
+    m_Key: dialogue_quest_fuegoenlamerna_succeed_02
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24576069639
+    m_Key: dialogue_quest_fuegoenlamerna_succeed_03
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24576069640
+    m_Key: dialogue_quest_fuegoenlamerna_succeed_04
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24576069641
+    m_Key: dialogue_quest_fuegoenlamerna_succeed_05
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24576069642
+    m_Key: dialogue_quest_fuegoenlamerna_succeed_06
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24576069643
+    m_Key: dialogue_quest_fuegoenlamerna_succeed_07
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24576069644
+    m_Key: dialogue_quest_fuegoenlamerna_succeed_08
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24576069645
+    m_Key: dialogue_quest_fuegoenlamerna_succeed_09
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24576069646
+    m_Key: dialogue_quest_fuegoenlamerna_succeed_10
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24576069647
+    m_Key: dialogue_quest_fuegoenlamerna_postboss_01
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24576069648
+    m_Key: dialogue_quest_fuegoenlamerna_postboss_02
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24576069649
+    m_Key: dialogue_quest_fuegoenlamerna_postboss_03
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24576069650
+    m_Key: dialogue_quest_fuegoenlamerna_postboss_04
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24576069651
+    m_Key: dialogue_quest_fuegoenlamerna_postboss_05
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24576069652
+    m_Key: dialogue_quest_fuegoenlamerna_postboss_06
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24576069653
+    m_Key: dialogue_quest_fuegoenlamerna_postboss_07
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24576069654
+    m_Key: dialogue_quest_fuegoenlamerna_postboss_08
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24576069655
+    m_Key: dialogue_quest_fuegoenlamerna_postboss_09
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24576069656
+    m_Key: dialogue_quest_fuegoenlamerna_postboss_10
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24576069657
+    m_Key: dialogue_quest_fuegoenlamerna_entrega_01
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24576069658
+    m_Key: dialogue_quest_fuegoenlamerna_entrega_02
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24576069659
+    m_Key: dialogue_quest_fuegoenlamerna_entrega_03
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24576069660
+    m_Key: dialogue_quest_fuegoenlamerna_entrega_04
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24576069661
+    m_Key: dialogue_quest_fuegoenlamerna_entrega_05
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24576069662
+    m_Key: dialogue_quest_fuegoenlamerna_entrega_06
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24576069663
+    m_Key: dialogue_quest_fuegoenlamerna_entrega_07
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24576069664
+    m_Key: dialogue_quest_fuegoenlamerna_entrega_08
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24576069665
+    m_Key: dialogue_quest_fuegoenlamerna_entrega_09
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24576069666
+    m_Key: dialogue_quest_fuegoenlamerna_entrega_10
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24576069667
+    m_Key: dialogue_quest_fuegoenlamerna_entrega_11
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24576069668
+    m_Key: dialogue_quest_fuegoenlamerna_entrega_12
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24584458240
+    m_Key: dialogue_quest_fuegoenlamerna_entrega_13
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24584458241
+    m_Key: dialogue_quest_fuegoenlamerna_entrega_14
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24584458242
+    m_Key: dialogue_quest_fuegoenlamerna_entrega_15
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24584458243
+    m_Key: dialogue_quest_fuegoenlamerna_entrega_16
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24584458244
+    m_Key: dialogue_quest_fuegoenlamerna_entrega_17
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24584458245
+    m_Key: dialogue_quest_fuegoenlamerna_entrega_18
+    m_Metadata:
+      m_Items: []
+  m_Metadata:
+    m_Items: []
+  m_KeyGenerator:
+    rid: 5575455619117219844
+  references:
+    version: 2
+    RefIds:
+    - rid: 5575455619117219844
+      type: {class: DistributedUIDGenerator, ns: UnityEngine.Localization.Tables, asm: Unity.Localization}
+      data:
+        m_CustomEpoch: 1797446290993

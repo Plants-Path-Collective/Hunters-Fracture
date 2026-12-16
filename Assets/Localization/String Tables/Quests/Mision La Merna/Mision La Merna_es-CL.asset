@@ -1,0 +1,278 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e9620f8c34305754d8cc9a7e49e852d9, type: 3}
+  m_Name: Mision La Merna_es-CL
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Tables.StringTable
+  m_LocaleId:
+    m_Code: es-CL
+  m_SharedData: {fileID: 11400000, guid: bb8ee842f0ea5184e9a1944c5ed02711, type: 2}
+  m_Metadata:
+    m_Items: []
+  m_TableData:
+  - m_Id: 22864793600
+    m_Localized: "La base de los Hunters se encuentra en un suave murmullo, uno de
+      sus agentes ha desaparecido repentinamente, cortando toda comunicaci\xF3n con
+      HQ repentinamente."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22877376512
+    m_Localized: Entre todo este murmullo se escucha un llamado
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22877376513
+    m_Localized: Renjiro, Elowen e Iter por favor reportense al consejo.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22877376514
+    m_Localized: "Es una esteril sala rodeada de ventanas polarizadas, detr\xE1s
+      de ellas se sienta El Consejo, el enigm\xE1tico grupo responsable por el despacho
+      de Hunters a otras dimensiones."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22877376515
+    m_Localized: No suelen pedir visitas en persona.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22877376516
+    m_Localized: "Gracias por venir, necesitamos su ayuda con una misi\xF3n importante."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22877376517
+    m_Localized: "Como ustedes saben, el Violinista es uno de nuestros mejores agentes
+      y hace poco tom\xF3 unas merecidas vacaciones en su dimensi\xF3n de origen."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22877376518
+    m_Localized: "Supuestamente \xE9l se deber\xEDa haber comunicado con nosotros
+      hace unos d\xEDas, pero no hemos podido saber nada, nuestra tecnolog\xEDa tampoco
+      ha podido rastrearlo."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22877376519
+    m_Localized: "Si ese tipo no quiere ser encontrado no ser\xE1 encontrado."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22877376520
+    m_Localized: "Creo que esta situaci\xF3n amerita un poco m\xE1s de preocupaci\xF3n,
+      por, exc\xE9ntrico, que sea."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22877376521
+    m_Localized: "Renjiro est\xE1 en lo correcto, fuera de que no podemos rastrearlo
+      si hemos podido estudiar un poco la dimensi\xF3n. Hemos encontrado una anomal\xEDa
+      temporal."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22877376522
+    m_Localized: '[PELIGRO] no es sensato entrar en [FRACTURAS].'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22877376523
+    m_Localized: "Si bien se agradece su preocupaci\xF3n no podemos dejar esto puede
+      severamente afectar la estabilidad dimensional de el hogar del violinista,
+      necesitamos que investiguen."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22877376524
+    m_Localized: Aceptamos.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22877376525
+    m_Localized: Habla por tu cuenta, demando un bono.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22877376526
+    m_Localized: Hecho.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22877376527
+    m_Localized: "Misi\xF3n recibida, potencial de reconsideraci\xF3n: 0%"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22877376528
+    m_Localized: "Misi\xF3n aceptada."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22877376529
+    m_Localized: "Saldr\xE1n dentro de dos horas, vayan a buscar sus pertenencias."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22877376530
+    m_Localized: "Dudo que funcionen nuestros dispositivos de comunicaci\xF3n, as\xED
+      que por favor cuidense."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22877376531
+    m_Localized: "El grupo reci\xE9n formado se reencuentra en la entrada a la dimensi\xF3n
+      del violinista."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22877376532
+    m_Localized: "Reconozco que no es una misi\xF3n f\xE1cil, pero s\xED es nuestra
+      responsabilidad."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22877376533
+    m_Localized: "Cuidar\xE9 sus espaldas."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22877376534
+    m_Localized: Mas te vale.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22877376535
+    m_Localized: 'Protocolo: [GRATITUD]'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22877376536
+    m_Localized: Iter hace una reverencia.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22877376537
+    m_Localized: "Informaci\xF3n no sobra, hablen con los locales y exploren libremente,
+      estar\xE1n cerca de donde desapareci\xF3 la se\xF1al del Violinista, es un
+      gran mercado que se llama \u201CLa Merna\u201D."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22877376538
+    m_Localized: "\xDAltima cosa, una camarada suya llamada Fasila ya entr\xF3 a
+      la dimensi\xF3n, se va a encontrar con ustedes a penas lleguen."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22877376539
+    m_Localized: Espero un buen resultado con su retorno, mucha suerte.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22877376540
+    m_Localized: Los Hunters cruzan el umbral, y lo primero que notan es el distante
+      bullicio del mercado, pero antes que puedan enfocarse en eso, escucha el chirrido
+      de unas ratas.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22877376541
+    m_Localized: "\xBFDonde est\xE1 Elowen?"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22877376542
+    m_Localized: Una rata muerde a Renjiro.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22877376543
+    m_Localized: "\xA1Au! Estos roedores son m\xE1s agresivos que en mi dimensi\xF3n."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22877376544
+    m_Localized: '[AMENAZA DETECTADA] Protocolo de combate: [ACTIVADO]'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22877376545
+    m_Localized: Iter no creo que eso sea nece-
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22877376546
+    m_Localized: Renjiro es mordido por otra rata.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22877376547
+    m_Localized: '*Chirria violentamente*'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22877376548
+    m_Localized: "Si insistes\u2026"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22877376549
+    m_Localized: "Se\xF1or [RENJIRO] estos animales parecen haber sido alterados."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22877376550
+    m_Localized: "No exhiben apariencias acorde con los datos que me dio la organizaci\xF3n."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22877376551
+    m_Localized: "As\xED es, debemos defendernos."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22877376552
+    m_Localized: "Disculpa chicos, me dieron un serm\xF3n por mi \u201Cmala actitud\u201D,
+      en fin, veo que su misi\xF3n de interactuar con los locales va bastante bien."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22877376553
+    m_Localized: Ellos agredieron.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22877376554
+    m_Localized: En efecto.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22877376555
+    m_Localized: "Siganme, debemos buscar a Fasila, nos dijeron que estar\xEDa ac\xE1
+      cerca."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22877376556
+    m_Localized: "Un extra\xF1o gato blanco con una l\xEDnea azul se mueve hacia
+      el grupo, cuando se les acerca todos tienen la misma visi\xF3n: Una gran ara\xF1a
+      cristalina saliendo de este mismo gato que se les acaba de cruzar."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22877376557
+    m_Localized: Fasila, es un gusto conocerte.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22877376558
+    m_Localized: Igualmente.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22877376559
+    m_Localized: Fasila parece hacer una reverencia con su forma gatuna.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22877376560
+    m_Localized: "\xBF\xA1ESA ES FASILA!?"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22877376561
+    m_Localized: "Pues si, \xBFNo leiste el dossier que nos enviaron?"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22877376562
+    m_Localized: "\u2026"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22877376563
+    m_Localized: "Me disculpo por ella, debemos continuar con nuestra misi\xF3n,
+      \xBFdeseas unirte?"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22877376564
+    m_Localized: "Fasila hace que todos en el grupo vean una imagen de ella junto
+      a Renjiro e Iter hablando con otras personas, Elowen est\xE1 en un basurero."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22877376565
+    m_Localized: Sigamos.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22877376566
+    m_Localized: "Fasila proyecta una sensaci\xF3n de entusiasmo y felicidad a todos
+      en el equipo."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22877376567
+    m_Localized: Fasila se une a la party.
+    m_Metadata:
+      m_Items: []
+  references:
+    version: 2
+    RefIds: []
