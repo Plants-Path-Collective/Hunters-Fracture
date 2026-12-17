@@ -1,0 +1,137 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e9620f8c34305754d8cc9a7e49e852d9, type: 3}
+  m_Name: Intro Alcantarillado_es-CL
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Tables.StringTable
+  m_LocaleId:
+    m_Code: es-CL
+  m_SharedData: {fileID: 11400000, guid: 4fcff500046fbeb429b48c983c6a3279, type: 2}
+  m_Metadata:
+    m_Items: []
+  m_TableData:
+  - m_Id: 22130790400
+    m_Localized: Ven un agujero gigantesco en la pared con un guardia cerca de este.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22147567616
+    m_Localized: Al hablar con el guardia este parece estar horrorizado.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22147567617
+    m_Localized: "No fui yo, llegu\xE9 con ustedes."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22147567618
+    m_Localized: "Buen dia, me disculpo por mi amiga, \xBFSe encuentra bien?"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22147567619
+    m_Localized: Sigo cagado de miedo pero supongo que si.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22147567620
+    m_Localized: "Me disculpo por pedirle esto ahora, estamos buscando un amigo\u2026"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22147567621
+    m_Localized: "El Violinista ro\xF1oso."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22147567622
+    m_Localized: "No sabemos d\xF3nde fue y hemos escuchado de cosas extra\xF1as
+      en el alcantarillado, nos gustar\xEDa entrar para ver si podemos encontrarlo."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22147567623
+    m_Localized: "Nos dijeron que la polic\xEDa de esta zona hab\xEDa hablado con
+      usted respecto a una persona perdida, estamos buscando un amigo\u2026"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22147567624
+    m_Localized: "El Violinista ro\xF1oso."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22147567625
+    m_Localized: "Me disculpo por mi amiga, pero si, estamos buscando al Violinista,
+      escuchamos que era bastante popular por ac\xE1."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22147567626
+    m_Localized: "Claro, sol\xEDa escucharlo todo el rato, m\xE1s de lejos que de
+      cerca por mi pega pero igual, me importa m\xE1s saber de donde sacaste que
+      habl\xE9 con los pacos."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22147567627
+    m_Localized: "Una amable se\xF1ora nos cont\xF3 respecto a una mujer desaparecida
+      llamada Elena, nos dijo que la polic\xEDa le hab\xEDa hablado al respecto."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22147567628
+    m_Localized: Viejas chismosas.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22147567629
+    m_Localized: "Bueno si, Elena fue vista cerca de ac\xE1, antes del hoyo l\xF3gicamente,
+      no estaba ah\xED en el momento pero un compa\xF1ero la vio entrar, parece que
+      fue el \xFAltimo que la vio en persona."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22147567630
+    m_Localized: En la mente de los hunters se ve la imagen de ellos entrando al
+      alcantarillado y encontrando al Violinista.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22147567631
+    m_Localized: "Oiga, \xBFnos podr\xEDa dejar entrar? Queremos ver que hay ah\xED
+      dentro, tal vez encontramos a los perdidos."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22147567632
+    m_Localized: "Quiero que sepan que ustedes no tienen permiso para estar ac\xE1,
+      pero yo no me voy a quedar ac\xE1 para que eso vuelva."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22147567633
+    m_Localized: El guardia le apunta al hoyo en la pared.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22147567634
+    m_Localized: "\xBFEntonces podemos entrar?"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22147567635
+    m_Localized: "Se\xF1orita, con todo respeto algo vivo cre\xF3 este agujero en
+      una pared de cemento con, al parecer bastante poco esfuerzo."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22147567636
+    m_Localized: "Si tu queri\u2019 morir por ir a buscar a tu amigo, adelante, solo
+      no me involucren, chao."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22147567637
+    m_Localized: "El guardia abandona su puesto y se dirige a un carrito llamado
+      \u201CEl Huesillo\u201D"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22147567638
+    m_Localized: Se desbloquea la Alcantarilla.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22147567639
+    m_Localized: No hay tiempo que perder, metanse.
+    m_Metadata:
+      m_Items: []
+  references:
+    version: 2
+    RefIds: []

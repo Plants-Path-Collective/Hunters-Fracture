@@ -1,0 +1,204 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5b11a58205ec3474ca216360e9fa74a8, type: 3}
+  m_Name: Hunters en La Merna Shared Data
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Tables.SharedTableData
+  m_TableCollectionName: Hunters en La Merna
+  m_TableCollectionNameGuidString: d7ec8b26b282ad74c9f517f0de1f89c1
+  m_Entries:
+  - m_Id: 25452679168
+    m_Key: dialogue_quest_huntersenlamerna_start_nomaria01
+    m_Metadata:
+      m_Items: []
+  - m_Id: 25465262080
+    m_Key: dialogue_quest_huntersenlamerna_start_nomaria02
+    m_Metadata:
+      m_Items: []
+  - m_Id: 25465262081
+    m_Key: dialogue_quest_huntersenlamerna_start_nomaria03
+    m_Metadata:
+      m_Items: []
+  - m_Id: 25465262082
+    m_Key: dialogue_quest_huntersenlamerna_start_nomaria04
+    m_Metadata:
+      m_Items: []
+  - m_Id: 25465262083
+    m_Key: dialogue_quest_huntersenlamerna_start_nomaria05
+    m_Metadata:
+      m_Items: []
+  - m_Id: 25465262084
+    m_Key: dialogue_quest_huntersenlamerna_start_nomaria06
+    m_Metadata:
+      m_Items: []
+  - m_Id: 25465262085
+    m_Key: dialogue_quest_huntersenlamerna_start_nomaria07
+    m_Metadata:
+      m_Items: []
+  - m_Id: 25465262086
+    m_Key: dialogue_quest_huntersenlamerna_start_nomaria08
+    m_Metadata:
+      m_Items: []
+  - m_Id: 25465262087
+    m_Key: dialogue_quest_huntersenlamerna_start_nomaria09
+    m_Metadata:
+      m_Items: []
+  - m_Id: 25465262088
+    m_Key: dialogue_quest_huntersenlamerna_start_nomaria10
+    m_Metadata:
+      m_Items: []
+  - m_Id: 25465262089
+    m_Key: dialogue_quest_huntersenlamerna_start_nomaria11
+    m_Metadata:
+      m_Items: []
+  - m_Id: 25465262090
+    m_Key: dialogue_quest_huntersenlamerna_start_nomaria12
+    m_Metadata:
+      m_Items: []
+  - m_Id: 25465262091
+    m_Key: dialogue_quest_huntersenlamerna_start_nomaria13
+    m_Metadata:
+      m_Items: []
+  - m_Id: 25465262092
+    m_Key: dialogue_quest_huntersenlamerna_start_nomaria14
+    m_Metadata:
+      m_Items: []
+  - m_Id: 25465262093
+    m_Key: dialogue_quest_huntersenlamerna_start_nomaria15
+    m_Metadata:
+      m_Items: []
+  - m_Id: 25465262094
+    m_Key: dialogue_quest_huntersenlamerna_start_nomaria16
+    m_Metadata:
+      m_Items: []
+  - m_Id: 25465262095
+    m_Key: dialogue_quest_huntersenlamerna_start_nomaria17
+    m_Metadata:
+      m_Items: []
+  - m_Id: 25465262096
+    m_Key: dialogue_quest_huntersenlamerna_start_nomaria18
+    m_Metadata:
+      m_Items: []
+  - m_Id: 25465262097
+    m_Key: dialogue_quest_huntersenlamerna_start_nomaria19
+    m_Metadata:
+      m_Items: []
+  - m_Id: 25465262098
+    m_Key: dialogue_quest_huntersenlamerna_start_nomaria20
+    m_Metadata:
+      m_Items: []
+  - m_Id: 25465262099
+    m_Key: dialogue_quest_huntersenlamerna_start_nomaria21
+    m_Metadata:
+      m_Items: []
+  - m_Id: 25465262100
+    m_Key: dialogue_quest_huntersenlamerna_start_nomaria22
+    m_Metadata:
+      m_Items: []
+  - m_Id: 25465262101
+    m_Key: dialogue_quest_huntersenlamerna_start_nomaria23
+    m_Metadata:
+      m_Items: []
+  - m_Id: 25465262102
+    m_Key: dialogue_quest_huntersenlamerna_start_nomaria24
+    m_Metadata:
+      m_Items: []
+  - m_Id: 25465262103
+    m_Key: dialogue_quest_huntersenlamerna_jacinta_01
+    m_Metadata:
+      m_Items: []
+  - m_Id: 25465262104
+    m_Key: dialogue_quest_huntersenlamerna_jacinta_02
+    m_Metadata:
+      m_Items: []
+  - m_Id: 25465262105
+    m_Key: "dialogue_quest_huntersenlamerna_jacinta_efra\xEDn_01"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 25465262106
+    m_Key: "dialogue_quest_huntersenlamerna_jacinta_efra\xEDn_02"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 25465262107
+    m_Key: "dialogue_quest_huntersenlamerna_jacinta_noefra\xEDn_01"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 25465262108
+    m_Key: "dialogue_quest_huntersenlamerna_jacinta_noefra\xEDn_02"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 25465262109
+    m_Key: "dialogue_quest_huntersenlamerna_jacinta_noefra\xEDn_03"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 25465262110
+    m_Key: "dialogue_quest_huntersenlamerna_jacinta_noefra\xEDn_04"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 25465262111
+    m_Key: "dialogue_quest_huntersenlamerna_jacinta_noefra\xEDn_05"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 25465262112
+    m_Key: "dialogue_quest_huntersenlamerna_jacinta_noefra\xEDn_06"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 25465262113
+    m_Key: "dialogue_quest_huntersenlamerna_jacinta_noefra\xEDn_07"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 25465262114
+    m_Key: "dialogue_quest_huntersenlamerna_jacinta_noefra\xEDn_08"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 25465262115
+    m_Key: "dialogue_quest_huntersenlamerna_jacinta_efra\xEDnend_01"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 25465262116
+    m_Key: "dialogue_quest_huntersenlamerna_jacinta_efra\xEDnend_02"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 25469456384
+    m_Key: "dialogue_quest_huntersenlamerna_jacinta_efra\xEDnend_03"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 25469456385
+    m_Key: "dialogue_quest_huntersenlamerna_jacinta_efra\xEDnend_04"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 25469456386
+    m_Key: "dialogue_quest_huntersenlamerna_jacinta_efra\xEDnend_05"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 25469456387
+    m_Key: "dialogue_quest_huntersenlamerna_jacinta_efra\xEDnend_06"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 25469456388
+    m_Key: "dialogue_quest_huntersenlamerna_jacinta_efra\xEDnend_07"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 25469456389
+    m_Key: "dialogue_quest_huntersenlamerna_jacinta_efra\xEDnend_08"
+    m_Metadata:
+      m_Items: []
+  m_Metadata:
+    m_Items: []
+  m_KeyGenerator:
+    rid: 5575455619117219845
+  references:
+    version: 2
+    RefIds:
+    - rid: 5575455619117219845
+      type: {class: DistributedUIDGenerator, ns: UnityEngine.Localization.Tables, asm: Unity.Localization}
+      data:
+        m_CustomEpoch: 1797446331945

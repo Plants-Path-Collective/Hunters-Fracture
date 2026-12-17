@@ -1,0 +1,25 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5be51871efa6c3e4eae1703925c8f5ac, type: 3}
+  m_Name: La Afligida
+  m_EditorClassIdentifier: Unity.Localization.Editor::UnityEditor.Localization.StringTableCollection
+  m_SharedTableData: {fileID: 11400000, guid: b30f6d093f00f444ab1c587231f19d48, type: 2}
+  m_Tables:
+  - {fileID: 11400000, guid: a40657a60630a1a47bb4502eabf23ad6, type: 2}
+  - {fileID: 11400000, guid: 7bbe6514cc2da0f47b81531e314b9004, type: 2}
+  - {fileID: 11400000, guid: 00fa9bbd1725e074e8dab679c6350499, type: 2}
+  - {fileID: 11400000, guid: f90b36bd7e9eba84abfefe0ff74b71bc, type: 2}
+  m_Extensions: []
+  m_Group: String Table
+  references:
+    version: 2
+    RefIds: []

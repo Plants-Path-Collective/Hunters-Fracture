@@ -1,0 +1,93 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e9620f8c34305754d8cc9a7e49e852d9, type: 3}
+  m_Name: La Afligida_es-CL
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Tables.StringTable
+  m_LocaleId:
+    m_Code: es-CL
+  m_SharedData: {fileID: 11400000, guid: b30f6d093f00f444ab1c587231f19d48, type: 2}
+  m_Metadata:
+    m_Items: []
+  m_TableData:
+  - m_Id: 20394348544
+    m_Localized: Cerca de la entrada a la Merna los Hunters pueden escuchar a dos
+      feriantes conversando.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20411125760
+    m_Localized: "\xBFOye y d\xF3nde andar\xE1 esa cabra? \xBFElena creo que se llamaba?"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20411125761
+    m_Localized: "\xBFNo escuchaste? Parece que anda desaparecida la pobre, hace
+      poco vinieron los pacos a preguntarme sobre ella."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20411125762
+    m_Localized: Aparece un icono de quest encima de las feriantes.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20411125763
+    m_Localized: "Disculpen la interrupci\xF3n se\xF1oras, escuch\xE9 que hablan
+      de una persona perdida, estamos buscando a un compa\xF1ero que tambi\xE9n desapareci\xF3
+      por aca hace no mucho tiempo."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20411125764
+    m_Localized: "Tocaba la flauta, era bastante bueno pero no sab\xEDa vestirse,
+      y menos ba\xF1arse una vez al d\xEDa."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20411125765
+    m_Localized: Tal vez por eso nunca tocaba en bares.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20411125766
+    m_Localized: "Con raz\xF3n que no lo ve\xEDamos hace rato."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20411125767
+    m_Localized: "Andan desapareciendo por todos lados parece, pero no est\xE1bamos
+      hablando de tu amigo, est\xE1bamos hablando de la Elena, una cabra que pasaba
+      harto por ac\xE1."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20411125768
+    m_Localized: Mira, igual los dos desaparecieron bien cerca uno del otro, puede
+      ser que tenga que ver.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20411125769
+    m_Localized: "Creo que no te podemos ayudar mucho nosotras, pero el \xFAltimo
+      que interrogaron los pacos cuando pasaron fue el jefe de seguridad del mercado,
+      se queda ah\xED hasta la tarde as\xED que si no te tardas mucho deber\xEDas
+      poder hablar con el."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20411125770
+    m_Localized: "Ah\xED te indico, su oficina queda pa\u2019 all\xE1, anda directo
+      nom\xE1s."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20411125771
+    m_Localized: La feriante te indica hacia el norte del mercado, lo marcas en tu
+      mapa.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20411125772
+    m_Localized: "Muchisimas gracias, encontraremos a esta se\xF1orita y a nuestro
+      amigo, les prometo eso."
+    m_Metadata:
+      m_Items: []
+  references:
+    version: 2
+    RefIds: []

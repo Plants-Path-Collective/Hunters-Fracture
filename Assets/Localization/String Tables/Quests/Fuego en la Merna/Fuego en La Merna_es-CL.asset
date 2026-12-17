@@ -1,0 +1,219 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e9620f8c34305754d8cc9a7e49e852d9, type: 3}
+  m_Name: Fuego en La Merna_es-CL
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Tables.StringTable
+  m_LocaleId:
+    m_Code: es-CL
+  m_SharedData: {fileID: 11400000, guid: ce4230ee7a7d62c478979d00559551ae, type: 2}
+  m_Metadata:
+    m_Items: []
+  m_TableData:
+  - m_Id: 24563486720
+    m_Localized: "\xA1Ayuda! \xA1Hay un incendio!"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24576069632
+    m_Localized: "Al llegar, la party ve como un par de locales se est\xE1n incendiando"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24576069633
+    m_Localized: "\xA1Ya po, no te qued\xED ah\xED parado! \xA1Hay agua al fondo!"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24576069634
+    m_Localized: "(sollozando)\xA1Ya no queda nada! \xA1\xBFQu\xE9 hago ahora?!"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24576069635
+    m_Localized: (llorando) No te preocupes, lo solucionaremos de alguna manera.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24576069636
+    m_Localized: "Lo superaremos de alguna manera\u2026"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24576069637
+    m_Localized: "Muchas gracias amigo, se necesitaban m\xE1s manos."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24576069638
+    m_Localized: Un hombre corpulento se le acerca a la party con una mirada cansada
+      y la cara chamuscada
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24576069639
+    m_Localized: Muchas gracias por la ayuda amigos
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24576069640
+    m_Localized: "Pucha les dar\xEDa algo pero bueno, no tengo nada que darles"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24576069641
+    m_Localized: "No esperamos recompensa por ayudar a otro, porfavor perm\xEDtanos
+      ayudar en la reconstrucci\xF3n."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24576069642
+    m_Localized: Se agradece pero ya han hecho mas que suficiente, no se preocupen.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24576069643
+    m_Localized: "Se\xF1or, es importante saber pedir ayuda cuando la necesitas,
+      perm\xEDtenos."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24576069644
+    m_Localized: "Bueno igual no importa, va a tomar caleta de tiempo y esfuerzo
+      rearmar el local, \xA1A menos que tengan alg\xFAn tipo de material m\xE1gico!
+      (Se rie)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24576069645
+    m_Localized: "[MISI\xD3N RECIBIDA]"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24576069646
+    m_Localized: Parece ser una broma Iter.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24576069647
+    m_Localized: "[OBJETIVO DE MISI\xD3N ENCONTRADO]"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24576069648
+    m_Localized: "Iter, lo que te dijo el feriante era una bro\u2026"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24576069649
+    m_Localized: "\xBFLo del material m\xE1gico? Eso se ve m\xE1gico"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24576069650
+    m_Localized: Ven que elowen le apunta a una masa de arcilla que parece responder
+      a sus palabras.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24576069651
+    m_Localized: Hmmm, petaca.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24576069652
+    m_Localized: Ven como la masa se convierte lentamente en la petaca que Elowen
+      lleva consigo misma.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24576069653
+    m_Localized: "Por favor no jueguen con eso, perm\xEDtanme guardarlo, le puede
+      servir al feriante."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24576069654
+    m_Localized: 'Directiva: Debo llevarle la masa al feriante.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24576069655
+    m_Localized: Adelante.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24576069656
+    m_Localized: Renjiro le da la masa a Iter
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24576069657
+    m_Localized: "\xA1Buenas! Gracias por la ayuda denante."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24576069658
+    m_Localized: "El placer es nuestro, venimos con algo que puede arreglar el local
+      dentro de este mismo dia, queremos d\xE1rselo al due\xF1o."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24576069659
+    m_Localized: "\xA1Arturo! \xA1Vente pa\u2019 ca! Dicen que te pueden ayudar."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24576069660
+    m_Localized: "No es momento que me vendan alguna\u2026 \xA1A mira! \xBF\xA1Como
+      estan!?"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24576069661
+    m_Localized: Nos encontramos bien, gracias por preguntar. Venimos con algo que
+      puede ayudarlo a reconstruir su local.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24576069662
+    m_Localized: Iter, adelante
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24576069663
+    m_Localized: Iter saca la masa malleable de un compartimiento en su pecho y se
+      la pasa a Arturo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24576069664
+    m_Localized: "El interfaz es vocal, debe decir el nombre de un [OBJETO] y tomar\xE1
+      su forma."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24576069665
+    m_Localized: "Miren pa\u2019 ca, se que me ayudaron y se los agradezco mucho
+      pero no pueden llegar ac\xE1 y agarrarme pal webeo de esta manera, \xA1SE ME
+      QUEM\xD3 EL LOCAL!"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24576069666
+    m_Localized: "Por favor, no hay trucos aqu\xED, intentelo."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24576069667
+    m_Localized: 'Ya bueno, por ultimo pa que me dejen solo: Local de frutas'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24576069668
+    m_Localized: La masa parece quedarse inerte.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24584458240
+    m_Localized: "Pa que conf\xEDo\u2026"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24584458241
+    m_Localized: La masa comienza a moverse, pueden ver como toma la forma de los
+      soportes, levanta escombros, arregla el techo y hace todo lo posible para tomar
+      la forma del local de don Arturo.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24584458242
+    m_Localized: "Ven como Arturo no puede creer lo que est\xE1 pasando. Viendo al
+      local de pie nuevamente no es capaz de creerlo real, pero al pisar el interior
+      y tocar los estantes, se da cuenta que esto no es un sue\xF1o, cosa que le
+      hace abalanzarse hacia Iter para abrazarlo."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24584458243
+    m_Localized: No hay manera de agradecerles lo suficiente, ese local es mi vida.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24584458244
+    m_Localized: Miren, tomen esto, es lo menos que puedo hacer.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24584458245
+    m_Localized: Muchas gracias, el placer es nuestro.
+    m_Metadata:
+      m_Items: []
+  references:
+    version: 2
+    RefIds: []
