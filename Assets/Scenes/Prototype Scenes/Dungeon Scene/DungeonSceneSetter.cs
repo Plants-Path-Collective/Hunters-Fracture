@@ -34,7 +34,6 @@ namespace Core
 
         protected override void OnSceneReady()
         {
-            UIManager.Instance.inputsHints = inputHints;
             GameManager.Instance.globalVisuals = globalVisuals;
 
             PlayerEntity.Instance.SetCurrentParty(GameManager.Instance.party);
@@ -42,7 +41,10 @@ namespace Core
             ActivateRandomVariant();
 
             TutorialSignals.Raise("dungeon_entered");
+
+            #if UNITY_EDITOR || DEVELOPMENT_BUILD
             Debug.Log($"[DungeonSceneSetter] Scene ready — {InitialActionMap} map active.");
+            #endif
         }
 
         /// <summary>Activates a random variant of the current floor.</summary>

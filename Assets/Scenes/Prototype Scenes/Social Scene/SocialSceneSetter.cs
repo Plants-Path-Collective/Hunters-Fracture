@@ -12,9 +12,9 @@ namespace Core
 
         protected override void OnSceneReady()
         {
-            UIManager.Instance.inputsHints = inputsHints;
-            
+            #if UNITY_EDITOR || DEVELOPMENT_BUILD
             Debug.Log($"[SocialSceneSetter] Scene ready — {InitialActionMap} map active.");
+            #endif
         }
     }
 }

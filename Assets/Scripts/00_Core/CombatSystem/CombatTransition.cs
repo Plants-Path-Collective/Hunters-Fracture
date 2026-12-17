@@ -70,7 +70,6 @@ namespace Core.CombatSystem
             suspendedCamera?.SetActive(false);
 
             GameManager.Instance.cmCameraActive.SetActive(false);
-            UIManager.Instance.inputsHints.SetActive(false);
 
             suspendedPlayer = playerObject;
             suspendedPlayer?.SetActive(false);
@@ -117,7 +116,6 @@ namespace Core.CombatSystem
             GameManager.Instance.globalVisuals.SetActive(true);
 
             GameManager.Instance.cmCameraActive.SetActive(true);
-            UIManager.Instance.inputsHints.SetActive(true);
 
             suspendedCamera?.SetActive(true);
             suspendedCamera = null;

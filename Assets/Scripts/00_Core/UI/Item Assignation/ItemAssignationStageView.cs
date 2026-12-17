@@ -350,7 +350,6 @@ namespace Core.UI
             }
 
             UIManager ui = UIManager.Instance;
-            hiddenHints = ui != null ? ui.inputsHints : null;
             if (hiddenHints != null)
             {
                 hintsWereActive = hiddenHints.activeSelf;

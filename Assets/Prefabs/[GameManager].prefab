@@ -4652,7 +4652,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 0.6784314, g: 0.5647059, b: 0.7176471, a: 1}
+  m_Color: {r: 1, g: 1, b: 1, a: 0.74509805}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -9644,7 +9644,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 08ddca84ead194242812d20842766b1f, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Core.UIManager
-  inputsHints: {fileID: 0}
   beeper: {fileID: 5350722924559327257}
   pauseMenu: {fileID: 5126612662894619318}
   mainPanel: {fileID: 2340743420663935527}
@@ -11533,7 +11532,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 0.8139081, g: 0.7162246, b: 0.8207547, a: 1}
+  m_Color: {r: 1, g: 1, b: 1, a: 0.74509805}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -12231,6 +12230,10 @@ PrefabInstance:
       propertyPath: m_AnchoredPosition.x
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 3137348866575823733, guid: 801b3f7f654a5697ba27d3f1363a9632, type: 3}
+      propertyPath: optionsPanel
+      value: 
+      objectReference: {fileID: 0}
     - target: {fileID: 3157044234634141421, guid: 801b3f7f654a5697ba27d3f1363a9632, type: 3}
       propertyPath: m_AnchoredPosition.x
       value: 0
@@ -12364,10 +12367,6 @@ PrefabInstance:
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 5482905831787913864, guid: 801b3f7f654a5697ba27d3f1363a9632, type: 3}
-      propertyPath: m_AnchoredPosition.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 5508293819318086045, guid: 801b3f7f654a5697ba27d3f1363a9632, type: 3}
       propertyPath: m_AnchoredPosition.x
       value: 0
       objectReference: {fileID: 0}
@@ -12727,6 +12726,8 @@ PrefabInstance:
     - {fileID: 8576643629347923755, guid: 801b3f7f654a5697ba27d3f1363a9632, type: 3}
     m_RemovedGameObjects:
     - {fileID: 2018678055019525436, guid: 801b3f7f654a5697ba27d3f1363a9632, type: 3}
+    - {fileID: 7455510043003145483, guid: 801b3f7f654a5697ba27d3f1363a9632, type: 3}
+    - {fileID: 9212595694276594807, guid: 801b3f7f654a5697ba27d3f1363a9632, type: 3}
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 801b3f7f654a5697ba27d3f1363a9632, type: 3}

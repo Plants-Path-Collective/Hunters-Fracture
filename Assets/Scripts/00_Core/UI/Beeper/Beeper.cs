@@ -39,7 +39,6 @@ namespace Core.UI.Beeper
         [Tooltip("Content area. Hidden while no panel is open; the side menu lives outside of it.")]
         [SerializeField] private GameObject mainPanel;
         [Space(10)]
-        [SerializeField] private GameObject optionsPanel;
         [SerializeField] private GameObject questsPanel;
         [SerializeField] private GameObject calendarPanel;
         [SerializeField] private GameObject mapsPanel;
@@ -49,7 +48,15 @@ namespace Core.UI.Beeper
         [SerializeField] private GameObject partyPanel;
         [SerializeField] private GameObject achievementsPanel;
 
-
+        [Header("--- Mini Panels ---")]
+        [SerializeField] private GameObject hunterAssociationLogo;
+        [Space(10)]
+        [SerializeField] private GameObject questsMiniPanel;
+        [SerializeField] private GameObject calendarMiniPanel;
+        [SerializeField] private GameObject wikiMiniPanel;
+        [SerializeField] private GameObject unitMiniPanel;
+        [SerializeField] private GameObject patyMiniPanel;
+        [SerializeField] private GameObject achievementsMiniPanel;
 
         [Header("Backpack")]
         [SerializeField] private GameObject backpackSlotPrefab;
@@ -95,7 +102,7 @@ namespace Core.UI.Beeper
         {
             allPanels = new[]
             {
-                optionsPanel, questsPanel, calendarPanel, mapsPanel,
+                questsPanel, calendarPanel, mapsPanel,
                 wikiPanel, unitPanel, partyPanel, backpackPanel
             };
 
@@ -219,7 +226,6 @@ namespace Core.UI.Beeper
         #region Panels
 
         // Side-menu buttons: replace whatever is open.
-        public void OpenOptions() => OpenPanel(optionsPanel, nameof(optionsPanel));
         public void OpenMissions() => OpenPanel(questsPanel, nameof(questsPanel));
         public void OpenCalendar() => OpenPanel(calendarPanel, nameof(calendarPanel));
         public void OpenMaps() => OpenPanel(mapsPanel, nameof(mapsPanel));

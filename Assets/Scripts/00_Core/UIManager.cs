@@ -25,10 +25,6 @@ namespace Core
     {
         public static UIManager Instance { get; private set; }
 
-        [Header("HUD")]
-        [Tooltip("Input hints shown while exploring. Hidden while the game is paused.")]
-        public GameObject inputsHints;
-
         [Header("Beeper")]
         [Tooltip("Object with the Beeper component.")]
         [SerializeField] private GameObject beeper;
@@ -104,20 +100,11 @@ namespace Core
 
             if (gameManager != null)
             {
-                gameManager.OnPauseChanged -= HandlePauseChanged;
-                gameManager.OnCombatStateChanged -= HandleCombatStateChanged;
-                gameManager.OnPauseChanged       -= HandlePauseChanged;
                 gameManager.OnPauseReasonChanged -= HandlePauseReasonChanged;
             }
 
             if (RunManager.Instance != null)
                 RunManager.Instance.OnEndScreenRequested -= ShowEndOfDayScreen;
-
-            if (DialogueManager.Instance != null)
-            {
-                DialogueManager.Instance.onConversationStart.RemoveListener(HandleConversationStart);
-                DialogueManager.Instance.onConversationEnd.RemoveListener(HandleConversationEnd);
-            }
 
             Instance = null;
         }
@@ -153,9 +140,7 @@ namespace Core
                 return;
             }
 
-            gameManager.OnPauseChanged       += HandlePauseChanged;
             gameManager.OnPauseReasonChanged += HandlePauseReasonChanged;
-            gameManager.OnCombatStateChanged += HandleCombatStateChanged;
         }
 
         private void SubscribeToInput()
@@ -192,9 +177,6 @@ namespace Core
                 Debug.LogError($"[{nameof(UIManager)}] {nameof(DialogueManager)} is not available.", this);
                 return;
             }
-
-            DialogueManager.Instance.onConversationStart.AddListener(HandleConversationStart);
-            DialogueManager.Instance.onConversationEnd.AddListener(HandleConversationEnd);
         }
 
         #endregion
@@ -213,8 +195,6 @@ namespace Core
         #endregion
 
         #region Pause menu
-        
-        private void HandlePauseChanged(bool isPaused) => UpdateInputHints();
 
         private void HandlePauseReasonChanged(PAUSE_REASON reason, bool isPaused)
         {
@@ -231,11 +211,6 @@ namespace Core
             {
                 pauseMenu.SetActive(false);
             }
-        }
-
-        private void HandleCombatStateChanged(bool inCombat)
-        {
-            UpdateInputHints();
         }
         
         private void OnPauseMenuCancel(InputAction.CallbackContext context) => HandlePauseMenuCancel();
@@ -492,48 +467,7 @@ namespace Core
 
         #endregion
 
-        #region INPUT HINTS
-        private void HandleConversationStart(ConversationSO conversation)
-        {
-            inConversation = true;
-            UpdateInputHints();
-        }
-
-        private void HandleConversationEnd(ConversationSO conversation)
-        {
-            inConversation = false;
-            UpdateInputHints();
-        }
-
-        /// <summary>
-        /// Centraliza la visibilidad de las pistas de input. Se ocultan durante pausa,
-        /// combate o conversación; en cualquier otro caso se muestran.
-        /// </summary>
-        private void UpdateInputHints()
-        {
-            if (inputsHints == null) return;
-
-            bool shouldShow = gameManager != null
-                        && !gameManager.paused
-                        && !InCombat
-                        && !inConversation;
-
-            inputsHints.SetActive(shouldShow);
-        }
-
-        public void ToggleinputHints()
-        {
-            if (inputsHints.activeSelf)
-            {
-                inputsHints.SetActive(false);
-            }
-            else
-            {
-                inputsHints.SetActive(true);
-            }
-        }
-
-        #endregion
+        #region PROGRESS
     
         /// <summary>
         /// Wipes quest, challenge and tutorial progress, then deletes their save files.
@@ -577,5 +511,7 @@ namespace Core
                 }
             }
         }
+
+        #endregion
     }
 }
