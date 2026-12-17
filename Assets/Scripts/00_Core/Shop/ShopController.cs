@@ -95,6 +95,7 @@ namespace Core.Shop
         private float inputBlockedUntil;
 
         public bool IsOpen { get; private set; }
+        public static Action<bool> Toggled;
 
         /// <summary>Raised after an item/consumable was bought and delivered.</summary>
         public event Action<IShopProduct> ItemPurchased;
@@ -204,6 +205,8 @@ namespace Core.Shop
                 inputBlockedUntil = Time.unscaledTime + 0.15f; // ignore the press that opened the shop
                 onOpened?.Invoke();
             }
+
+            Toggled?.Invoke(true);
         }
 
         public void Close() => Close(raiseClosedEvent: true);
@@ -223,6 +226,7 @@ namespace Core.Shop
             IsOpen = false;
 
             if (raiseClosedEvent) onClosed?.Invoke();
+            Toggled?.Invoke(false);
         }
 
         /// <summary>Forces every shop to re-roll its items and stock (dev console).</summary>

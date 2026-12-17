@@ -25,19 +25,7 @@ namespace Core.Clock
         /// True if the gate is open right now. Also true when no <see cref="GameClock"/> exists,
         /// so test scenes without the persistent objects keep working.
         /// </summary>
-        public bool IsOpen
-        {
-            get
-            {
-                GameClock clock = GameClock.Instance;
-                bool isOpen = clock == null || clock.IsIn(allowedPhases);
-                string phase = clock != null ? clock.CurrentPhase.ToString() : "no GameClock (open by default)";
-                Debug.Log(
-                    $"[PhaseGate] '{name}' evaluated: phase={phase}, allowed={allowedPhases}, open={isOpen}.",
-                    this);
-                return isOpen;
-            }
-        }
+        public bool IsOpen => GameClock.Instance == null || GameClock.Instance.IsIn(allowedPhases);
 
         /// <summary>Returns the message that explains why the gate is closed in the current phase.</summary>
         public LocalizedString GetClosedMessage()

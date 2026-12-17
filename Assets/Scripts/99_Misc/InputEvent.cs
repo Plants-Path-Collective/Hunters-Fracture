@@ -1,9 +1,9 @@
 using System;
 using UnityEngine;
-using UnityEngine.Events;
 using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.LowLevel;
 using UnityEngine.UI;
+using Core.UI.Hints;
 
 public class InputEvent : MonoBehaviour
 {
@@ -43,9 +43,30 @@ public class InputEvent : MonoBehaviour
         UnregisterListener();
     }
 
+    /// <summary>Overrides the prefab sprites, for hints that use a different action.</summary>
+    public void SetSprites(InputGlyphs glyphs)
+    {
+        keyboardMouseSprite = glyphs.keyboardMouse;
+        gamepadSprite = glyphs.gamepad;
+        xboxGamepadSprite = glyphs.xbox;
+        playStationGamepadSprite = glyphs.playStation;
+        nintendoSprite = glyphs.nintendo;
+        UpdateSprite(CurrentInputType);
+    }
+
     private static void DetectInputType(InputEventPtr eventPtr, InputDevice device)
     {
         if (!eventPtr.IsA<StateEvent>() && !eventPtr.IsA<DeltaStateEvent>())
+            return;
+
+        // Ignore stick drift and idle reports: require a real actuation.
+        bool actuated = false;
+        foreach (InputControl _ in eventPtr.EnumerateChangedControls(device, 0.2f))
+        {
+            actuated = true;
+            break;
+        }
+        if (!actuated)
             return;
 
         InputType inputType;

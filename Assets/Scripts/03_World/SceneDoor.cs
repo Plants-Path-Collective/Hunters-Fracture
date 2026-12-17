@@ -2,7 +2,6 @@ using UnityEngine;
 using UnityEngine.Events;
 using UnityEngine.Localization;
 using UnityEngine.SceneManagement;
-using UnityEngine.UI;
 using Core;
 using Core.Clock;
 using Player;
@@ -35,8 +34,13 @@ namespace World
 
         [Header("Hold")]
         [SerializeField, Min(0f)] private float holdDuration = 0.8f;
-        [Tooltip("Optional. Filled image that shows the hold progress.")]
-        [SerializeField] private Image promptFill;
+
+        [Header("Input Hint")]
+        [SerializeField] private LocalizedString hintLabel;
+        [SerializeField, Range(1, 10)] private int hintPriority = 5;
+
+        public LocalizedString HintLabel => hintLabel;
+        public int HintPriority => hintPriority;
 
         [Header("Rules")]
         [Tooltip("Optional. If assigned and closed, the door refuses to open. Leave empty for an always-open door.")]
@@ -53,12 +57,11 @@ namespace World
         private bool entering;
         public Transform InteractionPoint => transform;
         public float HoldDuration => holdDuration;
-        public bool CanInteract => !entering;
+        public bool CanInteract => playerInRange && !entering;
+        public bool IsBlocked => phaseGate != null && !phaseGate.IsOpen;
+        public float HoldProgress { get; private set; }
 
-        public void OnHoldProgress(float progress)
-        {
-            if (promptFill != null) promptFill.fillAmount = progress;
-        }
+        public void OnHoldProgress(float progress) => HoldProgress = progress;
 
         private void Reset()
         {
@@ -93,6 +96,7 @@ namespace World
         protected virtual void OnDisable()
         {
             SetPlayerInRange(false);
+            HoldProgress = 0f;
         }
 
         private void SetPlayerInRange(bool value)

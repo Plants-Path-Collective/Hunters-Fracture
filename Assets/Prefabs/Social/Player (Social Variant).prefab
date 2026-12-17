@@ -10,6 +10,7 @@ GameObject:
   m_Component:
   - component: {fileID: 7413021274718116223}
   - component: {fileID: 7499840620797358623}
+  - component: {fileID: 9086462431542887095}
   - component: {fileID: 837621823787099386}
   - component: {fileID: 7076314993782943862}
   - component: {fileID: 2708809965844764703}
@@ -54,6 +55,20 @@ MonoBehaviour:
   deceleration: 15
   rotationSpeed: 720
   cinemachineBrain: {fileID: 0}
+  modelRoot: {fileID: 7968162390398288827}
+  weaponRoot: {fileID: 0}
+--- !u!114 &9086462431542887095
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5313629951579403049}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a1d33d044670ab870a65207432a2ab7d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Core.UI.Hints.InteractionHintSource
 --- !u!114 &837621823787099386
 MonoBehaviour:
   m_ObjectHideFlags: 0

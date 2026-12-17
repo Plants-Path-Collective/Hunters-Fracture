@@ -1,9 +1,11 @@
 using System.Collections.Generic;
-using Core;
 using Unity.Cinemachine;
 using UnityEngine;
 using UnityEngine.AI;
 using UnityEngine.InputSystem;
+using Core;
+using Core.Shop;
+using Core.UI.Hints;
 
 namespace Player
 {
@@ -23,6 +25,11 @@ namespace Player
         [Header("Camera")]
         [SerializeField] private CinemachineBrain cinemachineBrain;
 
+        [Header("Visuals")]
+        [SerializeField] private GameObject modelRoot;
+        [SerializeField] private GameObject weaponRoot;
+
+
         // ── Private state ─────────────────────────────────────────────────────
 
         private NavMeshAgent _agent;
@@ -35,6 +42,7 @@ namespace Player
         private InputAction _socialMoveAction;
         private InputAction _dungeonMoveAction;
         private IPlayerInteractable _holding;
+        private InteractionHintSource _hintSource;
         private float _holdTimer;
         private bool _inputUnavailableWarningLogged;
 
@@ -46,6 +54,7 @@ namespace Player
         {
             _agent    = GetComponent<NavMeshAgent>();
             _animator = GetComponent<Animator>();
+            _hintSource = GetComponent<InteractionHintSource>();
 
             // We drive rotation ourselves (camera-relative facing); the agent should only
             // constrain position to the NavMesh, never auto-rotate or auto-path on its own.
@@ -63,11 +72,13 @@ namespace Player
         private void OnEnable()
         {
             TrySubscribeToInput();
+            ShopController.Toggled += HandleShopToggled;
         }
 
         private void Start()
         {
             TrySubscribeToInput();
+            ShopController.Toggled += HandleShopToggled;
         }
 
         private void OnDisable()
@@ -82,6 +93,9 @@ namespace Player
             // Limpiar input al deshabilitarse para no heredar estado sucio
             _rawInput = Vector2.zero;
             _nearbyInteractables.Clear();
+
+            if (_hintSource != null) _hintSource.SetTarget(null);
+            ShopController.Toggled -= HandleShopToggled;
         }
 
         private bool TrySubscribeToInput()
@@ -169,6 +183,9 @@ namespace Player
 
         private void UpdateInteraction()
         {
+            IPlayerInteractable focused = FindNearest();
+            if (_hintSource != null) _hintSource.SetTarget(focused); // null hides the hint
+
             InputManager input = InputManager.Instance;
             InputAction action = input != null ? input.GetInteractAction(input.CurrentMap) : null;
             if (action == null) { ResetHold(); return; }
@@ -176,13 +193,13 @@ namespace Player
             if (action.WasPressedThisFrame())
             {
                 ResetHold();
-                _holding = FindNearest();
+                _holding = focused;
             }
 
             if (_holding == null) return;
 
             // Released, or walked closer to something else.
-            if (!action.IsPressed() || FindNearest() != _holding) { ResetHold(); return; }
+            if (!action.IsPressed() || focused != _holding) { ResetHold(); return; }
 
             _holdTimer += Time.deltaTime;
             float duration = _holding.HoldDuration;
@@ -195,7 +212,6 @@ namespace Player
             ResetHold(); // fires once per press
             target.Interact();
         }
-
         private IPlayerInteractable FindNearest()
         {
             IPlayerInteractable nearest = null;
@@ -292,6 +308,18 @@ namespace Player
         {
             if (_animator == null) return;
             _animator.SetFloat(AnimMoveSpeed, _currentSpeed / moveSpeed, 0.1f, Time.deltaTime);
+        }
+
+        private void SetModelVisible(bool visible)
+        {
+            if (modelRoot != null) modelRoot.SetActive(visible);
+            if (weaponRoot != null) weaponRoot.SetActive(visible);
+        }
+        
+        private void HandleShopToggled(bool isOpen) 
+        {
+            Debug.Log($"[Player] Shop open={isOpen}, model={modelRoot}, weapon={weaponRoot}", this);
+            SetModelVisible(!isOpen);
         }
     }
 }

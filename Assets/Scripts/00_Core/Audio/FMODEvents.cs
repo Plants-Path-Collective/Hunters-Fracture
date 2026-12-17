@@ -10,6 +10,9 @@ namespace Core.Audio
         [field: Header("Music")]
         [field: SerializeField] public EventReference CombatMusic { get; private set; }
 
+        [field: Header("UI")]
+        [field: SerializeField] public EventReference InputHintAppear { get; private set; }
+
 
         private void Awake()
         {

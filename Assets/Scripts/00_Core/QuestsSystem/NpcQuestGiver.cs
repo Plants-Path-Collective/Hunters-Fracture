@@ -27,9 +27,42 @@ namespace Core.QuestsSystem
             if (trigger != null) trigger.SetRequest(false);
         }
 
-        public bool TryGetConversation(out ConversationSO conversation)
+        /// <summary>True if the next conversation offers a quest or turns one in.</summary>
+        public bool HasQuestAction =>
+            TryFind(out _, out SLOT slot) && (slot == SLOT.Offer || slot == SLOT.TurnIn);
+
+        /// <summary>True if this NPC has a quest to offer or receive, but not in the current phase.</summary>
+        public bool IsWaitingForPhase
+        {
+            get
+            {
+                if (!isActiveAndEnabled || !Bind()) return false;
+
+                foreach (QuestSO quest in manager.Quests)
+                {
+                    if (quest == null) continue;
+                    QUEST_STATE state = manager.GetState(quest);
+
+                    if (state == QUEST_STATE.ReadyToTurnIn && quest.EffectiveTurnInNpcID == trigger.NpcID
+                        && !QuestManager.InTurnInWindow(quest) && HasLines(quest.turnInConversation))
+                        return true;
+
+                    if (state == QUEST_STATE.Available && quest.giverNpcID == trigger.NpcID
+                        && !QuestManager.InOfferWindow(quest) && HasLines(quest.offerConversation))
+                        return true;
+                }
+
+                return false;
+            }
+        }
+
+        public bool TryGetConversation(out ConversationSO conversation) =>
+            TryFind(out conversation, out _);
+
+        private bool TryFind(out ConversationSO conversation, out SLOT found)
         {
             conversation = null;
+            found = default;
             if (!isActiveAndEnabled || !Bind()) return false;
 
             foreach (SLOT slot in System.Enum.GetValues(typeof(SLOT)))
@@ -37,9 +70,10 @@ namespace Core.QuestsSystem
                 foreach (QuestSO quest in manager.Quests)
                 {
                     ConversationSO candidate = Pick(quest, slot);
-                    if (candidate == null || candidate.lines == null || candidate.lines.Length == 0) continue;
+                    if (!HasLines(candidate)) continue;
 
                     conversation = candidate;
+                    found = slot;
                     return true;
                 }
             }

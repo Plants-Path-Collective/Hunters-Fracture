@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using DG.Tweening;
 using UnityEngine;
-using UnityEngine.UI;
+using UnityEngine.Localization;
 using Core;
 using Core.UI;
 using Core.TutorialSystem;
@@ -27,10 +27,15 @@ namespace World
         [Header("Placeholders, replace with 3D Models later")]
         [SerializeField] private Transform lidPivot;
 
-        [Header("Hold Prompt")]
+        [Header("Hold")]
         [SerializeField, Min(0f)] private float holdDuration = 0.8f;
-        [SerializeField] private GameObject promptRoot;
-        [SerializeField] private Image promptFill;
+
+        [Header("Input Hint")]
+        [SerializeField] private LocalizedString hintLabel;
+        [SerializeField, Range(1, 10)] private int hintPriority = 5;
+
+        public LocalizedString HintLabel => hintLabel;
+        public int HintPriority => hintPriority;
 
         private bool claimed;
 
@@ -40,35 +45,13 @@ namespace World
         public bool CanInteract => !claimed;
         public void Interact() => OpenChest();
 
-        public void OnHoldProgress(float progress)
-        {
-            if (promptFill != null) promptFill.fillAmount = progress;
-        }
-
-        private void Awake()
-        {
-            if (promptFill == null)
-            {
-                Debug.LogError("[Chest] 'promptFill' is not assigned.", this);
-                return;
-            }
-
-            // Configured here so it doesn't depend on Inspector setup.
-            // These properties live on the Image, so InputEvent swapping the sprite doesn't reset them.
-            promptFill.type = Image.Type.Filled;
-            promptFill.fillMethod = Image.FillMethod.Vertical;
-            promptFill.fillOrigin = (int)Image.OriginVertical.Bottom;
-            promptFill.fillAmount = 0f;
-
-            if (promptRoot != null)
-                promptRoot.transform.rotation = Quaternion.identity;
-        }
+        public float HoldProgress { get; private set; }
+        public void OnHoldProgress(float progress) => HoldProgress = progress;
 
         private void Start()
         {
             RandomizeRewards();
             claimed = false;
-            SetPromptVisible(false);
         }
 
         private void RandomizeRewards()
@@ -106,7 +89,7 @@ namespace World
         {
             if (claimed) return;
             claimed = true;
-            SetPromptVisible(false);
+            HoldProgress = 0f;
 
             // Stop the player and the world while the lid opens
             InputManager input = InputManager.Instance;
@@ -129,31 +112,6 @@ namespace World
 
                     TutorialSignals.Raise("chest_opened");
                 });
-        }
-
-        private void SetPromptVisible(bool visible)
-        {
-            if (promptRoot != null)
-            {
-                promptRoot.SetActive(visible);
-                if (visible) promptRoot.transform.rotation = Quaternion.identity;
-            }
-
-            if (promptFill != null) promptFill.fillAmount = 0f;
-        }
-
-        private void OnTriggerEnter(Collider other)
-        {
-            if (!other.CompareTag("Player")) return;
-
-            SetPromptVisible(!claimed);
-        }
-
-        private void OnTriggerExit(Collider other)
-        {
-            if (!other.CompareTag("Player")) return;
-
-            SetPromptVisible(false);
         }
     }
 }

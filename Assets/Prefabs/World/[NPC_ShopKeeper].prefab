@@ -468,7 +468,6 @@ MonoBehaviour:
   slotPrefab: {fileID: 5729096660836439025, guid: 18f132af0e24c1f348b28d93d07c661e, type: 3}
   itemsAnchor: {fileID: 5517230726013568860}
   consumablesAnchor: {fileID: 4474703737580950698}
-  cursor: {fileID: 0}
   itemSpacingX: 0.5
   itemSpacingY: 0.5
   itemColumns: 2
@@ -480,8 +479,6 @@ MonoBehaviour:
   itemsBounds: {x: 0.75, y: 0.75}
   consumablesBounds: {x: 0.75, y: 0.75}
   minSpacing: 0.1
-  cursorOffset: {x: 0.05, y: 0.05, z: 0}
-  cursorSmoothTime: 0.07
 --- !u!1 &6309662444463373665
 GameObject:
   m_ObjectHideFlags: 0
@@ -693,10 +690,32 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ConversationTrigger
   shopCatalog: {fileID: 11400000, guid: f1dcbb953f32b7695bf9087e5d17dc54, type: 2}
   playing: 0
-  npcID: 200
+  npcID: 1000000000
   conversations: []
   request: 0
   conversationIndex: 0
+  hintLabel:
+    m_TableReference:
+      m_TableCollectionName: GUID:f0d6af3bf629de14285f0c5fbbed27b8
+    m_TableEntryReference:
+      m_KeyId: 54254320101838848
+      m_Key: 
+    m_FallbackState: 0
+    m_WaitForCompletion: 0
+    m_LocalVariables: []
+  questHintLabel:
+    m_TableReference:
+      m_TableCollectionName: GUID:f0d6af3bf629de14285f0c5fbbed27b8
+    m_TableEntryReference:
+      m_KeyId: 54256066828128256
+      m_Key: 
+    m_FallbackState: 0
+    m_WaitForCompletion: 0
+    m_LocalVariables: []
+  hintPriority: 5
+  references:
+    version: 2
+    RefIds: []
 --- !u!195 &7044598563828428360
 NavMeshAgent:
   m_ObjectHideFlags: 0

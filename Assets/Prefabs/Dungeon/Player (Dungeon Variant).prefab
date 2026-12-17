@@ -217,6 +217,14 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 7499840620797358623, guid: 598095c7719d9c4409696b5f50a4d0b4, type: 3}
+      propertyPath: modelRoot
+      value: 
+      objectReference: {fileID: 2782045655348802045}
+    - target: {fileID: 7499840620797358623, guid: 598095c7719d9c4409696b5f50a4d0b4, type: 3}
+      propertyPath: weaponRoot
+      value: 
+      objectReference: {fileID: 5654367563537888074}
     - target: {fileID: 7967826649268827091, guid: 598095c7719d9c4409696b5f50a4d0b4, type: 3}
       propertyPath: party
       value: 
@@ -315,6 +323,11 @@ MonoBehaviour:
   recruitableUnits:
   - {fileID: 11400000, guid: ab499c9d0fd509e2187cbf1e8540346e, type: 2}
   - {fileID: 11400000, guid: f55b8a5438a6c3e0cb7a033396927db5, type: 2}
+--- !u!1 &2782045655348802045 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 7968162390398288827, guid: 598095c7719d9c4409696b5f50a4d0b4, type: 3}
+  m_PrefabInstance: {fileID: 5192464220094640710}
+  m_PrefabAsset: {fileID: 0}
 --- !u!4 &3381923083409828665 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 7413021274718116223, guid: 598095c7719d9c4409696b5f50a4d0b4, type: 3}

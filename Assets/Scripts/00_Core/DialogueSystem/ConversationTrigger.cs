@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.Localization;
 using PlantsPathCo.DialogueSystem;
 using Player;
 using Core.Shop;
@@ -37,9 +38,48 @@ public class ConversationTrigger : MonoBehaviour, IPlayerInteractable
 
     // Optional routine: can block the interaction (asleep, walking, shop closed).
     private NPC npc;
+    private NpcQuestGiver questGiver;
 
     public Transform InteractionPoint => transform;
-    public bool CanInteract => npc == null || npc.CanInteract;
+    public bool CanInteract
+    {
+        get
+        {
+            if (!playerInRange || (npc != null && !npc.CanInteract)) return false;
+            RefreshState();
+            return hasSomething || isBlocked;
+        }
+    }
+
+    public bool IsBlocked
+    {
+        get { RefreshState(); return isBlocked; }
+    }
+
+    // Cached per frame: the hint system asks several times and the quest lookup allocates.
+    private int stateFrame = -1;
+    private bool hasSomething;
+    private bool isBlocked;
+    private bool isQuestRelated;
+
+    [Header("Input Hint")]
+    [SerializeField] private LocalizedString hintLabel;
+    [Tooltip("Shown while there is a quest to accept or progress. Empty = always use Hint Label.")]
+    [SerializeField] private LocalizedString questHintLabel;
+    [SerializeField, Range(1, 10)] private int hintPriority = 5;
+
+    public LocalizedString HintLabel
+    {
+        get
+        {
+            RefreshState();
+            return isQuestRelated && questHintLabel != null && !questHintLabel.IsEmpty
+                ? questHintLabel
+                : hintLabel;
+        }
+    }
+    public int HintPriority => hintPriority;
+
     private ShopStage shopStage;
 
     private void Awake()
@@ -50,6 +90,7 @@ public class ConversationTrigger : MonoBehaviour, IPlayerInteractable
         System.Array.Sort(conversationOverrides, (a, b) => b.Priority.CompareTo(a.Priority));
 
         npc = GetComponent<NPC>();
+        questGiver = GetComponent<NpcQuestGiver>();
         shopStage = GetComponentInChildren<ShopStage>();
     }
 
@@ -67,27 +108,39 @@ public class ConversationTrigger : MonoBehaviour, IPlayerInteractable
             playerInRange = false;
     }
 
-    public void Interact()
+    private void RefreshState()
     {
-        if (!playerInRange || playing || !CanInteract)
-            return;
+        if (stateFrame == Time.frameCount) return;
+        stateFrame = Time.frameCount;
 
         if (gameObject.CompareTag("ShopKeeper"))
         {
-            ShopController.Instance.Open(shopCatalog, shopStage);
+            hasSomething = true;
+            isBlocked = false;
+            isQuestRelated = false;
             return;
         }
 
-        ConversationSO conversation = null;
-        bool pending = false;
+        hasSomething = TryResolveConversation(out _, out _, out _, out bool questStep);
+        bool waiting = (questGiver != null && questGiver.IsWaitingForPhase)
+            || (QuestManager.Instance != null && QuestManager.Instance.IsTalkWaitingForPhase(npcID));
+        isBlocked = !hasSomething && waiting;
+        isQuestRelated = isBlocked || questStep || (questGiver != null && questGiver.HasQuestAction);
+    }
 
-        // A quest step that targets this NPC has the highest priority.
+    // Priority: quest step, then overrides (quest giver, routine), then the regular conversations.
+    private bool TryResolveConversation(out ConversationSO conversation, out bool isOverride,
+        out bool pending, out bool questStep)
+    {
+        conversation = null;
+        pending = false;
+
         if (QuestManager.Instance != null)
             QuestManager.Instance.GetInteraction(npcID, out conversation, out pending);
 
-        bool isOverride = conversation != null;
+        questStep = conversation != null;
+        isOverride = questStep;
 
-        // An override (quests, NPC routine) has priority over the NPC's regular conversations.
         if (!isOverride)
         {
             foreach (IConversationOverride provider in conversationOverrides)
@@ -101,16 +154,24 @@ public class ConversationTrigger : MonoBehaviour, IPlayerInteractable
             }
         }
 
-        if (!isOverride)
-        {
-            if (conversations == null || conversations.Length == 0)
-                return;
+        if (!isOverride && conversations != null && conversations.Length > 0)
+            conversation = conversations[Mathf.Clamp(conversationIndex, 0, conversations.Length - 1)];
 
-            int index = Mathf.Clamp(conversationIndex, 0, conversations.Length - 1);
-            conversation = conversations[index];
+        return conversation != null && conversation.lines != null && conversation.lines.Length > 0;
+    }
+
+    public void Interact()
+    {
+        if (!playerInRange || playing || !CanInteract)
+            return;
+
+        if (gameObject.CompareTag("ShopKeeper"))
+        {
+            ShopController.Instance.Open(shopCatalog, shopStage);
+            return;
         }
 
-        if (conversation == null || conversation.lines == null || conversation.lines.Length == 0)
+        if (!TryResolveConversation(out ConversationSO conversation, out bool isOverride, out bool pending, out _))
         {
             Debug.LogWarning($"[{nameof(ConversationTrigger)}] No valid conversation configured for '{name}'.", this);
             return;

@@ -1,5 +1,6 @@
 using System;
 using UnityEngine;
+using Core.Clock;
 using PlantsPathCo.DialogueSystem;
 
 namespace Core.QuestsSystem
@@ -19,6 +20,13 @@ namespace Core.QuestsSystem
 
             [Tooltip("Played after it was counted, while the step is still active. Empty = its usual conversation.")]
             public ConversationSO doneConversation;
+
+            [Tooltip("Phases in which talking to this NPC counts. None = any phase.")]
+            public DAY_PHASE phases;
+
+            /// <summary>True if talking counts right now. Also true without a GameClock (test scenes).</summary>
+            public bool AllowsNow =>
+                phases == DAY_PHASE.None || GameClock.Instance == null || GameClock.Instance.IsIn(phases);
         }
 
         [SerializeField] private Entry[] entries = Array.Empty<Entry>();

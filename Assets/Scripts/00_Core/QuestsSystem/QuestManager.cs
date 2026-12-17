@@ -395,6 +395,8 @@ namespace Core.QuestsSystem
 
                 if (!progress[quest].doneNpcs.Contains(npcID))
                 {
+                    if (!entry.AllowsNow) continue; // wrong phase: the NPC behaves as usual
+
                     conversation = entry.pendingConversation;
                     pending = true;
                     return;
@@ -404,13 +406,26 @@ namespace Core.QuestsSystem
             }
         }
 
+        /// <summary>True if a talk step targets this NPC, but not in the current phase.</summary>
+        public bool IsTalkWaitingForPhase(int npcID)
+        {
+            foreach (var pair in progress)
+            {
+                if (TryGetEntry(pair.Key, npcID, out InteractConditionSO.Entry entry)
+                    && !pair.Value.doneNpcs.Contains(npcID) && !entry.AllowsNow)
+                    return true;
+            }
+
+            return false;
+        }
+
         /// <summary>Call when a conversation with an NPC has finished.</summary>
         public void CompleteInteraction(int npcID)
         {
             foreach (QuestSO quest in new List<QuestSO>(progress.Keys))
             {
                 RefreshExpiration(quest);
-                if (!TryGetEntry(quest, npcID, out _)) continue;
+                if (!TryGetEntry(quest, npcID, out InteractConditionSO.Entry entry) || !entry.AllowsNow) continue;
 
                 QuestProgress p = progress[quest];
                 if (p.doneNpcs.Contains(npcID)) continue;
