@@ -15,6 +15,12 @@ MonoBehaviour:
   m_GroupName: Localization-String-Tables-Chinese (Simplified) (zh-Hans)
   m_GUID: 9992784de0b555946905221a034eaf28
   m_SerializeEntries:
+  - m_GUID: 00569195ef2fa1440a5ffbdb6cc214ca
+    m_Address: Fuego en La Merna_zh-Hans
+    m_ReadOnly: 1
+    m_SerializedLabels:
+    - Locale-zh-Hans
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 0444d9cb9af7f8f4c9e0590e5869f3e0
     m_Address: UI_Combat_zh-Hans
     m_ReadOnly: 1
@@ -29,6 +35,12 @@ MonoBehaviour:
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 1d116016ef2add0f783392a0ca72945a
     m_Address: Units_Elowen_zh-Hans
+    m_ReadOnly: 1
+    m_SerializedLabels:
+    - Locale-zh-Hans
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 26f585d73443cd8409fe6e4a965da99b
+    m_Address: Hunters en La Merna_zh-Hans
     m_ReadOnly: 1
     m_SerializedLabels:
     - Locale-zh-Hans
@@ -75,6 +87,12 @@ MonoBehaviour:
     m_SerializedLabels:
     - Locale-zh-Hans
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 7f572c2e06d7eeb42a5f6b9e2a53b1cc
+    m_Address: El Alma de la Merna_zh-Hans
+    m_ReadOnly: 1
+    m_SerializedLabels:
+    - Locale-zh-Hans
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 8d27c1c85c76594e7991c574f645b59f
     m_Address: Misc_zh-Hans
     m_ReadOnly: 1
@@ -83,6 +101,12 @@ MonoBehaviour:
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 94cb14d65c08b81b1adb6a6d8cd49c9a
     m_Address: UI_Inputs_zh-Hans
+    m_ReadOnly: 1
+    m_SerializedLabels:
+    - Locale-zh-Hans
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 954df110953799b48ab41205ba584051
+    m_Address: Intro Alcantarillado_zh-Hans
     m_ReadOnly: 1
     m_SerializedLabels:
     - Locale-zh-Hans
@@ -111,6 +135,12 @@ MonoBehaviour:
     m_SerializedLabels:
     - Locale-zh-Hans
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: ed55b9dc87aa6b74684148b652bd5380
+    m_Address: Mision La Merna_zh-Hans
+    m_ReadOnly: 1
+    m_SerializedLabels:
+    - Locale-zh-Hans
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: f2cdc2c99e2b70be6afb7ff34a2c68aa
     m_Address: Units_Fasila_zh-Hans
     m_ReadOnly: 1
@@ -125,6 +155,12 @@ MonoBehaviour:
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: f6613a64dbed3f503885b2b106674cfe
     m_Address: UI_Statuses_zh-Hans
+    m_ReadOnly: 1
+    m_SerializedLabels:
+    - Locale-zh-Hans
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: f90b36bd7e9eba84abfefe0ff74b71bc
+    m_Address: La Afligida_zh-Hans
     m_ReadOnly: 1
     m_SerializedLabels:
     - Locale-zh-Hans

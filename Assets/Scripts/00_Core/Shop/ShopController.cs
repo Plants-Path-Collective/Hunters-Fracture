@@ -1,4 +1,5 @@
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using System.Globalization;
 using TMPro;
@@ -17,7 +18,7 @@ namespace Core.Shop
     {
         public static ShopController Instance;
 
-        private enum State { Closed, Browsing, Confirming }
+        private enum State { Closed, Browsing, Confirming, Assigning }
 
         // The stage of the vendor that is open right now (each vendor has its own).
         private ShopStage stage;
@@ -73,7 +74,7 @@ namespace Core.Shop
         [Header("Hooks (extra things to do on open / close)")]
         [Tooltip("Raised when the shop opens. The input map switch and the clock pause are already handled.")]
         [SerializeField] private UnityEvent onOpened;
-        [Tooltip("Raised when the shop closes (not when an item purchase hands control to the assignment UI). Undo what onOpened did.")]
+        [Tooltip("Raised when the shop closes. Undo what onOpened did.")]
         [SerializeField] private UnityEvent onClosed;
 
         private static readonly CultureInfo Clp = new("es-CL");
@@ -209,9 +210,7 @@ namespace Core.Shop
             Toggled?.Invoke(true);
         }
 
-        public void Close() => Close(raiseClosedEvent: true);
-
-        private void Close(bool raiseClosedEvent)
+        public void Close()
         {
             if (!IsOpen) return;
 
@@ -225,7 +224,7 @@ namespace Core.Shop
             state = State.Closed;
             IsOpen = false;
 
-            if (raiseClosedEvent) onClosed?.Invoke();
+            onClosed?.Invoke();
             Toggled?.Invoke(false);
         }
 
@@ -433,7 +432,7 @@ namespace Core.Shop
 
             status.text = $"Bought {entry.Product.DisplayName}!";
             ItemPurchased?.Invoke(entry.Product);
-            if (IsOpen) RefreshAll(); // Deliver may have closed the shop
+            RefreshAll();
         }
 
         private bool Deliver(ShopService s, ShopEntry entry)
@@ -450,12 +449,17 @@ namespace Core.Shop
                         leftover =>
                         {
                             // Only possible with allowLeaveItems on: the player left without taking it.
-                            if (leftover.Count > 0) s.Refund(entry);
+                            bool refunded = leftover.Count > 0;
+                            if (refunded) s.Refund(entry);
+                            StartCoroutine(ResumeAfterAssignation(refunded));
                         });
 
-                    // The assignment UI now owns the clock pause and the input map, so close
-                    // without raising onClosed (it would fight with the assignment UI).
-                    if (opened) Close(raiseClosedEvent: false);
+                    // The shop stays open (stage, clock pause, hidden player); only its HUD steps aside.
+                    if (opened)
+                    {
+                        state = State.Assigning;
+                        hudRoot.SetActive(false);
+                    }
                     else EnterShopMap(); // failed: we're refunded and still in the shop
                     return opened;
 
@@ -467,6 +471,20 @@ namespace Core.Shop
                 default:
                     return false;
             }
+        }
+
+        // Waits a frame so the assignment UI finishes restoring its input map before the shop takes it back.
+        private IEnumerator ResumeAfterAssignation(bool refunded)
+        {
+            yield return null;
+            if (!IsOpen || state != State.Assigning) yield break; // closed or reopened meanwhile
+
+            state = State.Browsing;
+            EnterShopMap();
+            hudRoot.SetActive(true);
+            if (refunded) status.text = "Item not taken. You were refunded.";
+            RefreshAll();
+            inputBlockedUntil = Time.unscaledTime + 0.15f; // ignore the press that closed the assignment UI
         }
 
         // ── HUD ───────────────────────────────────────────────────────────────

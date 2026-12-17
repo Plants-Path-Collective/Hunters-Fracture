@@ -15,6 +15,12 @@ MonoBehaviour:
   m_GroupName: Localization-String-Tables-Japanese (Japan) (ja-JP)
   m_GUID: 8b18f0df0de19034abdb6ec6fa0ce6ff
   m_SerializeEntries:
+  - m_GUID: 00fa9bbd1725e074e8dab679c6350499
+    m_Address: La Afligida_ja-JP
+    m_ReadOnly: 1
+    m_SerializedLabels:
+    - Locale-ja-JP
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 0bf3d1faea1537a4e92e36abe0a0dfe1
     m_Address: UI_Common_ja-JP
     m_ReadOnly: 1
@@ -35,6 +41,12 @@ MonoBehaviour:
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 2426ec35c1464c14a8fc00b2205f8a55
     m_Address: UI_Dialogue_ja-JP
+    m_ReadOnly: 1
+    m_SerializedLabels:
+    - Locale-ja-JP
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 434f091c8a0bc4a45bf97fc07c1bb4c3
+    m_Address: Intro Alcantarillado_ja-JP
     m_ReadOnly: 1
     m_SerializedLabels:
     - Locale-ja-JP
@@ -69,6 +81,12 @@ MonoBehaviour:
     m_SerializedLabels:
     - Locale-ja-JP
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 7883db08917fd334c8f85d21db341f5e
+    m_Address: Hunters en La Merna_ja-JP
+    m_ReadOnly: 1
+    m_SerializedLabels:
+    - Locale-ja-JP
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 86a3598d82fae4442bfa89b510238bf1
     m_Address: ManitoDeGato_ja-JP
     m_ReadOnly: 1
@@ -89,6 +107,18 @@ MonoBehaviour:
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: b49a1db01c9c20850a342bee49e212dc
     m_Address: UI_Units_ja-JP
+    m_ReadOnly: 1
+    m_SerializedLabels:
+    - Locale-ja-JP
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: bbdc44178b8aa1b4bb058f5de8868510
+    m_Address: Mision La Merna_ja-JP
+    m_ReadOnly: 1
+    m_SerializedLabels:
+    - Locale-ja-JP
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: ce00b335ba574e54fa87adfebbd7ea6b
+    m_Address: Fuego en La Merna_ja-JP
     m_ReadOnly: 1
     m_SerializedLabels:
     - Locale-ja-JP
@@ -131,6 +161,12 @@ MonoBehaviour:
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: f036df874c4742a8aad5696b1ba8ccc9
     m_Address: UI_Inputs_ja-JP
+    m_ReadOnly: 1
+    m_SerializedLabels:
+    - Locale-ja-JP
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: f56ee3c39a68db54f922a9e59211609f
+    m_Address: El Alma de la Merna_ja-JP
     m_ReadOnly: 1
     m_SerializedLabels:
     - Locale-ja-JP

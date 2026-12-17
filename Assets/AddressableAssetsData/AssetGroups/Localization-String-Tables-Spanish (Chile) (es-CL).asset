@@ -15,6 +15,24 @@ MonoBehaviour:
   m_GroupName: Localization-String-Tables-Spanish (Chile) (es-CL)
   m_GUID: d54102ff98379a4449f513561a0fee95
   m_SerializeEntries:
+  - m_GUID: 0b2cc1db0786b194e9d6d0baa41367f2
+    m_Address: El Alma de la Merna_es-CL
+    m_ReadOnly: 1
+    m_SerializedLabels:
+    - Locale-es-CL
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 1f68ba4e5599bf6498df7dc1d004e420
+    m_Address: Fuego en La Merna_es-CL
+    m_ReadOnly: 1
+    m_SerializedLabels:
+    - Locale-es-CL
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 288d7df2c9cac6342a6a4a89c9823919
+    m_Address: Mision La Merna_es-CL
+    m_ReadOnly: 1
+    m_SerializedLabels:
+    - Locale-es-CL
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 40977293f486f164e8c3354ea568980d
     m_Address: UI_Dialogue_es-CL
     m_ReadOnly: 1
@@ -51,6 +69,12 @@ MonoBehaviour:
     m_SerializedLabels:
     - Locale-es-CL
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 6d02ebfc9c504ad4fa08a3bf6fc01289
+    m_Address: Intro Alcantarillado_es-CL
+    m_ReadOnly: 1
+    m_SerializedLabels:
+    - Locale-es-CL
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 755a2ca92be347449a2cc13388786d54
     m_Address: UI_Menus_es-CL
     m_ReadOnly: 1
@@ -83,6 +107,12 @@ MonoBehaviour:
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 9bfe014f855ae0e22a985ff8ac2bd06c
     m_Address: Demos_es-CL
+    m_ReadOnly: 1
+    m_SerializedLabels:
+    - Locale-es-CL
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: a40657a60630a1a47bb4502eabf23ad6
+    m_Address: La Afligida_es-CL
     m_ReadOnly: 1
     m_SerializedLabels:
     - Locale-es-CL
@@ -137,6 +167,12 @@ MonoBehaviour:
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: f3f54785907c99c20b0c0000f2342bf9
     m_Address: Units_Iter_es-CL
+    m_ReadOnly: 1
+    m_SerializedLabels:
+    - Locale-es-CL
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: ff83eb8602fc4784ead1435ddca71402
+    m_Address: Hunters en La Merna_es-CL
     m_ReadOnly: 1
     m_SerializedLabels:
     - Locale-es-CL
