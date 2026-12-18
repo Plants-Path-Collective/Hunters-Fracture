@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 96ef97f3b73f92199af7c172fa5469fb, type: 3}
   m_Name: ShopCatalog_Callejon
   m_EditorClassIdentifier: Assembly-CSharp::Core.Shop.ShopCatalogSO
-  shopName: Callejon
+  shopName: "Callej\xF3n"
   entries:
   - product: {fileID: 11400000, guid: 1dd8b4c5929214759a45c25f2ffb7a99, type: 2}
     price: 1700

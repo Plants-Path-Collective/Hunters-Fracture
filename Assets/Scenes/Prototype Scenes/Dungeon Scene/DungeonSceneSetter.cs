@@ -20,7 +20,6 @@ namespace Core
             public List<GameObject> variants = new List<GameObject>();
         }
 
-        public GameObject inputHints;
         public GameObject globalVisuals;
 
         [Header("--- Dungeon Floors ---")]
