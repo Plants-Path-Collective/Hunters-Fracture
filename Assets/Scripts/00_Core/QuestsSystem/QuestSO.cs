@@ -90,6 +90,10 @@ namespace Core.QuestsSystem
         [Tooltip("The quest moves to the next step when the current condition is met. After the last step it waits for the turn-in.")]
         public List<QuestStep> steps = new();
 
+        [Tooltip("Shown in the Beeper as the last step once every step is done " +
+                 "(e.g. 'Talk with the Vendor and give him the Completo').")]
+        public LocalizedString turnInDescription;
+
         [Header("Conversations (leave empty to use the NPC's regular conversation)")]
         [Tooltip("Giver, quest Available. Its answers use AcceptQuestActionSO (accept) or nothing (refuse).")]
         public ConversationSO offerConversation;

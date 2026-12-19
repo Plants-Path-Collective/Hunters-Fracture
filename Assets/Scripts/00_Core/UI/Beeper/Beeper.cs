@@ -6,7 +6,9 @@ using UnityEngine.UI;
 using Core.CombatSystem;
 using Core.CombatSystem.Backpack;
 using Core.CombatSystem.Units;
+using Core.QuestsSystem;
 using Core.TutorialSystem;
+using TMPro;
 
 namespace Core.UI.Beeper
 {
@@ -58,6 +60,15 @@ namespace Core.UI.Beeper
         [SerializeField] private GameObject patyMiniPanel;
         [SerializeField] private GameObject achievementsMiniPanel;
 
+        [Header("Quests")]
+        [Tooltip("Button with a TMP_Text label. One per quest.")]
+        [SerializeField] private Button questRowPrefab;
+        [SerializeField] private Transform activeQuestsContainer;
+        [SerializeField] private Transform completedQuestsContainer;
+        [Tooltip("Optional. Heading + box of each list; hidden while that list is empty.")]
+        [SerializeField] private GameObject activeQuestsSection;
+        [SerializeField] private GameObject completedQuestsSection;
+
         [Header("Backpack")]
         [SerializeField] private GameObject backpackSlotPrefab;
 
@@ -69,6 +80,13 @@ namespace Core.UI.Beeper
         [SerializeField] private MiniPartySlot miniPartySlotPrefab;
 
         private AllyParty subscribedParty;
+
+        // Quests
+        private readonly Dictionary<QuestSO, Button> questRows = new();
+        private QuestSO selectedQuest;
+        private QuestManager subscribedQuests;
+        private QuestMiniPanelView questMiniView;
+        private GameObject[] allMiniPanels;
 
         private readonly List<MiniPartySlot> unitSlotViews = new();
         private int unitIndex;
@@ -103,8 +121,17 @@ namespace Core.UI.Beeper
             allPanels = new[]
             {
                 questsPanel, calendarPanel, mapsPanel,
-                wikiPanel, unitPanel, partyPanel, backpackPanel
+                wikiPanel, unitPanel, partyPanel, backpackPanel, achievementsPanel
             };
+
+            allMiniPanels = new[]
+            {
+                questsMiniPanel, calendarMiniPanel, wikiMiniPanel,
+                unitMiniPanel, patyMiniPanel, achievementsMiniPanel
+            };
+
+            if (questsMiniPanel != null)
+                questMiniView = questsMiniPanel.GetComponent<QuestMiniPanelView>();
 
             if (beeperVisuals == null)
             {
@@ -142,6 +169,7 @@ namespace Core.UI.Beeper
             positionTween?.Kill();
             beeperVisuals.SetActive(true);
             SubscribeToParty();
+            SubscribeToQuests();
             SetVisualsY(hiddenPositionY);
             SelectMenuControl();
 
@@ -159,6 +187,7 @@ namespace Core.UI.Beeper
 
             positionTween?.Kill();
             UnsubscribeFromParty();
+            UnsubscribeFromQuests();
             positionTween = null;
             isVisible = false;
 
@@ -288,6 +317,22 @@ namespace Core.UI.Beeper
 
             panel.SetActive(true);
 
+            // A section replaces the association logo; its mini panel opens when an item is picked.
+            HideMiniPanels();
+            SetLogoVisible(false);
+
+            if (panel == questsPanel)
+            {
+                RenderQuestList();
+                ScrollToTop(activeQuestsContainer);
+                ScrollToTop(completedQuestsContainer);
+                if (questRows.Count == 0)
+                {
+                    SelectMenuControl();
+                    return;
+                }
+            }
+
             if (panel == backpackPanel)
             {
                 RenderBackpackSlots();
@@ -313,6 +358,10 @@ namespace Core.UI.Beeper
             if (mainPanel != null)
                 mainPanel.SetActive(false);
 
+            selectedQuest = null;
+            HideMiniPanels();
+            SetLogoVisible(true);
+
             RestoreMenuSelection();
         }
 
@@ -325,6 +374,9 @@ namespace Core.UI.Beeper
             panelStack.Clear();
             menuSelection = null;
             backpackIndex = 0;
+            selectedQuest = null;
+            HideMiniPanels();
+            SetLogoVisible(true);
 
             if (allPanels != null)
             {
@@ -423,6 +475,190 @@ namespace Core.UI.Beeper
 
             Debug.LogWarning($"[Beeper] Panel '{selectionRoot.name}' has no active, " +
                              $"interactable {nameof(Selectable)} to focus.", this);
+        }
+
+        #endregion
+
+        #region Mini panels
+
+        private void HideMiniPanels()
+        {
+            if (allMiniPanels == null) return;
+
+            foreach (GameObject miniPanel in allMiniPanels)
+            {
+                if (miniPanel != null)
+                    miniPanel.SetActive(false);
+            }
+        }
+
+        private void SetLogoVisible(bool visible)
+        {
+            if (hunterAssociationLogo != null)
+                hunterAssociationLogo.SetActive(visible);
+        }
+
+        private static void ScrollToTop(Transform container)
+        {
+            ScrollRect scroll = container != null ? container.GetComponentInParent<ScrollRect>() : null;
+            if (scroll == null) return;
+
+            Canvas.ForceUpdateCanvases();
+            scroll.verticalNormalizedPosition = 1f;
+        }
+
+        private static void ClearChildren(Transform container)
+        {
+            // Detach first: Destroy is deferred and the old children would still count in the layout.
+            for (int i = container.childCount - 1; i >= 0; i--)
+            {
+                Transform child = container.GetChild(i);
+                child.SetParent(null, false);
+                Destroy(child.gameObject);
+            }
+        }
+
+        private static string Localized(UnityEngine.Localization.LocalizedString text) =>
+            text == null || text.IsEmpty ? string.Empty : text.GetLocalizedString();
+
+        #endregion
+
+        #region Quests
+
+        private void SubscribeToQuests()
+        {
+            UnsubscribeFromQuests();
+
+            subscribedQuests = QuestManager.Instance;
+            if (subscribedQuests != null)
+                subscribedQuests.OnQuestChanged += HandleQuestChanged;
+        }
+
+        private void UnsubscribeFromQuests()
+        {
+            if (subscribedQuests != null)
+                subscribedQuests.OnQuestChanged -= HandleQuestChanged;
+            subscribedQuests = null;
+        }
+
+        private void HandleQuestChanged(QuestSO quest)
+        {
+            if (questsPanel != null && questsPanel.activeInHierarchy)
+                RenderQuestList();
+        }
+
+        /// <summary>Active (incl. ready to turn in) and completed quests. Expired and unavailable ones are not listed.</summary>
+        private void RenderQuestList()
+        {
+            QuestManager manager = QuestManager.Instance;
+            if (manager == null || questRowPrefab == null ||
+                activeQuestsContainer == null || completedQuestsContainer == null)
+            {
+                Debug.LogError($"[Beeper] Quest list needs a QuestManager, the row prefab and both containers.", this);
+                return;
+            }
+
+            QuestSO reselect = selectedQuest;
+            ClearChildren(activeQuestsContainer);
+            ClearChildren(completedQuestsContainer);
+            questRows.Clear();
+
+            int activeCount = 0, completedCount = 0;
+            foreach (QuestSO quest in manager.Quests)
+            {
+                if (quest == null) continue;
+
+                QUEST_STATE state = manager.GetState(quest);
+                Transform parent;
+                if (state == QUEST_STATE.Active || state == QUEST_STATE.ReadyToTurnIn)
+                {
+                    parent = activeQuestsContainer;
+                    activeCount++;
+                }
+                else if (state == QUEST_STATE.Completed)
+                {
+                    parent = completedQuestsContainer;
+                    completedCount++;
+                }
+                else continue;
+
+                Button row = Instantiate(questRowPrefab, parent, false);
+                TMP_Text label = row.GetComponentInChildren<TMP_Text>(true);
+                if (label != null) label.text = Localized(quest.title);
+
+                QuestSO captured = quest;
+                row.onClick.AddListener(() => ShowQuestDetails(captured));
+                questRows[quest] = row;
+            }
+
+            if (activeQuestsSection != null) activeQuestsSection.SetActive(activeCount > 0);
+            if (completedQuestsSection != null) completedQuestsSection.SetActive(completedCount > 0);
+
+            // The list was rebuilt while open (a quest changed): keep focus and details on the same quest.
+            if (reselect != null && questRows.TryGetValue(reselect, out Button row2))
+            {
+                EventSystem.current?.SetSelectedGameObject(row2.gameObject);
+                ShowQuestDetails(reselect);
+            }
+            else
+            {
+                selectedQuest = null;
+                if (questsMiniPanel != null) questsMiniPanel.SetActive(false);
+            }
+        }
+
+        private void ShowQuestDetails(QuestSO quest)
+        {
+            if (quest == null) return;
+
+            if (questMiniView == null)
+            {
+                Debug.LogError($"[Beeper] {nameof(questsMiniPanel)} needs a {nameof(QuestMiniPanelView)}.", this);
+                return;
+            }
+
+            selectedQuest = quest;
+            questsMiniPanel.SetActive(true);   
+            questMiniView.Show(Localized(quest.title), BuildQuestSteps(quest));
+        }
+
+        /// <summary>Completed steps, the current one and (once every step is done) the turn-in. Never future steps.</summary>
+        private static List<QuestMiniPanelView.StepLine> BuildQuestSteps(QuestSO quest)
+        {
+            var lines = new List<QuestMiniPanelView.StepLine>();
+            QuestManager manager = QuestManager.Instance;
+            if (manager == null) return lines;
+
+            QUEST_STATE state = manager.GetState(quest);
+            bool completed = state == QUEST_STATE.Completed;
+            bool allStepsDone = completed || state == QUEST_STATE.ReadyToTurnIn;
+
+            int current = allStepsDone
+                ? quest.steps.Count
+                : Mathf.Clamp(manager.GetStepIndex(quest), 0, quest.steps.Count);
+
+            for (int i = 0; i < current; i++)
+                AddLine(lines, Localized(quest.steps[i].description), done: true);
+
+            if (!allStepsDone && current < quest.steps.Count)
+            {
+                string text = Localized(quest.steps[current].description);
+                if (manager.TryGetCurrentStep(quest, out _, out int count, out int target) && target > 1)
+                    text += $" ({count}/{target})";
+
+                AddLine(lines, text, done: false);
+            }
+
+            if (allStepsDone)
+                AddLine(lines, Localized(quest.turnInDescription), done: completed);
+
+            return lines;
+        }
+
+        private static void AddLine(List<QuestMiniPanelView.StepLine> lines, string text, bool done)
+        {
+            if (string.IsNullOrEmpty(text)) return; // an unwritten description would only leave a blank row
+            lines.Add(new QuestMiniPanelView.StepLine { text = text, done = done });
         }
 
         #endregion
