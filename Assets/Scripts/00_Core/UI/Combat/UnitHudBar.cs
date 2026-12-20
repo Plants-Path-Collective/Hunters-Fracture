@@ -5,7 +5,7 @@ using UnityEngine;
 using UnityEngine.UI;
 using Core.CombatSystem.Units;
 
-namespace Core.UI
+namespace Core.UI.Combat
 {
     /// <summary>
     /// Screen-space HP/SP bar bound to ONE Unit at a time. Used for the ally bars (one instance

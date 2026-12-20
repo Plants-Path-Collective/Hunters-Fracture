@@ -4,7 +4,7 @@ using UnityEngine;
 using UnityEngine.UI;
 using Core.CombatSystem.StatusSystem;
 
-namespace Core.UI
+namespace Core.UI.Combat
 {
     /// <summary>
     /// One status on one unit's bars. UnitBarsView spawns it, then drives it with SetStatus (first

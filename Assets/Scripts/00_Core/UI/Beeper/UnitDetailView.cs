@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using Core.UI;
 using Core.CombatSystem.Units;
 using Core.CombatSystem.ItemSystem;
 using UnityEngine;
@@ -336,10 +337,10 @@ namespace Core.UI.Beeper
                 return;
             }
 
-            if (!itemPrefab.TryGetComponent(out RewardItemView prefabView))
+            if (!itemPrefab.TryGetComponent(out ItemStackView prefabView))
             {
-                Debug.LogError($"[{nameof(UnitDetailView)}] Reward item prefab must have a " +
-                            $"{nameof(RewardItemView)} component on its root.", itemPrefab);
+                Debug.LogError($"[{nameof(UnitDetailView)}] Item prefab must have a " +
+                            $"{nameof(ItemStackView)} component on its root.", itemPrefab);
                 return;
             }
 
@@ -352,7 +353,7 @@ namespace Core.UI.Beeper
                 if (item == null)
                     continue;
 
-                RewardItemView itemView = Instantiate(prefabView, inventoryContainer, false);
+                ItemStackView itemView = Instantiate(prefabView, inventoryContainer, false);
                 itemView.Bind(item, entry.Value);
                 spawnedItemViews.Add(itemView.gameObject);
             }

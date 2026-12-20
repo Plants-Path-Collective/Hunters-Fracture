@@ -3,7 +3,7 @@ using UnityEngine;
 using Core.CombatSystem.Units;
 using Core.CombatSystem.StatusSystem;
 
-namespace Core.UI
+namespace Core.UI.Combat
 {
     /// <summary>
     /// Keeps a container of StatusIcon objects in sync with a Unit's statuses and indicators.

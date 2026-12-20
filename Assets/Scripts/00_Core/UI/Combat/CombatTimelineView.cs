@@ -4,7 +4,7 @@ using Core.CombatSystem;
 using Core.CombatSystem.Units;
 using DG.Tweening;
 
-namespace Core.UI
+namespace Core.UI.Combat
 {
     /// <summary>
     /// Arc turn-order timeline. Slot 0 is the unit acting now, the next slots are the queue in

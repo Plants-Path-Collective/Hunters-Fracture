@@ -13,7 +13,7 @@ using Core.CombatSystem.ItemSystem;
 using Core.CombatSystem.SkillSystem;
 using Core.UI.Beeper;
 
-namespace Core.UI
+namespace Core.UI.Combat
 {
     /// <summary>
     /// Combat HUD. Listens to CombatController (turn flow) and CombatInputHandler (target cursor,

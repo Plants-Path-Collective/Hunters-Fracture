@@ -3,7 +3,7 @@ using UnityEngine;
 using UnityEngine.UI;
 using Core.CombatSystem.Units;
 
-namespace Core.UI
+namespace Core.UI.Combat
 {
     /// <summary>
     /// World-space status icons that live on the Unit prefab and bind themselves to the Unit above

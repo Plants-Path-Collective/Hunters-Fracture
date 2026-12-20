@@ -4,7 +4,7 @@ using UnityEngine.UI;
 using Core.CombatSystem.SkillSystem;
 using UnityEngine.Localization;
 
-namespace Core.UI
+namespace Core.UI.Combat
 {
     public class SkillSlotView : MonoBehaviour
     {

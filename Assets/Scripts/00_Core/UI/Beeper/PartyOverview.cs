@@ -6,7 +6,7 @@ using UnityEngine.UI;
 using Core.CombatSystem;
 using Core.CombatSystem.Units;
 
-namespace Core.UI
+namespace Core.UI.Beeper
 {
     /// <summary>
     /// Shows the three combat slots (left, mid, right; any of them can be empty) and the bench.

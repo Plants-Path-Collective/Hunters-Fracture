@@ -6,7 +6,7 @@ using Core.CombatSystem.SkillSystem;
 using Core.CombatSystem.Units;
 using UnityEngine.Localization;
 
-namespace Core.UI
+namespace Core.UI.Combat
 {
     /// <summary>Skills list. Driven only by CombatInputHandler's menu events.</summary>
     public class SkillsMenuView : MonoBehaviour

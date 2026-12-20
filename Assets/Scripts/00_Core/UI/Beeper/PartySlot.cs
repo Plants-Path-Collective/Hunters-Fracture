@@ -6,7 +6,7 @@ using TMPro;
 using Core.CombatSystem.Units;
 using UnityEngine.Localization;
 
-namespace Core.UI
+namespace Core.UI.Beeper
 {
     public class PartySlot : MonoBehaviour,
         IPointerEnterHandler, IPointerExitHandler, ISelectHandler, IDeselectHandler

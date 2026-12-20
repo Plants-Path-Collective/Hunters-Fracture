@@ -3,7 +3,7 @@ using UnityEngine;
 using UnityEngine.Localization;
 using UnityEngine.UI;
 
-namespace Core.UI
+namespace Core.UI.Combat
 {
     /// <summary>
     /// Ultimate button of one ally panel: name, SP cost, the key to hold, and a description that

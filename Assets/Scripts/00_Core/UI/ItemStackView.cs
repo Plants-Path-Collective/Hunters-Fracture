@@ -6,10 +6,9 @@ using Core.CombatSystem.ItemSystem;
 namespace Core.UI
 {
     /// <summary>
-    /// One item icon of the rewards screen. 
-    /// Used for the icons inside each unit row (with a stack count).
+    /// Displays an item icon and quantity in a reusable UI entry.
     /// </summary>
-    public class ItemInInventoryView : MonoBehaviour
+    public class ItemStackView : MonoBehaviour
     {
         [SerializeField] private Image icon;
         [Tooltip("Optional: shows 'xN' when the quantity is greater than 1.")]
@@ -30,7 +29,7 @@ namespace Core.UI
             if (quantityLabel != null)
             {
                 quantityLabel.gameObject.SetActive(quantity > 1);
-                quantityLabel.text = $"x {quantity}";
+                quantityLabel.text = $"x{quantity}";
             }
 
             SetSelected(false);

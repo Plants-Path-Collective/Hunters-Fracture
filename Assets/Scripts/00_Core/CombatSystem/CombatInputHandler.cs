@@ -9,7 +9,7 @@ using Core.CombatSystem.Units;
 using Core.CombatSystem.SkillSystem;
 using Core.CombatSystem.Backpack;
 using Core.CombatSystem.StatusSystem;
-using Core.UI;
+using Core.UI.Combat;
 using InputSystem;
 using JetBrains.Annotations;
 

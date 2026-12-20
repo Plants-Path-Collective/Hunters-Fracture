@@ -547,7 +547,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 8f88ffc3ec460d99aba2088d9b1cb343, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Core.UI.CombatUIManager
+  m_EditorClassIdentifier: Assembly-CSharp::Core.UI.Combat.CombatUIManager
   combat: {fileID: 127349026}
   inputHandler: {fileID: 127349031}
   worldCamera: {fileID: 961739752}
@@ -1257,7 +1257,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 44f0b529132abad29a34fdd5dea20393, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Core.UI.CombatTimelineView
+  m_EditorClassIdentifier: Assembly-CSharp::Core.UI.Combat.CombatTimelineView
   combat: {fileID: 127349026}
   container: {fileID: 259990082}
   entryPrefab: {fileID: 7914162203064796321, guid: d97f1d0ea6c5764ca8d97b0b6900e5e5, type: 3}
@@ -2190,7 +2190,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: be33bcd04f9d56d518b8a36b26bfaa72, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Core.UI.UltimateButtonView
+  m_EditorClassIdentifier: Assembly-CSharp::Core.UI.Combat.UltimateButtonView
 --- !u!1 &435587514
 GameObject:
   m_ObjectHideFlags: 0
@@ -3648,7 +3648,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 9160d6c85828c6043b491046ceb4a989, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Core.UI.SkillsMenuView
+  m_EditorClassIdentifier: Assembly-CSharp::Core.UI.Combat.SkillsMenuView
   inputHandler: {fileID: 127349031}
   panel: {fileID: 1885330999}
   listRoot: {fileID: 315854014}
@@ -7437,7 +7437,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: e1e93f5e5907d6f24931ca0ad6495ee5, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Core.UI.UnitHudBar
+  m_EditorClassIdentifier: Assembly-CSharp::Core.UI.Combat.UnitHudBar
   nameLabel: {fileID: 1502363057}
   portrait: {fileID: 0}
   hpFill: {fileID: 741509412}
@@ -7610,7 +7610,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: be33bcd04f9d56d518b8a36b26bfaa72, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Core.UI.UltimateButtonView
+  m_EditorClassIdentifier: Assembly-CSharp::Core.UI.Combat.UltimateButtonView
 --- !u!1 &1384726215
 GameObject:
   m_ObjectHideFlags: 0
@@ -9276,7 +9276,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: be33bcd04f9d56d518b8a36b26bfaa72, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Core.UI.UltimateButtonView
+  m_EditorClassIdentifier: Assembly-CSharp::Core.UI.Combat.UltimateButtonView
 --- !u!1 &1747167826
 GameObject:
   m_ObjectHideFlags: 0

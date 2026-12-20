@@ -4,7 +4,7 @@ using Core.CombatSystem.Units;
 using TMPro;
 using DG.Tweening;
 
-namespace Core.UI
+namespace Core.UI.Combat
 {
     /// <summary>
     /// One dot of the turn-order timeline. Positioned and sized by CombatTimelineView (no
