@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using DG.Tweening;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -28,8 +29,9 @@ namespace Core.UI
         [SerializeField] private GameObject moreRight;
         [Tooltip("Optional: shown when nothing is left to assign (e.g. 'Hold to finish').")]
         [SerializeField] private GameObject barEmptyLabel;
-        [Tooltip("Optional: dims the bar while the player is choosing a character.")]
+        [Tooltip("CanvasGroup for fading the bar while the player assigns an item.")]
         [SerializeField] private CanvasGroup barGroup;
+        [SerializeField, Min(0f)] private float barFadeDuration = 0.2f;
         [SerializeField, Range(0f, 1f)] private float dimmedAlpha = 0.5f;
 
         [Header("--- Description (right) ---")]
@@ -46,6 +48,7 @@ namespace Core.UI
         [SerializeField, Range(0f, 1f)] private float holdUnavailableAlpha = 0.35f;
 
         private readonly List<UnassignedEntryView> entries = new();
+        private Tween barFade;
 
         // What the description panel can show, depending on where the focus is.
         private AssignFocus focus = AssignFocus.Items;
@@ -66,6 +69,7 @@ namespace Core.UI
             Require(root, nameof(root));
             Require(barContent, nameof(barContent));
             Require(entryPrefab, nameof(entryPrefab));
+            Require(barGroup, nameof(barGroup));
             Require(holdFill, nameof(holdFill));
             Require(descRoot, nameof(descRoot));
             Require(descName, nameof(descName));
@@ -90,12 +94,36 @@ namespace Core.UI
 
         public void Show() => root.SetActive(true);
 
-        public void Hide() => root.SetActive(false);
+        public void Hide()
+        {
+            barFade?.Kill();
+            barFade = null;
+            root.SetActive(false);
+        }
+
+        private void OnDestroy() => barFade?.Kill();
 
         public void SetFocus(AssignFocus value)
         {
             focus = value;
-            if (barGroup != null) barGroup.alpha = focus == AssignFocus.Items ? 1f : dimmedAlpha;
+            if (barGroup != null)
+            {
+                bool hideBar = focus == AssignFocus.Characters || focus == AssignFocus.InspectItems;
+                float targetAlpha = focus switch
+                {
+                    AssignFocus.Items => 1f,
+                    AssignFocus.Characters or AssignFocus.InspectItems => 0f,
+                    _ => dimmedAlpha
+                };
+
+                barFade?.Kill();
+                barGroup.interactable = !hideBar;
+                barGroup.blocksRaycasts = !hideBar;
+                barFade = barGroup
+                    .DOFade(targetAlpha, barFadeDuration)
+                    .SetUpdate(true)
+                    .SetLink(barGroup.gameObject);
+            }
 
             RefreshDescription();
         }

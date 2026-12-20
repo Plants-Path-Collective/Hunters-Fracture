@@ -95,7 +95,7 @@ namespace Core
             if (confirmReference != null) Destroy(confirmReference);
             if (cancelReference != null) Destroy(cancelReference);
 
-            if (inputManager != null)
+            if (inputManager != null && inputManager.Actions != null)
                 inputManager.UI.CancelBack.performed -= OnPauseMenuCancel;
 
             if (gameManager != null)

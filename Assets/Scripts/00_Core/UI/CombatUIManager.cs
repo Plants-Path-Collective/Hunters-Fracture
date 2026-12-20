@@ -9,6 +9,7 @@ using UnityEngine.UI;
 using Core.CombatSystem.Backpack;
 using Core.CombatSystem;
 using Core.CombatSystem.Units;
+using Core.CombatSystem.ItemSystem;
 using Core.CombatSystem.SkillSystem;
 using Core.UI.Beeper;
 
@@ -36,6 +37,7 @@ namespace Core.UI
         [SerializeField] private GameObject backpackPanel;
         [SerializeField] private CanvasGroup gameoverScreen;
         [SerializeField, Min(0f)] private float gameOverFadeDuration = 0.5f;
+        [SerializeField] private GameObject combatHints;
 
         [Header("--- Unit Inspection ---")]
         [Tooltip("Root object shown/hidden by the Inspect input. Can be the UnitDetailView object or a parent.")]
@@ -259,6 +261,40 @@ namespace Core.UI
 
             if (outcome == COMBAT_OUTCOME.Defeat)
                 ShowGameOverScreen();
+
+            if (combatHints != null)
+                combatHints.SetActive(false);
+
+            if (outcome == COMBAT_OUTCOME.Victory)
+            {
+                List<ItemSO> rewards = combat.RollVictoryRewards();
+                if (rewards.Count > 0)
+                    StartCoroutine(CloseCombatAndAssignRewards(rewards));
+                else
+                {
+                    Debug.LogWarning($"[{nameof(CombatUIManager)}] No items to offer after victory.", this);
+                    StartCoroutine(CloseCombatNextFrame());
+                }
+            }
+            else
+            {
+                StartCoroutine(CloseCombatNextFrame());
+            }
+        }
+
+        private IEnumerator CloseCombatNextFrame()
+        {
+            yield return null;
+            combat.CloseCombat();
+        }
+
+        private IEnumerator CloseCombatAndAssignRewards(List<ItemSO> rewards)
+        {
+            yield return null;
+            combat.CloseCombat();
+
+            if (!ItemAssignationController.TryOpen(rewards))
+                Debug.LogError($"[{nameof(CombatUIManager)}] Could not open item assignment for victory rewards.", this);
         }
 
         private void ShowGameOverScreen()

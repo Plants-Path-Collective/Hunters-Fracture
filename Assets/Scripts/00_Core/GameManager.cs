@@ -118,7 +118,7 @@ public class GameManager : MonoBehaviour
 
     private void UnsubscribeFromPauseInput()
     {
-        if (inputManager == null)
+        if (inputManager == null || inputManager.Actions == null)
             return;
 
         inputManager.Dungeon.OpenPauseMenu.performed -= OnOpenPauseMenu;

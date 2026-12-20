@@ -6,6 +6,7 @@ using UnityEngine;
 using Core.CombatSystem.Units;
 using Core.CombatSystem.SkillSystem;
 using Core.CombatSystem.StatusSystem;
+using Core.CombatSystem.ItemSystem;
 using FMODUnity;
 using FMOD.Studio;
 using Core.Audio;
@@ -78,6 +79,11 @@ namespace Core.CombatSystem
 
         public event Action<StatusContext> OnStatusApplied;
         public event Action<StatusContext> OnStatusExpired;
+
+        [Header("--- Victory Rewards ---")]
+        [SerializeField] private ItemCatalog rewardCatalog;
+        [SerializeField, Min(1)] private int rewardCount = 2;
+        [SerializeField] private List<ItemSO> forcedRewards = new();
 
         /// <summary>A unit lost its turn to a skip-turn status (sleep, freeze). Hook for UI feedback.</summary>
         public event Action<Unit> OnTurnSkipped;
@@ -353,6 +359,44 @@ namespace Core.CombatSystem
             Action<COMBAT_OUTCOME> callback = onFinished;
             onFinished = null;
             callback?.Invoke(outcome);
+        }
+
+        /// <summary>Rolls the items offered after a victory.</summary>
+        public List<ItemSO> RollVictoryRewards()
+        {
+            var result = new List<ItemSO>();
+
+            if (forcedRewards.Count > 0)
+            {
+                foreach (ItemSO item in forcedRewards)
+                    if (item != null) result.Add(item);
+                return result;
+            }
+
+            if (rewardCatalog == null)
+            {
+                Debug.LogError($"[{nameof(CombatController)}] No ItemCatalog assigned for victory rewards.", this);
+                return result;
+            }
+
+            var available = new List<ItemSO>();
+            foreach (ItemSO item in rewardCatalog.AllItems)
+                if (item != null && rewardCatalog.IsAvailable(item)) available.Add(item);
+
+            if (available.Count == 0) return result;
+
+            var pool = new List<ItemSO>(available);
+            for (int i = 0; i < rewardCount && pool.Count > 0; i++)
+            {
+                int index = UnityEngine.Random.Range(0, pool.Count);
+                result.Add(pool[index]);
+                pool.RemoveAt(index);
+            }
+
+            while (result.Count < rewardCount)
+                result.Add(available[UnityEngine.Random.Range(0, available.Count)]);
+
+            return result;
         }
 
         private void WriteBackToParty()
