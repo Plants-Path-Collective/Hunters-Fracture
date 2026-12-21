@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using UnityEngine;
 
 namespace Core.ChallengesSystem
@@ -79,7 +80,7 @@ namespace Core.ChallengesSystem
                 if (challenge == null || challenge.condition == null) continue;
                 if (challenge.scope != CHALLENGE_SCOPE.PerRun) continue;
 
-                ChallengeProgress progress = GetOrCreateProgress(challenge.challengeID);
+                ChallengeProgress progress = GetOrCreateProgress(GetChallengeKey(challenge));
                 if (progress.completed || progress.value == 0) continue;
 
                 progress.value = 0;
@@ -93,6 +94,9 @@ namespace Core.ChallengesSystem
         /// <summary>Returns true if the challenge was completed at some point.</summary>
         public bool IsCompleted(string challengeID) =>
             progressByID.TryGetValue(challengeID, out ChallengeProgress p) && p.completed;
+
+        /// <summary>Returns true if the challenge was completed at some point.</summary>
+        public bool IsCompleted(int challengeID) => IsCompleted(ToChallengeKey(challengeID));
 
         /// <summary>Completes a challenge by ID, granting its rewards and saving the result.</summary>
         public bool ForceComplete(string challengeID)
@@ -113,11 +117,14 @@ namespace Core.ChallengesSystem
             return true;
         }
 
+        /// <summary>Completes a challenge by numeric ID, granting its rewards and saving the result.</summary>
+        public bool ForceComplete(int challengeID) => ForceComplete(ToChallengeKey(challengeID));
+
         /// <summary>Gets current progress and target of a challenge (for UI).</summary>
         public (int current, int target) GetProgress(ChallengeSO challenge)
         {
             int target = challenge.condition != null ? challenge.condition.Target : 0;
-            if (!progressByID.TryGetValue(challenge.challengeID, out ChallengeProgress p)) return (0, target);
+            if (!progressByID.TryGetValue(GetChallengeKey(challenge), out ChallengeProgress p)) return (0, target);
             return (p.completed ? target : p.value, target);
         }
 
@@ -152,7 +159,7 @@ namespace Core.ChallengesSystem
             foreach (ChallengeSO challenge in catalog.Challenges)
             {
                 if (challenge == null || challenge.condition == null) continue;
-                if (progressByID.ContainsKey(challenge.challengeID)) hadProgress.Add(challenge);
+                if (progressByID.ContainsKey(GetChallengeKey(challenge))) hadProgress.Add(challenge);
             }
 
             progressByID.Clear();
@@ -221,9 +228,10 @@ namespace Core.ChallengesSystem
 
         private void Attach(ChallengeSO challenge)
         {
-            if (detachers.ContainsKey(challenge.challengeID)) return;
+            string challengeID = GetChallengeKey(challenge);
+            if (detachers.ContainsKey(challengeID)) return;
 
-            detachers[challenge.challengeID] =
+            detachers[challengeID] =
                 challenge.condition.Attach(delta => AddProgress(challenge, delta));
         }
 
@@ -234,7 +242,7 @@ namespace Core.ChallengesSystem
 
         private void AddProgress(ChallengeSO challenge, int delta)
         {
-            ChallengeProgress progress = GetOrCreateProgress(challenge.challengeID);
+            ChallengeProgress progress = GetOrCreateProgress(GetChallengeKey(challenge));
             if (progress.completed || delta <= 0) return;
 
             int target = challenge.condition.Target;
@@ -251,7 +259,7 @@ namespace Core.ChallengesSystem
         private void Complete(ChallengeSO challenge, ChallengeProgress progress)
         {
             progress.completed = true;
-            Detach(challenge.challengeID);
+            Detach(GetChallengeKey(challenge));
 
             foreach (ChallengeRewardSO reward in challenge.rewards)
             {
@@ -272,6 +280,11 @@ namespace Core.ChallengesSystem
 
             return progress;
         }
+
+        private static string GetChallengeKey(ChallengeSO challenge) => ToChallengeKey(challenge.challengeID);
+
+        private static string ToChallengeKey(int challengeID) =>
+            challengeID.ToString(CultureInfo.InvariantCulture);
 
         #endregion
     }

@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Globalization;
 using UnityEngine;
 
 namespace Core.ChallengesSystem
@@ -36,7 +37,8 @@ namespace Core.ChallengesSystem
             {
                 if (challenge == null) continue;
 
-                if (!lookup.TryAdd(challenge.challengeID, challenge))
+                string challengeID = challenge.challengeID.ToString(CultureInfo.InvariantCulture);
+                if (!lookup.TryAdd(challengeID, challenge))
                     Debug.LogWarning($"[Challenges] Duplicate challengeID '{challenge.challengeID}'.", challenge);
             }
         }

@@ -10,14 +10,14 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 5db8487065d140caba4e4784f4621cad, type: 3}
-  m_Name: Challenge_02
+  m_Name: '[Challenge_01]'
   m_EditorClassIdentifier: Assembly-CSharp::Core.ChallengesSystem.ChallengeSO
-  challengeID: challenge_02
+  challengeID: 1
   challengeName:
     m_TableReference:
       m_TableCollectionName: GUID:0e7222c7c86d563a88a3148403e962cd
     m_TableEntryReference:
-      m_KeyId: 17089293318311936
+      m_KeyId: 19477516288
       m_Key: 
     m_FallbackState: 0
     m_WaitForCompletion: 0
@@ -26,17 +26,17 @@ MonoBehaviour:
     m_TableReference:
       m_TableCollectionName: GUID:0e7222c7c86d563a88a3148403e962cd
     m_TableEntryReference:
-      m_KeyId: 17089432078471168
+      m_KeyId: 128688803840
       m_Key: 
     m_FallbackState: 0
     m_WaitForCompletion: 0
     m_LocalVariables: []
-  icon: {fileID: 21300000, guid: 79b961d4fcb2980da87e11b70ee60479, type: 3}
+  icon: {fileID: 21300000, guid: 2bd66992c0cefd4059ced6451fbcebb7, type: 3}
   hidden: 0
-  condition: {fileID: 11400000, guid: 047fe5bc57a986bdd8fca69d1fd2b91d, type: 2}
+  condition: {fileID: 11400000, guid: 43e2da77b2a67a729a42d19177231c3b, type: 2}
   scope: 0
   rewards:
-  - {fileID: 11400000, guid: cce6770c608335b458b48ceed906b5dd, type: 2}
+  - {fileID: 11400000, guid: 5c4a3cacb21b7ad5fb1386957b703436, type: 2}
   references:
     version: 2
     RefIds: []

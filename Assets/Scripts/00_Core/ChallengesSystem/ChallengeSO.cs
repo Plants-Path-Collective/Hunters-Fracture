@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using Unity.Mathematics;
 using UnityEngine;
 using UnityEngine.Localization;
 
@@ -13,7 +14,7 @@ namespace Core.ChallengesSystem
     {
         [Header("Identity")]
         [Tooltip("Stable unique key used in the save file. Never change it after release.")]
-        public string challengeID;
+        public int challengeID;
 
         [Tooltip("Localized display name.")]
         public LocalizedString challengeName;
@@ -37,17 +38,5 @@ namespace Core.ChallengesSystem
         [Header("Rewards")]
         [Tooltip("Rewards granted once, on completion.")]
         public List<ChallengeRewardSO> rewards = new();
-
-#if UNITY_EDITOR
-        private void OnValidate()
-        {
-            // Auto-fill the ID with the asset name the first time; later renames do not change it.
-            if (string.IsNullOrEmpty(challengeID))
-            {
-                challengeID = name;
-                UnityEditor.EditorUtility.SetDirty(this);
-            }
-        }
-#endif
     }
 }
