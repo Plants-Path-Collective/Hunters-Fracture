@@ -10,6 +10,18 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 2fd7b7fb47d6313d89b9629f92021c61, type: 3}
-  m_Name: UnlockUnit_Renjiro
+  m_Name: UnlockUnit_Fasila
   m_EditorClassIdentifier: Assembly-CSharp::Core.ChallengesSystem.UnlockUnitRewardSO
-  unit: {fileID: 11400000, guid: 723e38aa2760feef082487d4af5c5ec6, type: 2}
+  description:
+    m_TableReference:
+      m_TableCollectionName: GUID:0e7222c7c86d563a88a3148403e962cd
+    m_TableEntryReference:
+      m_KeyId: 17089827504869376
+      m_Key: 
+    m_FallbackState: 0
+    m_WaitForCompletion: 0
+    m_LocalVariables: []
+  unit: {fileID: 11400000, guid: ab499c9d0fd509e2187cbf1e8540346e, type: 2}
+  references:
+    version: 2
+    RefIds: []

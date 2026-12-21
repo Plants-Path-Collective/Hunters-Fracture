@@ -5,6 +5,7 @@ using UnityEngine.EventSystems;
 using UnityEngine.UI;
 using Core.CombatSystem;
 using Core.CombatSystem.Backpack;
+using Core.ChallengesSystem;
 using Core.CombatSystem.Units;
 using Core.QuestsSystem;
 using Core.TutorialSystem;
@@ -69,6 +70,14 @@ namespace Core.UI.Beeper
         [SerializeField] private GameObject activeQuestsSection;
         [SerializeField] private GameObject completedQuestsSection;
 
+        [Header("Challenges")]
+        [Tooltip("Button with a ChallengeCardView. One per challenge.")]
+        [SerializeField] private ChallengeCardView challengeCardPrefab;
+        [Tooltip("Content (or the ScrollRect) with a GridLayoutGroup.")]
+        [SerializeField] private Transform challengesContainer;
+        [Tooltip("Icon of a hidden challenge that is not completed yet. Empty = no icon.")]
+        [SerializeField] private Sprite hiddenChallengeIcon;
+
         [Header("Backpack")]
         [SerializeField] private GameObject backpackSlotPrefab;
 
@@ -84,6 +93,12 @@ namespace Core.UI.Beeper
         // Quests
         private readonly Dictionary<QuestSO, Button> questRows = new();
         private QuestSO selectedQuest;
+
+        // Challenges
+        private readonly Dictionary<ChallengeSO, ChallengeCardView> challengeCards = new();
+        private ChallengeSO selectedChallenge;
+        private ChallengeManager subscribedChallenges;
+        private ChallengeMiniPanelView challengeMiniView;
         private QuestManager subscribedQuests;
         private QuestMiniPanelView questMiniView;
         private GameObject[] allMiniPanels;
@@ -133,6 +148,9 @@ namespace Core.UI.Beeper
             if (questsMiniPanel != null)
                 questMiniView = questsMiniPanel.GetComponent<QuestMiniPanelView>();
 
+            if (achievementsMiniPanel != null)
+                challengeMiniView = achievementsMiniPanel.GetComponent<ChallengeMiniPanelView>();
+
             if (beeperVisuals == null)
             {
                 Debug.LogError($"[Beeper] Beeper visuals are not assigned.", this);
@@ -170,6 +188,7 @@ namespace Core.UI.Beeper
             beeperVisuals.SetActive(true);
             SubscribeToParty();
             SubscribeToQuests();
+            SubscribeToChallenges();
             SetVisualsY(hiddenPositionY);
             SelectMenuControl();
 
@@ -188,6 +207,7 @@ namespace Core.UI.Beeper
             positionTween?.Kill();
             UnsubscribeFromParty();
             UnsubscribeFromQuests();
+            UnsubscribeFromChallenges();
             positionTween = null;
             isVisible = false;
 
@@ -333,6 +353,17 @@ namespace Core.UI.Beeper
                 }
             }
 
+            if (panel == achievementsPanel)
+            {
+                RenderChallenges();
+                ScrollToTop(challengesContainer);
+                if (challengeCards.Count == 0)
+                {
+                    SelectMenuControl();
+                    return;
+                }
+            }
+
             if (panel == backpackPanel)
             {
                 RenderBackpackSlots();
@@ -359,6 +390,7 @@ namespace Core.UI.Beeper
                 mainPanel.SetActive(false);
 
             selectedQuest = null;
+            selectedChallenge = null;
             HideMiniPanels();
             SetLogoVisible(true);
 
@@ -375,6 +407,7 @@ namespace Core.UI.Beeper
             menuSelection = null;
             backpackIndex = 0;
             selectedQuest = null;
+            selectedChallenge = null;
             HideMiniPanels();
             SetLogoVisible(true);
 
@@ -507,6 +540,17 @@ namespace Core.UI.Beeper
             scroll.verticalNormalizedPosition = 1f;
         }
 
+        private static Transform ResolveContent(Transform container)
+        {
+            ScrollRect scroll = container.GetComponent<ScrollRect>();
+            Transform content = scroll != null && scroll.content != null ? scroll.content : container;
+
+            if (content.GetComponent<LayoutGroup>() == null)
+                Debug.LogWarning($"[Beeper] '{content.name}' needs a VerticalLayoutGroup, or the rows will stack on top of each other.", content);
+
+            return content;
+        }
+
         private static void ClearChildren(Transform container)
         {
             // Detach first: Destroy is deferred and the old children would still count in the layout.
@@ -558,9 +602,14 @@ namespace Core.UI.Beeper
                 return;
             }
 
+            // Accepts either the ScrollRect object or its Content. Clearing the ScrollRect object
+            // would destroy its Viewport and Content.
+            Transform activeParent = ResolveContent(activeQuestsContainer);
+            Transform completedParent = ResolveContent(completedQuestsContainer);
+
             QuestSO reselect = selectedQuest;
-            ClearChildren(activeQuestsContainer);
-            ClearChildren(completedQuestsContainer);
+            ClearChildren(activeParent);
+            ClearChildren(completedParent);
             questRows.Clear();
 
             int activeCount = 0, completedCount = 0;
@@ -572,12 +621,12 @@ namespace Core.UI.Beeper
                 Transform parent;
                 if (state == QUEST_STATE.Active || state == QUEST_STATE.ReadyToTurnIn)
                 {
-                    parent = activeQuestsContainer;
+                    parent = activeParent;
                     activeCount++;
                 }
                 else if (state == QUEST_STATE.Completed)
                 {
-                    parent = completedQuestsContainer;
+                    parent = completedParent;
                     completedCount++;
                 }
                 else continue;
@@ -618,8 +667,8 @@ namespace Core.UI.Beeper
             }
 
             selectedQuest = quest;
-            questsMiniPanel.SetActive(true);   
             questMiniView.Show(Localized(quest.title), BuildQuestSteps(quest));
+            questsMiniPanel.SetActive(true);
         }
 
         /// <summary>Completed steps, the current one and (once every step is done) the turn-in. Never future steps.</summary>
@@ -659,6 +708,147 @@ namespace Core.UI.Beeper
         {
             if (string.IsNullOrEmpty(text)) return; // an unwritten description would only leave a blank row
             lines.Add(new QuestMiniPanelView.StepLine { text = text, done = done });
+        }
+
+        #endregion
+
+        #region Challenges
+
+        private void SubscribeToChallenges()
+        {
+            UnsubscribeFromChallenges();
+
+            subscribedChallenges = ChallengeManager.Instance;
+            if (subscribedChallenges == null) return;
+
+            subscribedChallenges.OnProgressChanged += HandleChallengeProgress;
+            subscribedChallenges.OnChallengeCompleted += HandleChallengeCompleted;
+        }
+
+        private void UnsubscribeFromChallenges()
+        {
+            if (subscribedChallenges != null)
+            {
+                subscribedChallenges.OnProgressChanged -= HandleChallengeProgress;
+                subscribedChallenges.OnChallengeCompleted -= HandleChallengeCompleted;
+            }
+            subscribedChallenges = null;
+        }
+
+        private void HandleChallengeProgress(ChallengeSO challenge, int current, int target) =>
+            RefreshChallenge(challenge);
+
+        private void HandleChallengeCompleted(ChallengeSO challenge) => RefreshChallenge(challenge);
+
+        // Only matters while the panel is open (e.g. the debug reset button).
+        private void RefreshChallenge(ChallengeSO challenge)
+        {
+            if (achievementsPanel == null || !achievementsPanel.activeInHierarchy) return;
+            if (!challengeCards.TryGetValue(challenge, out ChallengeCardView card)) return;
+
+            card.SetData(BuildChallengeCard(challenge));
+            if (selectedChallenge == challenge) ShowChallengeDetails(challenge);
+        }
+
+        private void RenderChallenges()
+        {
+            ChallengeManager manager = ChallengeManager.Instance;
+            if (manager == null || manager.Catalog == null || challengeCardPrefab == null || challengesContainer == null)
+            {
+                Debug.LogError("[Beeper] Challenges need a ChallengeManager with a catalog, the card prefab and the container.", this);
+                return;
+            }
+
+            Transform content = ResolveContent(challengesContainer);
+            ChallengeSO reselect = selectedChallenge;
+            ClearChildren(content);
+            challengeCards.Clear();
+
+            foreach (ChallengeSO challenge in manager.Catalog.Challenges)
+            {
+                if (challenge == null) continue;
+
+                ChallengeCardView card = Instantiate(challengeCardPrefab, content, false);
+                card.SetData(BuildChallengeCard(challenge));
+
+                ChallengeSO captured = challenge;
+                card.SetOnClick(() => ShowChallengeDetails(captured));
+                challengeCards[challenge] = card;
+            }
+
+            // Rebuilt while open: keep focus and details on the same challenge.
+            if (reselect != null && challengeCards.TryGetValue(reselect, out ChallengeCardView again))
+            {
+                EventSystem.current?.SetSelectedGameObject(again.gameObject);
+                ShowChallengeDetails(reselect);
+            }
+            else
+            {
+                selectedChallenge = null;
+                if (achievementsMiniPanel != null) achievementsMiniPanel.SetActive(false);
+            }
+        }
+
+        private ChallengeCardView.Data BuildChallengeCard(ChallengeSO challenge)
+        {
+            ChallengeManager manager = ChallengeManager.Instance;
+            (int current, int target) = manager.GetProgress(challenge);
+            bool completed = manager.IsCompleted(challenge.challengeID);
+            bool locked = challenge.hidden && !completed;
+
+            return new ChallengeCardView.Data
+            {
+                name = locked ? HiddenText : Localized(challenge.challengeName),
+                icon = locked ? hiddenChallengeIcon : challenge.icon,
+                current = current,
+                target = target,
+                completed = completed,
+                showProgress = !locked
+            };
+        }
+
+        private const string HiddenText = "???";
+
+        private void ShowChallengeDetails(ChallengeSO challenge)
+        {
+            if (challenge == null) return;
+
+            if (challengeMiniView == null)
+            {
+                Debug.LogError($"[Beeper] {nameof(achievementsMiniPanel)} needs a {nameof(ChallengeMiniPanelView)}.", this);
+                return;
+            }
+
+            bool completed = ChallengeManager.Instance.IsCompleted(challenge.challengeID);
+            bool locked = challenge.hidden && !completed;
+
+            var rewards = new List<string>();
+            if (locked)
+                rewards.Add(HiddenText);
+            else
+            {
+                foreach (ChallengeRewardSO reward in challenge.rewards)
+                {
+                    if (reward == null) continue;
+
+                    string line = reward.Describe();
+#if UNITY_EDITOR
+                    // Makes a reward type without Describe() easy to spot while developing.
+                    if (string.IsNullOrEmpty(line)) line = $"({reward.name})";
+#endif
+                    if (!string.IsNullOrEmpty(line)) rewards.Add(line);
+                }
+            }
+
+            selectedChallenge = challenge;
+
+            // Activate first: an inactive layout is never calculated.
+            achievementsMiniPanel.SetActive(true);
+            challengeMiniView.Show(
+                locked ? HiddenText : Localized(challenge.challengeName),
+                locked ? HiddenText : Localized(challenge.description),
+                locked ? hiddenChallengeIcon : challenge.icon,
+                rewards);
         }
 
         #endregion

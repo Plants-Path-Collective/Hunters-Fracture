@@ -10,28 +10,28 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 5db8487065d140caba4e4784f4621cad, type: 3}
-  m_Name: Challenge_Kill5toUnlockItem
+  m_Name: Challenge_01
   m_EditorClassIdentifier: Assembly-CSharp::Core.ChallengesSystem.ChallengeSO
-  challengeID: kill5_unlockitem
+  challengeID: challenge_01
   challengeName:
     m_TableReference:
-      m_TableCollectionName: 
+      m_TableCollectionName: GUID:0e7222c7c86d563a88a3148403e962cd
     m_TableEntryReference:
-      m_KeyId: 0
+      m_KeyId: 19477516288
       m_Key: 
     m_FallbackState: 0
     m_WaitForCompletion: 0
     m_LocalVariables: []
   description:
     m_TableReference:
-      m_TableCollectionName: 
+      m_TableCollectionName: GUID:0e7222c7c86d563a88a3148403e962cd
     m_TableEntryReference:
-      m_KeyId: 0
+      m_KeyId: 128688803840
       m_Key: 
     m_FallbackState: 0
     m_WaitForCompletion: 0
     m_LocalVariables: []
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: 2bd66992c0cefd4059ced6451fbcebb7, type: 3}
   hidden: 0
   condition: {fileID: 11400000, guid: 43e2da77b2a67a729a42d19177231c3b, type: 2}
   scope: 0

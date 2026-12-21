@@ -12,4 +12,16 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4bd4ecd0ecb1bb4b7a6a00138c04165c, type: 3}
   m_Name: UnlockItem_01
   m_EditorClassIdentifier: Assembly-CSharp::Core.ChallengesSystem.UnlockItemRewardSO
+  description:
+    m_TableReference:
+      m_TableCollectionName: GUID:0e7222c7c86d563a88a3148403e962cd
+    m_TableEntryReference:
+      m_KeyId: 17089781858258944
+      m_Key: 
+    m_FallbackState: 0
+    m_WaitForCompletion: 0
+    m_LocalVariables: []
   item: {fileID: 11400000, guid: 572e20f593f71de638f5e9443d9bcfb4, type: 2}
+  references:
+    version: 2
+    RefIds: []
