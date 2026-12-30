@@ -4903,7 +4903,9 @@ MonoBehaviour:
   stickRotateSpeed: 120
   wheelZoomStep: 0.1
   triggerZoomSpeed: 0.6
-  invertY: 0
+  invertMouseX: 1
+  invertMouseY: 0
+  invertGamepadY: 1
   smoothing: 12
   pulseStyle: 0
   pulsePeriod: 1.5

@@ -48,7 +48,12 @@ namespace Core.UI.Beeper
         [SerializeField, Range(0.01f, 0.5f)] private float wheelZoomStep = 0.1f;
         [Tooltip("Share of the zoom range per second at full trigger.")]
         [SerializeField, Min(0f)] private float triggerZoomSpeed = 0.6f;
-        [SerializeField] private bool invertY;
+        [Tooltip("Mouse drag: on = the map follows the drag, off = it goes the opposite way.")]
+        [SerializeField] private bool invertMouseX = true;
+        [SerializeField] private bool invertMouseY;
+        [Space(5)]
+        [Tooltip("Gamepad right stick vertical axis.")]
+        [SerializeField] private bool invertGamepadY;
         [SerializeField, Min(1f)] private float smoothing = 12f;
 
         [Header("Current area")]
@@ -311,15 +316,17 @@ namespace Core.UI.Beeper
             Vector2 rotation = _rotate.ReadValue<Vector2>();
             if (rotation != Vector2.zero)
             {
-                float y = invertY ? -rotation.y : rotation.y;
+                float y = invertGamepadY ? -rotation.y : rotation.y;
 
                 if (_rotate.activeControl?.device is Mouse mouse)
                 {
                     // The mouse only rotates while dragging.
                     if (mouse.leftButton.isPressed || mouse.rightButton.isPressed)
                     {
-                        _tYaw -= rotation.x * mouseRotateSpeed;
-                        _tPitch -= y * mouseRotateSpeed;
+                        float mouseX = invertMouseX ? -rotation.x : rotation.x;
+                        float mouseY = invertMouseY ? -rotation.y : rotation.y;
+                        _tYaw -= mouseX * mouseRotateSpeed;
+                        _tPitch -= mouseY * mouseRotateSpeed;
                     }
                 }
                 else
