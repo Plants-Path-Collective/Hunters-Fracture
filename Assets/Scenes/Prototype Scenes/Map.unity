@@ -274,7 +274,7 @@ Camera:
     y: 0
     width: 1
     height: 1
-  near clip plane: 0.3
+  near clip plane: 0.05
   far clip plane: 1000
   field of view: 40
   orthographic: 0
@@ -487,8 +487,8 @@ MonoBehaviour:
       value: {fileID: 1142622999}
   startYaw: -135
   startPitch: 31.2
-  startDistance: 115.8
-  minDistance: 80
+  startDistance: 85
+  minDistance: 15
   maxDistance: 170
   minPitch: 20
   maxPitch: 85

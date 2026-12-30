@@ -51,9 +51,14 @@ namespace Core.UI.Beeper
         [Tooltip("Mouse drag: on = the map follows the drag, off = it goes the opposite way.")]
         [SerializeField] private bool invertMouseX = true;
         [SerializeField] private bool invertMouseY;
-        [Space(5)]
         [Tooltip("Gamepad right stick vertical axis.")]
-        [SerializeField] private bool invertGamepadY;
+        [SerializeField] private bool invertY;
+        [Tooltip("Left stick: share of the camera distance moved per second.")]
+        [SerializeField, Min(0f)] private float stickPanSpeed = 0.6f;
+        [Tooltip("Mouse left drag moves the focus. On = the map goes the opposite way.")]
+        [SerializeField] private bool invertMousePan;
+        [Tooltip("How far past the model the focus can go.")]
+        [SerializeField, Min(0f)] private float panMargin = 2f;
         [SerializeField, Min(1f)] private float smoothing = 12f;
 
         [Header("Current area")]
@@ -120,12 +125,18 @@ namespace Core.UI.Beeper
         private bool _ready;
 
         // View state; kept between openings so the map stays where the player left it.
-        private bool _hasView;
         private float _yaw, _pitch, _distance;
         private float _tYaw, _tPitch, _tDistance;
 
         private InputAction _rotate;
         private InputAction _zoom;
+        private InputAction _pan;
+
+        // The orbit center. Starts under the current area and is moved by panning.
+        private Vector3 _focus, _tFocus;
+        private Bounds _bounds;
+        private bool _hasBounds;
+        private bool _dragStartedOnMap;
 
         private readonly List<(MapMarker marker, MapMarkerView view)> _markers = new();
         private struct HighlightTarget
@@ -151,6 +162,10 @@ namespace Core.UI.Beeper
             _rotate.AddBinding("<Gamepad>/rightStick").WithProcessor("stickDeadzone");
             _rotate.AddBinding("<Mouse>/delta");
 
+            _pan = new InputAction("MapPan", InputActionType.Value, expectedControlType: "Vector2");
+            _pan.AddBinding("<Gamepad>/leftStick").WithProcessor("stickDeadzone");
+            _pan.AddBinding("<Mouse>/delta");
+
             _zoom = new InputAction("MapZoom", InputActionType.Value, expectedControlType: "Axis");
             _zoom.AddCompositeBinding("1DAxis")
                 .With("Negative", "<Gamepad>/leftTrigger")
@@ -162,6 +177,7 @@ namespace Core.UI.Beeper
         {
             _rotate?.Dispose();
             _zoom?.Dispose();
+            _pan?.Dispose();
         }
 
         private void OnEnable() => StartCoroutine(OpenRoutine());
@@ -211,6 +227,7 @@ namespace Core.UI.Beeper
 
             _rotate.Enable();
             _zoom.Enable();
+            _pan.Enable();
             _ready = true;
             Opened?.Invoke();
         }
@@ -220,6 +237,7 @@ namespace Core.UI.Beeper
             _ready = false;
             _rotate?.Disable();
             _zoom?.Disable();
+            _pan?.Disable();
             SocialAreaRender.OnAreaChanged -= HandleAreaChanged;
 
             ClearHighlight();
@@ -278,13 +296,13 @@ namespace Core.UI.Beeper
 
         private void InitView()
         {
-            if (!_hasView)
-            {
-                _tYaw = _root.StartYaw;
-                _tPitch = _root.StartPitch;
-                _tDistance = _root.StartDistance;
-                _hasView = true;
-            }
+            ComputeBounds();
+            _tFocus = _focus = GetAreaFocus();
+
+            // Every opening starts from the map's own start values: angle, zoom and focus all reset.
+            _tYaw = _root.StartYaw;
+            _tPitch = _root.StartPitch;
+            _tDistance = _root.StartDistance;
 
             _tPitch = Mathf.Clamp(_tPitch, _root.MinPitch, _root.MaxPitch);
             _tDistance = Mathf.Clamp(_tDistance, _root.MinDistance, _root.MaxDistance);
@@ -305,6 +323,7 @@ namespace Core.UI.Beeper
             _yaw = Mathf.Lerp(_yaw, _tYaw, k);
             _pitch = Mathf.Lerp(_pitch, _tPitch, k);
             _distance = Mathf.Lerp(_distance, _tDistance, k);
+            _focus = Vector3.Lerp(_focus, _tFocus, k);
 
             ApplyCamera();
             UpdateMarkers();
@@ -313,28 +332,11 @@ namespace Core.UI.Beeper
 
         private void ReadInput(float dt)
         {
-            Vector2 rotation = _rotate.ReadValue<Vector2>();
-            if (rotation != Vector2.zero)
-            {
-                float y = invertGamepadY ? -rotation.y : rotation.y;
+            Mouse mouse = Mouse.current;
+            UpdateDragStart(mouse);
 
-                if (_rotate.activeControl?.device is Mouse mouse)
-                {
-                    // The mouse only rotates while dragging.
-                    if (mouse.leftButton.isPressed || mouse.rightButton.isPressed)
-                    {
-                        float mouseX = invertMouseX ? -rotation.x : rotation.x;
-                        float mouseY = invertMouseY ? -rotation.y : rotation.y;
-                        _tYaw -= mouseX * mouseRotateSpeed;
-                        _tPitch -= mouseY * mouseRotateSpeed;
-                    }
-                }
-                else
-                {
-                    _tYaw -= rotation.x * stickRotateSpeed * dt;
-                    _tPitch -= y * stickRotateSpeed * dt;
-                }
-            }
+            ReadRotate(dt, mouse);
+            ReadPan(dt, mouse);
 
             float zoom = _zoom.ReadValue<float>();
             if (Mathf.Abs(zoom) > 0.001f)
@@ -349,13 +351,143 @@ namespace Core.UI.Beeper
 
             _tPitch = Mathf.Clamp(_tPitch, _root.MinPitch, _root.MaxPitch);
             _tDistance = Mathf.Clamp(_tDistance, _root.MinDistance, _root.MaxDistance);
+            _tFocus = ClampToBounds(_tFocus);
+        }
+
+        // A drag only counts if it started on the map, so clicking the side menu never moves it.
+        private void UpdateDragStart(Mouse mouse)
+        {
+            if (mouse == null) return;
+
+            if (mouse.leftButton.wasPressedThisFrame || mouse.rightButton.wasPressedThisFrame)
+                _dragStartedOnMap = RectTransformUtility.RectangleContainsScreenPoint(
+                    view.rectTransform, mouse.position.ReadValue(),
+                    view.canvas != null ? view.canvas.worldCamera : null);
+
+            if (!mouse.leftButton.isPressed && !mouse.rightButton.isPressed)
+                _dragStartedOnMap = false;
+        }
+
+        // Right mouse drag or right stick.
+        private void ReadRotate(float dt, Mouse mouse)
+        {
+            Vector2 rotation = _rotate.ReadValue<Vector2>();
+            if (rotation == Vector2.zero) return;
+
+            if (_rotate.activeControl?.device is Mouse)
+            {
+                if (!_dragStartedOnMap || !mouse.rightButton.isPressed || mouse.leftButton.isPressed) return;
+
+                float mouseX = invertMouseX ? -rotation.x : rotation.x;
+                float mouseY = invertMouseY ? -rotation.y : rotation.y;
+                _tYaw -= mouseX * mouseRotateSpeed;
+                _tPitch -= mouseY * mouseRotateSpeed;
+            }
+            else
+            {
+                float y = invertY ? -rotation.y : rotation.y;
+                _tYaw -= rotation.x * stickRotateSpeed * dt;
+                _tPitch -= y * stickRotateSpeed * dt;
+            }
+        }
+
+        // Left mouse drag or left stick: moves the orbit center on the ground plane (X and Z).
+        private void ReadPan(float dt, Mouse mouse)
+        {
+            Vector2 pan = _pan.ReadValue<Vector2>();
+            if (pan == Vector2.zero) return;
+
+            Vector3 right = Flatten(_cam.transform.right, Vector3.right);
+            Vector3 forward = Flatten(_cam.transform.forward, Vector3.forward);
+
+            if (_pan.activeControl?.device is Mouse)
+            {
+                if (!_dragStartedOnMap || !mouse.leftButton.isPressed || mouse.rightButton.isPressed) return;
+
+                // World units under one screen pixel at the focus, so the map follows the cursor.
+                float screenHeight = Mathf.Max(1f,
+                    view.rectTransform.rect.height * (view.canvas != null ? view.canvas.scaleFactor : 1f));
+                float visibleHeight = _cam.orthographic
+                    ? 2f * _cam.orthographicSize
+                    : 2f * _distance * Mathf.Tan(_cam.fieldOfView * 0.5f * Mathf.Deg2Rad);
+                float perPixel = visibleHeight / screenHeight;
+
+                // Seen from an angle, a vertical drag covers more ground than a horizontal one.
+                float tilt = Mathf.Max(Mathf.Sin(_pitch * Mathf.Deg2Rad), 0.3f);
+                float sign = invertMousePan ? 1f : -1f;
+
+                _tFocus += sign * (right * pan.x + forward * (pan.y / tilt)) * perPixel;
+            }
+            else
+            {
+                _tFocus += (right * pan.x + forward * pan.y) * stickPanSpeed * _distance * dt;
+            }
+        }
+
+        private static Vector3 Flatten(Vector3 direction, Vector3 fallback)
+        {
+            direction.y = 0f;
+            return direction.sqrMagnitude < 0.0001f ? fallback : direction.normalized;
+        }
+
+        private Vector3 ClampToBounds(Vector3 focus)
+        {
+            if (!_hasBounds) return focus;
+
+            focus.x = Mathf.Clamp(focus.x, _bounds.min.x - panMargin, _bounds.max.x + panMargin);
+            focus.z = Mathf.Clamp(focus.z, _bounds.min.z - panMargin, _bounds.max.z + panMargin);
+            return focus;
+        }
+
+        // The area the Player is in. Without one (e.g. in the dungeon), the model's own pivot.
+        private Vector3 GetAreaFocus()
+        {
+            Vector3 center = _root.Pivot.position;
+
+            string areaID = SocialAreaRender.CurrentAreaID;
+            if (!string.IsNullOrEmpty(areaID) && _root.Areas.TryGetValue(areaID, out GameObject area)
+                && area != null && TryGetBounds(area, out Bounds bounds))
+            {
+                center.x = bounds.center.x;
+                center.z = bounds.center.z;
+            }
+
+            return center;
+        }
+
+        private void ComputeBounds()
+        {
+            _hasBounds = false;
+
+            foreach (GameObject area in _root.Areas.Values)
+            {
+                if (area == null || !TryGetBounds(area, out Bounds areaBounds)) continue;
+
+                if (_hasBounds) _bounds.Encapsulate(areaBounds);
+                else _bounds = areaBounds;
+                _hasBounds = true;
+            }
+        }
+
+        private static bool TryGetBounds(GameObject root, out Bounds bounds)
+        {
+            bounds = default;
+            bool found = false;
+
+            foreach (Renderer areaRenderer in root.GetComponentsInChildren<Renderer>())
+            {
+                if (!found) bounds = areaRenderer.bounds;
+                else bounds.Encapsulate(areaRenderer.bounds);
+                found = true;
+            }
+
+            return found;
         }
 
         private void ApplyCamera()
         {
             Quaternion rotation = Quaternion.Euler(_pitch, _yaw, 0f);
-            _cam.transform.SetPositionAndRotation(
-                _root.Pivot.position + rotation * (Vector3.back * _distance), rotation);
+            _cam.transform.SetPositionAndRotation(_focus + rotation * (Vector3.back * _distance), rotation);
         }
 
         #endregion
