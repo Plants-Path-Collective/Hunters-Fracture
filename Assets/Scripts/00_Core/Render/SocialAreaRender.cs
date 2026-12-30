@@ -13,7 +13,7 @@ namespace Core.Render
     /// Setup per area:
     ///   1. Create an empty GameObject with a collider set as Trigger.
     ///   2. Add this component and assign the CinemachineCamera for this area.
-    ///   3. Optionally assign the content root and the neighbor areas.
+    ///   3. Optionally assign the content root; assign its NPC container and neighbor areas when present.
     ///   4. Mark exactly one area as the starting area (the one the Player spawns in).
     /// </summary>
     public class SocialAreaRender : CameraZone
@@ -25,6 +25,26 @@ namespace Core.Render
 
         /// <summary>ID of the current area, or null. The map uses it to highlight where the Player is.</summary>
         public static string CurrentAreaID => Current != null ? Current.areaID : null;
+
+        /// <summary>Gets the NPC container for a transform under an area's content root.</summary>
+        public static bool TryGetNpcContainerFor(Transform location, out Transform container)
+        {
+            container = null;
+            if (location == null) return false;
+
+            foreach (SocialAreaRender area in allAreas)
+            {
+                if (area == null || area.areaContent == null || area.npcContainer == null) continue;
+
+                Transform contentRoot = area.areaContent.transform;
+                if (location != contentRoot && !location.IsChildOf(contentRoot)) continue;
+
+                container = area.npcContainer;
+                return true;
+            }
+
+            return false;
+        }
 
         /// <summary>Raised when the current area changes. The argument is the new areaID, or null.</summary>
         public static event Action<string> OnAreaChanged;
@@ -49,6 +69,9 @@ namespace Core.Render
                  "while this area or a neighbor is current, and deactivated otherwise. Optional: an area " +
                  "without content only switches the camera.")]
         [SerializeField] private GameObject areaContent;
+
+        [Tooltip("Parent for routine-driven NPCs assigned to this area. Usually the [NPCs] child of Area Content.")]
+        [SerializeField] private Transform npcContainer;
 
         [Tooltip("Areas directly connected to this one. Activated alongside this area so crossing between " +
                  "them has no pop-in. Wire it both ways: if A lists B, B should list A.")]

@@ -21885,6 +21885,7 @@ MonoBehaviour:
   playerTag: Player
   areaID: area_1
   areaContent: {fileID: 1464672815}
+  npcContainer: {fileID: 494939939}
   neighbors:
   - {fileID: 1681626854}
   - {fileID: 1958340643}
@@ -25231,6 +25232,7 @@ MonoBehaviour:
   playerTag: Player
   areaID: area_2
   areaContent: {fileID: 1389130189}
+  npcContainer: {fileID: 2058683060}
   neighbors:
   - {fileID: 1406817653}
   isStartingArea: 0
@@ -27078,19 +27080,19 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::World.NPC
   routine:
-  - phases: 0
+  - phases: 1
     destination: {fileID: 818834989}
     activity: 1
     description: 
     canInteract: 1
     conversation: {fileID: 0}
-  - phases: 0
+  - phases: 2
     destination: {fileID: 133159049}
     activity: 2
     description: 
     canInteract: 1
     conversation: {fileID: 0}
-  - phases: 0
+  - phases: 4
     destination: {fileID: 1306913016}
     activity: 3
     description: 
@@ -27492,6 +27494,7 @@ MonoBehaviour:
   playerTag: Player
   areaID: area_3
   areaContent: {fileID: 1366801531}
+  npcContainer: {fileID: 831318001}
   neighbors:
   - {fileID: 1406817653}
   isStartingArea: 0

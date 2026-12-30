@@ -4,6 +4,7 @@ using UnityEngine;
 using UnityEngine.AI;
 using Core;
 using Core.Clock;
+using Core.Render;
 using PlantsPathCo.DialogueSystem;
 
 namespace World
@@ -177,7 +178,11 @@ namespace World
             walkTimer = 0f;
         }
 
-        private void Start() => TryBindClock();
+        private void Start()
+        {
+            TryBindClock();
+            if (Entry != null) MoveToDestinationArea(Entry.destination);
+        }
 
         private void Update()
         {
@@ -214,6 +219,7 @@ namespace World
             if (next == null || next == Entry) return;
 
             Entry = next;
+            MoveToDestinationArea(next.destination);
             OnRoutineChanged?.Invoke(this, next);
 
             if (next.destination == null)
@@ -228,6 +234,16 @@ namespace World
                 Warp(next);
             else
                 StartWalk(next);
+        }
+
+        private void MoveToDestinationArea(Transform destination)
+        {
+            if (destination == null ||
+                !SocialAreaRender.TryGetNpcContainerFor(destination, out Transform container) ||
+                transform.parent == container)
+                return;
+
+            transform.SetParent(container, true);
         }
 
         private void StartWalk(NpcRoutineEntry entry)
