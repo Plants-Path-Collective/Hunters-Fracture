@@ -24,6 +24,8 @@ namespace Player
 
         [Header("Camera")]
         [SerializeField] private CinemachineBrain cinemachineBrain;
+        [Tooltip("Social scene only: how many degrees the held input must change before movement adopts the current camera angle.")]
+        [SerializeField, Range(5f, 90f)] private float basisRefreshAngle = 30f;
 
         [Header("Visuals")]
         [SerializeField] private GameObject modelRoot;
@@ -45,6 +47,13 @@ namespace Player
         private InteractionHintSource _hintSource;
         private float _holdTimer;
         private bool _inputUnavailableWarningLogged;
+
+        // Camera axes captured when the current input direction started
+        private Vector3 _basisForward;
+        private Vector3 _basisRight;
+        private Vector2 _basisInput;
+        private bool    _hasBasis;
+        private bool    _keepBasisWhileHeld;
 
         private static readonly int AnimMoveSpeed = Animator.StringToHash("MoveSpeed");
 
@@ -92,6 +101,7 @@ namespace Player
 
             // Limpiar input al deshabilitarse para no heredar estado sucio
             _rawInput = Vector2.zero;
+            _hasBasis = false;
             _nearbyInteractables.Clear();
 
             if (_hintSource != null) _hintSource.SetTarget(null);
@@ -257,7 +267,10 @@ namespace Player
         // ── Input handlers ────────────────────────────────────────────────────
 
         private void OnMovePerformed(InputAction.CallbackContext ctx)
-            => _rawInput = ctx.ReadValue<Vector2>();
+        {
+            _rawInput = ctx.ReadValue<Vector2>();
+            _keepBasisWhileHeld = ctx.action == _socialMoveAction;
+        }
 
         private void OnMoveCanceled(InputAction.CallbackContext ctx)
             => _rawInput = Vector2.zero;
@@ -266,19 +279,35 @@ namespace Player
 
         private Vector3 GetCameraRelativeDirection(Vector2 input)
         {
-            if (input.sqrMagnitude < 0.001f) return Vector3.zero;
+            if (input.sqrMagnitude < 0.001f)
+            {
+                // Released: the next press uses whatever camera is active then
+                _hasBasis = false;
+                return Vector3.zero;
+            }
 
-            Camera activeCamera = cinemachineBrain.OutputCamera;
+            bool inputChanged = _hasBasis && Vector2.Angle(_basisInput, input) > basisRefreshAngle;
 
-            Vector3 camForward = activeCamera.transform.forward;
-            Vector3 camRight   = activeCamera.transform.right;
-            camForward.y = 0f;
-            camRight.y   = 0f;
-            camForward.Normalize();
-            camRight.Normalize();
+            if (!_hasBasis || !_keepBasisWhileHeld || inputChanged)
+                CaptureCameraBasis(input);
 
             Vector2 clampedInput = Vector2.ClampMagnitude(input, 1f);
-            return (camForward * clampedInput.y + camRight * clampedInput.x).normalized;
+            return (_basisForward * clampedInput.y + _basisRight * clampedInput.x).normalized;
+        }
+
+        private void CaptureCameraBasis(Vector2 input)
+        {
+            Transform cameraTransform = cinemachineBrain.OutputCamera.transform;
+
+            _basisForward = cameraTransform.forward;
+            _basisRight   = cameraTransform.right;
+            _basisForward.y = 0f;
+            _basisRight.y   = 0f;
+            _basisForward.Normalize();
+            _basisRight.Normalize();
+
+            _basisInput = input;
+            _hasBasis   = true;
         }
 
         private void MoveAndRotate(Vector3 worldDirection)
