@@ -19,6 +19,14 @@ namespace Core.UI.Beeper
         [Tooltip("Parent of the MapMarker objects. Empty = this object.")]
         [SerializeField] private Transform markersRoot;
 
+        [Header("World mapping")]
+        [Tooltip("Map-space transform for the social scene's origin (0,0,0). Its position, rotation and scale turn " +
+                 "social positions into map positions. Assign a transform at the map origin (usually MarkersRoot), " +
+                 "not a parent transform at a different world position.")]
+        [SerializeField] private Transform worldOrigin;
+        [Tooltip("Lifts the waypoint icons above the model, in map units.")]
+        [SerializeField] private float waypointLift = 0.5f;
+
         [Header("Areas")]
         [Tooltip("areaID (SocialAreaRender) > object with that area's renderers.")]
         [SerializeField] private SerializableDictionary<string, GameObject> areas = new();
@@ -33,6 +41,12 @@ namespace Core.UI.Beeper
         [SerializeField, Range(5f, 89f)] private float maxPitch = 85f;
 
         private MapMarker[] markers = System.Array.Empty<MapMarker>();
+
+        public bool HasWorldMapping => worldOrigin != null;
+
+        /// <summary>Converts a position of the social scene into the map scene.</summary>
+        public Vector3 WorldToMap(Vector3 world) =>
+            worldOrigin.TransformPoint(world) + Vector3.up * waypointLift;
 
         public Camera Camera => mapCamera;
         public Transform Pivot => pivot;

@@ -2,7 +2,7 @@ using UnityEngine;
 
 namespace Core.UI.Beeper
 {
-    public enum MAP_MARKER_TYPE { Landmark, Shop, Npc, Quest, Dungeon }
+    public enum MAP_MARKER_TYPE { Landmark, Shop, Npc, Quest, Dungeon, QuestTurnIn }
 
     /// <summary>
     /// Place one on an empty object in the map scene, where the icon should appear on the 3D model.

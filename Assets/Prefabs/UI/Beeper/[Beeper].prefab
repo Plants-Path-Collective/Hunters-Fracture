@@ -4865,7 +4865,7 @@ MonoBehaviour:
   markerPrefab: {fileID: 9025476137664952119, guid: 0a70a9c7f6162e6d692a77899821263f, type: 3}
   markerTypes:
   - type: 1
-    icon: {fileID: 21300000, guid: 7af4df3fb4b9d661db258d00ba5f8aaa, type: 3}
+    icon: {fileID: 21300000, guid: c0c911684d1642a978d6b17c8780b88c, type: 3}
     name:
       m_TableReference:
         m_TableCollectionName: GUID:333bebfc74ad812ecadaad8a46b4cfb2
@@ -4876,7 +4876,7 @@ MonoBehaviour:
       m_WaitForCompletion: 0
       m_LocalVariables: []
   - type: 3
-    icon: {fileID: 21300000, guid: e271133b0c57cf9c8b9917b00d03996e, type: 3}
+    icon: {fileID: 21300000, guid: f4120edae14465b558ebb84a20ec8a7f, type: 3}
     name:
       m_TableReference:
         m_TableCollectionName: GUID:333bebfc74ad812ecadaad8a46b4cfb2
@@ -4886,8 +4886,19 @@ MonoBehaviour:
       m_FallbackState: 0
       m_WaitForCompletion: 0
       m_LocalVariables: []
+  - type: 5
+    icon: {fileID: 21300000, guid: 621f171cdd8d680c2a3cd3112c40653e, type: 3}
+    name:
+      m_TableReference:
+        m_TableCollectionName: GUID:333bebfc74ad812ecadaad8a46b4cfb2
+      m_TableEntryReference:
+        m_KeyId: 309618495489
+        m_Key: 
+      m_FallbackState: 0
+      m_WaitForCompletion: 0
+      m_LocalVariables: []
   - type: 4
-    icon: {fileID: 21300000, guid: c86b9e876c6151d82a08b5339ce67e13, type: 3}
+    icon: {fileID: 21300000, guid: 2ad8932c6d0d139889aac1ddd2fabad2, type: 3}
     name:
       m_TableReference:
         m_TableCollectionName: GUID:333bebfc74ad812ecadaad8a46b4cfb2
@@ -4897,15 +4908,17 @@ MonoBehaviour:
       m_FallbackState: 0
       m_WaitForCompletion: 0
       m_LocalVariables: []
-  hideFarSide: 0
-  farSideMargin: 0
+  logWaypoints: 1
   mouseRotateSpeed: 0.25
   stickRotateSpeed: 120
   wheelZoomStep: 0.1
   triggerZoomSpeed: 0.6
   invertMouseX: 1
   invertMouseY: 0
-  invertGamepadY: 1
+  invertY: 0
+  stickPanSpeed: 0.6
+  invertMousePan: 0
+  panMargin: 2
   smoothing: 12
   pulseStyle: 0
   pulsePeriod: 1.5

@@ -168,6 +168,7 @@ public class ConversationTrigger : MonoBehaviour, IPlayerInteractable
         if (gameObject.CompareTag("ShopKeeper"))
         {
             ShopController.Instance.Open(shopCatalog, shopStage);
+            NpcMeetTracker.MarkMet(npcID);
             return;
         }
 
@@ -184,6 +185,7 @@ public class ConversationTrigger : MonoBehaviour, IPlayerInteractable
         }
 
         DialogueManager.Instance.StartConversation(conversation, this);
+        NpcMeetTracker.MarkMet(npcID);
         playingOverride = isOverride;
         countsForQuest = pending;
         playing = true;

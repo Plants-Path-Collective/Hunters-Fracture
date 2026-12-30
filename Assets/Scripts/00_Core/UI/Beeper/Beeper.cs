@@ -879,7 +879,7 @@ namespace Core.UI.Beeper
             if (mapViewer != null) mapViewer.Opened -= ShowMapLegend;
         }
 
-        // The legend is the Maps mini panel: it opens with the map and lists the marker types it contains.
+        // The legend is the Maps mini panel: it opens with the map and lists its configured marker types.
         private void ShowMapLegend()
         {
             if (mapLegendView == null)

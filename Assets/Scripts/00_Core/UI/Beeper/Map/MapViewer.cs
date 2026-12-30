@@ -35,9 +35,8 @@ namespace Core.UI.Beeper
         [SerializeField] private MapMarkerView markerPrefab;
         [Tooltip("Icon and legend name of each marker type.")]
         [SerializeField] private List<MarkerTypeInfo> markerTypes = new();
-        [Tooltip("Hides markers on the far side of the model, as seen from the camera.")]
-        [SerializeField] private bool hideFarSide = true;
-        [SerializeField] private float farSideMargin = 0f;
+        [Tooltip("Logs why each NPC and shop waypoint is shown or hidden, and where it lands. Turn off when done.")]
+        [SerializeField] private bool logWaypoints;
 
         [Header("Controls")]
         [Tooltip("Degrees per pixel of mouse drag.")]
@@ -92,19 +91,12 @@ namespace Core.UI.Beeper
 
         public Selectable FocusTarget => focusTarget;
 
-        /// <summary>Marker types that appear on the loaded map, in the order of the list above.</summary>
+        /// <summary>Configured legend entries, in the order of the list above.</summary>
         public List<MarkerTypeInfo> GetLegend()
         {
             var legend = new List<MarkerTypeInfo>();
-            if (_root == null) return legend;
-
-            var present = new HashSet<MAP_MARKER_TYPE>();
-            foreach (MapMarker marker in _root.Markers)
-                if (marker != null) present.Add(marker.Type);
-
             foreach (MarkerTypeInfo info in markerTypes)
-                if (info != null && present.Contains(info.type)) legend.Add(info);
-
+                if (info != null) legend.Add(info);
             return legend;
         }
 
@@ -138,7 +130,7 @@ namespace Core.UI.Beeper
         private bool _hasBounds;
         private bool _dragStartedOnMap;
 
-        private readonly List<(MapMarker marker, MapMarkerView view)> _markers = new();
+        private readonly List<(Vector3 position, MapMarkerView view)> _markers = new();
         private struct HighlightTarget
         {
             public Renderer renderer;
@@ -499,21 +491,38 @@ namespace Core.UI.Beeper
             ClearMarkers();
             if (markerPrefab == null || markerLayer == null) return;
 
+            // Placed by hand in the map scene.
             foreach (MapMarker marker in _root.Markers)
+                if (marker != null) AddMarker(marker.transform.position, marker.Type);
+
+            // NPCs and shops, from their routines and the quests. Evaluated now: the map only shows while paused.
+            if (!_root.HasWorldMapping)
             {
-                if (marker == null) continue;
-
-                MapMarkerView markerView = Instantiate(markerPrefab, markerLayer, false);
-                markerView.Rect.anchorMin = markerView.Rect.anchorMax = new Vector2(0.5f, 0.5f);
-
-                markerView.Bind(GetIcon(marker.Type));
-                _markers.Add((marker, markerView));
+                Debug.LogWarning("[MapViewer] Assign 'World Origin' in the MapSceneRoot to show NPC and shop waypoints.", this);
+                return;
             }
+
+            foreach (MapWaypointResolver.Waypoint waypoint in MapWaypointResolver.Resolve(logWaypoints))
+                AddMarker(_root.WorldToMap(waypoint.worldPosition), waypoint.type);
+        }
+
+        private void AddMarker(Vector3 position, MAP_MARKER_TYPE type)
+        {
+            MapMarkerView markerView = Instantiate(markerPrefab, markerLayer, false);
+            markerView.Rect.anchorMin = markerView.Rect.anchorMax = new Vector2(0.5f, 0.5f);
+            Sprite icon = GetIcon(type);
+            if (icon == null)
+                Debug.LogWarning($"[MapViewer] No icon for marker type '{type}' in Marker Types: its markers are invisible.", this);
+
+            markerView.Bind(icon);
+            if (logWaypoints) Debug.Log($"[MapViewer] Marker {type} at map {position}.", this);
+
+            _markers.Add((position, markerView));
         }
 
         private void ClearMarkers()
         {
-            foreach ((MapMarker _, MapMarkerView markerView) in _markers)
+            foreach ((Vector3 _, MapMarkerView markerView) in _markers)
                 if (markerView != null) Destroy(markerView.gameObject);
             _markers.Clear();
         }
@@ -522,20 +531,13 @@ namespace Core.UI.Beeper
         private void UpdateMarkers()
         {
             Vector2 size = markerLayer.rect.size;
-            Vector3 pivot = _root.Pivot.position;
-            Vector3 forward = _cam.transform.forward;
-
-            foreach ((MapMarker marker, MapMarkerView markerView) in _markers)
+            foreach ((Vector3 world, MapMarkerView markerView) in _markers)
             {
-                Vector3 world = marker.transform.position;
                 Vector3 viewport = _cam.WorldToViewportPoint(world);
 
                 bool visible = viewport.z > 0f
                                && viewport.x >= 0f && viewport.x <= 1f
                                && viewport.y >= 0f && viewport.y <= 1f;
-                if (visible && hideFarSide)
-                    visible = Vector3.Dot(world - pivot, forward) <= farSideMargin;
-
                 if (markerView.gameObject.activeSelf != visible)
                     markerView.gameObject.SetActive(visible);
                 if (!visible) continue;

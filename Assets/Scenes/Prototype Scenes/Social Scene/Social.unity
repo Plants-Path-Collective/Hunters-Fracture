@@ -1519,6 +1519,37 @@ MonoBehaviour:
   m_SelectedFaces: 
   m_SelectedEdges: []
   m_SelectedVertices: 
+--- !u!1 &133159048
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 133159049}
+  m_Layer: 0
+  m_Name: '[MailMan_Afternoon]'
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &133159049
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 133159048}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: 4.35, y: 0, z: 0.92}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 772808748}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!208 &133908095
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -13796,6 +13827,7 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
+  - {fileID: 1507811354}
   - {fileID: 1905486615}
   m_Father: {fileID: 1464672816}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
@@ -14183,6 +14215,38 @@ NavMeshObstacle:
   m_CarveOnlyStationary: 1
   m_Center: {x: 1.991, y: 1.029, z: -2.996}
   m_TimeToStationary: 0.5
+--- !u!1 &593068383
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 593068384}
+  m_Layer: 0
+  m_Name: '[Positions]'
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &593068384
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 593068383}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 1306913016}
+  m_Father: {fileID: 831318001}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &605513410
 GameObject:
   m_ObjectHideFlags: 0
@@ -15353,6 +15417,38 @@ NavMeshObstacle:
   m_CarveOnlyStationary: 1
   m_Center: {x: 2.038, y: 0.24000001, z: -2.996}
   m_TimeToStationary: 0.5
+--- !u!1 &772808747
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 772808748}
+  m_Layer: 0
+  m_Name: '[Positions]'
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &772808748
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 772808747}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 133159049}
+  m_Father: {fileID: 2058683060}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!208 &774112254
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -16063,6 +16159,37 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 3, y: 0.75, z: 2.5}
   m_Center: {x: 0.00000011920929, y: 0, z: -0.0000009536743}
+--- !u!1 &818834988
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 818834989}
+  m_Layer: 0
+  m_Name: '[MailMan_Morning]'
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &818834989
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 818834988}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: 0.85, y: 0, z: 7.5}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1507811354}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!208 &822561155
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -16204,6 +16331,7 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
+  - {fileID: 593068384}
   - {fileID: 444693002}
   m_Father: {fileID: 1366801532}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
@@ -20255,6 +20383,37 @@ NavMeshObstacle:
   m_CarveOnlyStationary: 1
   m_Center: {x: -0.349, y: -0.43300003, z: -2.996}
   m_TimeToStationary: 0.5
+--- !u!1 &1306913015
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1306913016}
+  m_Layer: 0
+  m_Name: '[MailMan_Night]'
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1306913016
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1306913015}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: -8.21, y: 0, z: 5.88}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 593068384}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!208 &1307649826
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -23298,6 +23457,38 @@ NavMeshObstacle:
   m_CarveOnlyStationary: 1
   m_Center: {x: -0.23700002, y: 0.13000001, z: 0}
   m_TimeToStationary: 0.5
+--- !u!1 &1507811353
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1507811354}
+  m_Layer: 0
+  m_Name: '[Positions]'
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1507811354
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1507811353}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 818834989}
+  m_Father: {fileID: 494939939}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!208 &1508334274
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -26771,7 +26962,7 @@ Transform:
   m_GameObject: {fileID: 1905486614}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0.54817694, z: -0, w: 0.83636236}
-  m_LocalPosition: {x: 0.8, y: 0, z: 7.62}
+  m_LocalPosition: {x: -3.26, y: 0, z: 6.22}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -26886,7 +27077,25 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a3534bcb3fe4da0a5b581431f4f1e6e9, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::World.NPC
-  routine: []
+  routine:
+  - phases: 0
+    destination: {fileID: 818834989}
+    activity: 1
+    description: 
+    canInteract: 1
+    conversation: {fileID: 0}
+  - phases: 0
+    destination: {fileID: 133159049}
+    activity: 2
+    description: 
+    canInteract: 1
+    conversation: {fileID: 0}
+  - phases: 0
+    destination: {fileID: 1306913016}
+    activity: 3
+    description: 
+    canInteract: 0
+    conversation: {fileID: 0}
   snapDistanceFromPlayer: 0
   maxWalkSeconds: 60
   arrivalTolerance: 0.15
@@ -28151,6 +28360,7 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
+  - {fileID: 772808748}
   - {fileID: 1609667712}
   m_Father: {fileID: 1389130190}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
@@ -29934,8 +30144,30 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 8654728486531944627, guid: 791cde5b4316e451699423ec0e24254f, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 2039438360975812489}
   m_SourcePrefab: {fileID: 100100000, guid: 791cde5b4316e451699423ec0e24254f, type: 3}
+--- !u!1 &2039438360975812488 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 8654728486531944627, guid: 791cde5b4316e451699423ec0e24254f, type: 3}
+  m_PrefabInstance: {fileID: 2039438360975812487}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &2039438360975812489
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2039438360975812488}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6983190658dba6e508a7350796262484, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Core.UI.Beeper.MapWaypointOptions
+  hideFromMap: 0
+  visibleBeforeMeeting: 1
 --- !u!1001 &2855975133751543080
 PrefabInstance:
   m_ObjectHideFlags: 0
