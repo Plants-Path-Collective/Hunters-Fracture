@@ -2705,9 +2705,9 @@ GameObject:
   m_Component:
   - component: {fileID: 249859418}
   - component: {fileID: 249859420}
-  - component: {fileID: 249859419}
+  - component: {fileID: 249859421}
   m_Layer: 0
-  m_Name: '[Tip Trigger - Basics Intro]'
+  m_Name: '[Conversation Trigger]'
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -2728,20 +2728,6 @@ Transform:
   m_Children: []
   m_Father: {fileID: 300272360}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &249859419
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 249859417}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 8b138c19818826110874bb08a88c6774, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Core.TutorialSystem.TutorialTipZone
-  tip: {fileID: 11400000, guid: 03ff3b04f7fde124b9403efddf740c80, type: 2}
-  playerTag: Player
 --- !u!65 &249859420
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -2763,6 +2749,23 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 1, y: 1, z: 1}
   m_Center: {x: 0, y: 0, z: 0}
+--- !u!114 &249859421
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 249859417}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 83e703da55c25be24a8ab26d9284b4cc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlantsPathCo.DialogueSystem.ConversationEventTrigger
+  conversation: {fileID: 11400000, guid: 51bd5411a82de5d938a0dfb2dc24c836, type: 2}
+  activation: 2
+  repeat: 1
+  canAbandon: 0
+  id: 9
 --- !u!208 &250806496
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -3017,6 +3020,7 @@ Transform:
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 249859418}
+  - {fileID: 1281832421}
   m_Father: {fileID: 1464672816}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!208 &301440920
@@ -20007,6 +20011,74 @@ NavMeshObstacle:
   m_CarveOnlyStationary: 1
   m_Center: {x: 0.6, y: 1.0630001, z: -2.996}
   m_TimeToStationary: 0.5
+--- !u!1 &1281832420
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1281832421}
+  - component: {fileID: 1281832423}
+  - component: {fileID: 1281832422}
+  m_Layer: 0
+  m_Name: '[Tip Trigger - Basics Intro]'
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 0
+--- !u!4 &1281832421
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1281832420}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -1.2871165, y: 0.5, z: 2.386837}
+  m_LocalScale: {x: 6, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 300272360}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1281832422
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1281832420}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8b138c19818826110874bb08a88c6774, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Core.TutorialSystem.TutorialTipZone
+  tip: {fileID: 11400000, guid: 03ff3b04f7fde124b9403efddf740c80, type: 2}
+  playerTag: Player
+--- !u!65 &1281832423
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1281832420}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 1
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 1, y: 1, z: 1}
+  m_Center: {x: 0, y: 0, z: 0}
 --- !u!208 &1284668091
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -29874,7 +29946,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 568225998942926769, guid: 6f593f537839590269343bf04ead274c, type: 3}
       propertyPath: field of view
-      value: 65
+      value: 40
       objectReference: {fileID: 0}
     - target: {fileID: 1482930641522316761, guid: 6f593f537839590269343bf04ead274c, type: 3}
       propertyPath: m_Name
@@ -29882,31 +29954,31 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8529443450933560582, guid: 6f593f537839590269343bf04ead274c, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 17.2
+      value: -8.093252
       objectReference: {fileID: 0}
     - target: {fileID: 8529443450933560582, guid: 6f593f537839590269343bf04ead274c, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 1.7
+      value: 2.6000001
       objectReference: {fileID: 0}
     - target: {fileID: 8529443450933560582, guid: 6f593f537839590269343bf04ead274c, type: 3}
       propertyPath: m_LocalPosition.z
-      value: 3.9
+      value: 6.029298
       objectReference: {fileID: 0}
     - target: {fileID: 8529443450933560582, guid: 6f593f537839590269343bf04ead274c, type: 3}
       propertyPath: m_LocalRotation.w
-      value: 0.90552473
+      value: -0.61237246
       objectReference: {fileID: 0}
     - target: {fileID: 8529443450933560582, guid: 6f593f537839590269343bf04ead274c, type: 3}
       propertyPath: m_LocalRotation.x
-      value: 0.15343878
+      value: -0.35355335
       objectReference: {fileID: 0}
     - target: {fileID: 8529443450933560582, guid: 6f593f537839590269343bf04ead274c, type: 3}
       propertyPath: m_LocalRotation.y
-      value: -0.3900179
+      value: 0.6123725
       objectReference: {fileID: 0}
     - target: {fileID: 8529443450933560582, guid: 6f593f537839590269343bf04ead274c, type: 3}
       propertyPath: m_LocalRotation.z
-      value: 0.06608741
+      value: -0.35355338
       objectReference: {fileID: 0}
     - target: {fileID: 8529443450933560582, guid: 6f593f537839590269343bf04ead274c, type: 3}
       propertyPath: m_LocalEulerAnglesHint.x

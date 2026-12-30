@@ -1,5 +1,6 @@
 using System;
 using System.Collections;
+using System.Collections.Generic;
 using TMPro;
 using DG.Tweening;
 using UnityEngine;
@@ -96,6 +97,19 @@ namespace PlantsPathCo.DialogueSystem
         private bool suspended;
         private bool aborted;
 
+        private struct Request
+        {
+            public ConversationSO conversation;
+            public ConversationTrigger trigger;
+            public bool canAbandon;
+            public Action<bool> onFinished;
+        }
+
+        // Conversations waiting for the current one to finish
+        private readonly Queue<Request> queue = new();
+        private bool canAbandonCurrent = true;
+        private Action<bool> currentOnFinished;
+
         // Answer picked with a button click; consumed by WaitForAnswer. -1 = none.
         private int clickedChoice = -1;
         private bool awaitingAnswer;
@@ -162,6 +176,7 @@ namespace PlantsPathCo.DialogueSystem
             }
 
             UnsubscribeDialogueInput();
+            queue.Clear();
         }
 
         /// <summary>
@@ -205,11 +220,45 @@ namespace PlantsPathCo.DialogueSystem
         /// <summary>Función para empezar una conversación, requiere de un ConversationSO.</summary>
         public void StartConversation(ConversationSO conversation, ConversationTrigger trigger)
         {
-            if (conversation == null || conversation.lines == null || conversation.lines.Length == 0)
-                return;
+            var request = new Request { conversation = conversation, trigger = trigger, canAbandon = true };
+            if (!IsValid(conversation)) return;
+
+            // Locked and code-played conversations are never replaced
+            if (IsTalking && (!canAbandonCurrent || currentOnFinished != null)) queue.Enqueue(request);
+            else Begin(request);
+        }
+
+        /// <summary>
+        /// Plays a conversation that does not come from an NPC. If another one is running, it is queued.
+        /// </summary>
+        /// <param name="conversation">Conversation to play.</param>
+        /// <param name="canAbandon">If false, the player cannot abandon or skip it, and answers never time out.</param>
+        /// <param name="onFinished">Called when it ends; true if it was completed.</param>
+        /// <returns>True if the conversation was started or queued.</returns>
+        public bool Play(ConversationSO conversation, bool canAbandon = false, Action<bool> onFinished = null)
+        {
+            if (!IsValid(conversation)) return false;
+
+            var request = new Request { conversation = conversation, canAbandon = canAbandon, onFinished = onFinished };
+
+            if (IsTalking) queue.Enqueue(request);
+            else Begin(request);
+            return true;
+        }
+
+        private static bool IsValid(ConversationSO conversation) =>
+            conversation != null && conversation.lines != null && conversation.lines.Length > 0;
+
+        private void Begin(Request request)
+        {
+            ConversationSO conversation = request.conversation;
+            ConversationTrigger trigger = request.trigger;
 
             if (runningCoroutine != null)
                 StopCoroutine(runningCoroutine);
+
+            canAbandonCurrent = request.canAbandon;
+            currentOnFinished = request.onFinished;
 
             currentConversation = conversation;
             currentTrigger = trigger;
@@ -376,7 +425,8 @@ namespace PlantsPathCo.DialogueSystem
             float timer = 0f;
             int chosenIndex = -1;
 
-            while (timer < line.answerTimeout)
+            // Locked conversations wait for the player's decision
+            while (!canAbandonCurrent || timer < line.answerTimeout)
             {
                 if (clickedChoice >= 0)
                 {
@@ -575,9 +625,21 @@ namespace PlantsPathCo.DialogueSystem
             TutorialManager.Instance?.SetBlocked("dialogue", false);
 
             currentConversation = null;
+            currentTrigger = null;
             runningCoroutine = null;
+            canAbandonCurrent = true;
 
-            if (mapBeforeDialogue != null || clockPausedByDialogue)
+            Action<bool> finished = currentOnFinished;
+            currentOnFinished = null;
+            finished?.Invoke(completed);
+
+            // The callback may have started a new conversation already
+            if (runningCoroutine != null) return;
+
+            // Stay in dialogue state between queued conversations
+            if (queue.Count > 0)
+                Begin(queue.Dequeue());
+            else if (mapBeforeDialogue != null || clockPausedByDialogue)
                 ExitDialogueState();
         }
 
@@ -605,11 +667,11 @@ namespace PlantsPathCo.DialogueSystem
         }
 
         private void OnAdvance(InputAction.CallbackContext ctx) => advanceRequested = true;
-        private void OnSkipPerformed(InputAction.CallbackContext ctx) => skipping = true;
+        private void OnSkipPerformed(InputAction.CallbackContext ctx) => skipping = canAbandonCurrent;
         private void OnSkipCanceled(InputAction.CallbackContext ctx) => skipping = false;
         private void OnAbandon(InputAction.CallbackContext ctx)
         {
-            if (!suspended) StopConversation();
+            if (!suspended && canAbandonCurrent) StopConversation();
         }
 
         // Waits for the line to end. First advance press while typing completes the text;
