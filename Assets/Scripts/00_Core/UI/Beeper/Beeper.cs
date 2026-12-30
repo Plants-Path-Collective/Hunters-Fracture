@@ -56,10 +56,15 @@ namespace Core.UI.Beeper
         [Space(10)]
         [SerializeField] private GameObject questsMiniPanel;
         [SerializeField] private GameObject calendarMiniPanel;
+        [SerializeField] private GameObject mapMiniPanel;
         [SerializeField] private GameObject wikiMiniPanel;
         [SerializeField] private GameObject unitMiniPanel;
-        [SerializeField] private GameObject patyMiniPanel;
+        [SerializeField] private GameObject partyMiniPanel;
         [SerializeField] private GameObject achievementsMiniPanel;
+
+        [Header("--- Maps ---")]
+        [Tooltip("MapViewer on the Maps panel.")]
+        [SerializeField] private MapViewer mapViewer;
 
         [Header("Quests")]
         [Tooltip("Button with a TMP_Text label. One per quest.")]
@@ -102,6 +107,7 @@ namespace Core.UI.Beeper
         private QuestManager subscribedQuests;
         private QuestMiniPanelView questMiniView;
         private GameObject[] allMiniPanels;
+        private MapLegendView mapLegendView;
 
         private readonly List<MiniPartySlot> unitSlotViews = new();
         private int unitIndex;
@@ -142,7 +148,7 @@ namespace Core.UI.Beeper
             allMiniPanels = new[]
             {
                 questsMiniPanel, calendarMiniPanel, wikiMiniPanel,
-                unitMiniPanel, patyMiniPanel, achievementsMiniPanel
+                unitMiniPanel, partyMiniPanel, achievementsMiniPanel, mapMiniPanel
             };
 
             if (questsMiniPanel != null)
@@ -150,6 +156,12 @@ namespace Core.UI.Beeper
 
             if (achievementsMiniPanel != null)
                 challengeMiniView = achievementsMiniPanel.GetComponent<ChallengeMiniPanelView>();
+
+            if (mapMiniPanel != null)
+                mapLegendView = mapMiniPanel.GetComponent<MapLegendView>();
+
+            if (mapViewer != null)
+                mapViewer.Opened += ShowMapLegend;
 
             if (beeperVisuals == null)
             {
@@ -362,6 +374,13 @@ namespace Core.UI.Beeper
                     SelectMenuControl();
                     return;
                 }
+            }
+
+            if (panel == mapsPanel && mapViewer != null && mapViewer.FocusTarget != null)
+            {
+                // The map takes the sticks; the focus target keeps them from moving the UI selection.
+                EventSystem.current?.SetSelectedGameObject(mapViewer.FocusTarget.gameObject);
+                return;
             }
 
             if (panel == backpackPanel)
@@ -849,6 +868,33 @@ namespace Core.UI.Beeper
                 locked ? HiddenText : Localized(challenge.description),
                 locked ? hiddenChallengeIcon : challenge.icon,
                 rewards);
+        }
+
+        #endregion
+
+        #region Maps
+
+        private void OnDestroy()
+        {
+            if (mapViewer != null) mapViewer.Opened -= ShowMapLegend;
+        }
+
+        // The legend is the Maps mini panel: it opens with the map and lists the marker types it contains.
+        private void ShowMapLegend()
+        {
+            if (mapLegendView == null)
+            {
+                Debug.LogError($"[Beeper] {nameof(mapMiniPanel)} needs a {nameof(MapLegendView)}.", this);
+                return;
+            }
+
+            var lines = new List<MapLegendView.Line>();
+            foreach (MapViewer.MarkerTypeInfo info in mapViewer.GetLegend())
+                lines.Add(new MapLegendView.Line { icon = info.icon, name = Localized(info.name) });
+
+            // Activate first: an inactive layout is never calculated.
+            mapMiniPanel.SetActive(true);
+            mapLegendView.Show(lines);
         }
 
         #endregion

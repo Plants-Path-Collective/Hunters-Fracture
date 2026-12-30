@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -17,6 +18,32 @@ namespace Core.Render
     /// </summary>
     public class SocialAreaRender : CameraZone
     {
+        public string areaID;
+
+        /// <summary>Area the Player is in right now. Null outside the social scene (e.g. in the dungeon).</summary>
+        public static SocialAreaRender Current { get; private set; }
+
+        /// <summary>ID of the current area, or null. The map uses it to highlight where the Player is.</summary>
+        public static string CurrentAreaID => Current != null ? Current.areaID : null;
+
+        /// <summary>Raised when the current area changes. The argument is the new areaID, or null.</summary>
+        public static event Action<string> OnAreaChanged;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetStatics()
+        {
+            Current = null;
+            OnAreaChanged = null;
+        }
+
+        private static void SetCurrent(SocialAreaRender area)
+        {
+            if (Current == area) return;
+
+            Current = area;
+            OnAreaChanged?.Invoke(area != null ? area.areaID : null);
+        }
+
         [Header("----- Area Content -----")]
         [Tooltip("Root containing everything that belongs to this area (NPCs, props, etc.). It is active " +
                  "while this area or a neighbor is current, and deactivated otherwise. Optional: an area " +
@@ -48,7 +75,11 @@ namespace Core.Render
         }
 
         private void OnEnable()  => allAreas.Add(this);
-        private void OnDisable() => allAreas.Remove(this);
+        private void OnDisable()
+        {
+            allAreas.Remove(this);
+            if (Current == this) SetCurrent(null);
+        }
 
         private void Start()
         {
@@ -68,6 +99,7 @@ namespace Core.Render
         {
             base.Activate();
             ActivateNeighborhood();
+            SetCurrent(this);
         }
 
         // Deliberately no Deactivate() override: whether this area's content should turn off when the
